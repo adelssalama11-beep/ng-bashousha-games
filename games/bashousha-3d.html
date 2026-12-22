@@ -2,7 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1934">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="باشوشا 3D">
+<meta name="description" content="مدينة باشوشا 3D — Sandbox سيوف وتماسيح وبناء، تطبيق قابل للتثبيت على التليفون">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <title>مدينة باشوشا 3D — Sandbox سيوف وتماسيح وبناء</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,13 +31,26 @@ canvas.webgl{position:fixed;inset:0;display:block;touch-action:none}
 #buttons{position:fixed;left:1rem;bottom:6.4rem;z-index:7;display:grid;grid-template-columns:64px 64px;gap:.55rem}
 #buttons button{height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,36,78,.78);color:#fff;font-weight:1000;font-size:.86rem;box-shadow:0 10px 24px rgba(0,0,0,.4);touch-action:none}
 #buttons button:active{transform:scale(.94);background:#b7791f}
-@media(max-width:640px){#help{display:none}#minimap{width:88px;height:88px}#quest{top:6.2rem}#buttons{bottom:1rem;left:.7rem;grid-template-columns:58px 58px}#buttons button{height:58px}#joy{width:112px;height:112px}}
+#vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(5,12,32,.38) 100%)}
+#appBtns{position:fixed;left:.6rem;top:8.6rem;z-index:9;display:flex;flex-direction:column;gap:.45rem}
+#appBtns button{border:1.5px solid rgba(255,209,102,.75);background:rgba(13,25,52,.88);color:#fff7e8;border-radius:999px;padding:.5rem .85rem;font-weight:900;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#installBtn{display:none;background:linear-gradient(180deg,#b7791f,#8a5a12)}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(180deg,#87bfe8,#0d1934 78%);text-align:center;padding:1rem;transition:opacity .45s}
+#loading .rose{font-size:4.2rem;animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
+#toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:12;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:640px){#appBtns{top:6.6rem}}@media(max-width:640px){#help{display:none}#minimap{width:88px;height:88px}#quest{top:6.2rem}#buttons{bottom:1rem;left:.7rem;grid-template-columns:58px 58px}#buttons button{height:58px}#joy{width:112px;height:112px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
+<div id="loading"><div><div class="rose">🌹</div><h1>مدينة باشوشا 3D</h1><p>بنجهز المدينة وتيتو ومالك…</p></div></div>
+<div id="vignette"></div>
+<div id="appBtns"><button id="installBtn">📲 ثبّت التطبيق</button><button id="fsBtn">⛶ شاشة كاملة</button></div>
+<div id="toast" class="pill"></div>
 <div id="hud"><span class="pill">🌹 مدينة باشوشا 3D</span><span class="pill" id="stats">❤️ 100 · 🪙 0 · 🌹 0 · ⚔️ مرحلة 1</span><span class="pill" id="buildInfo">🏗️ البناء: شجرة (5)</span></div>
-<div id="quest"><b>المهمة:</b> <span id="questText">تماسيح النهر هاجمت المدينة! اقضي عليهم بالسيف والكونغ فو، واجمعي الورد الأزرق وابني المدينة.</span><div class="bar"><i id="hpbar"></i></div></div>
+<div id="quest"><b>المهمة:</b> <span id="questText">حراس النهر هاجوا حوالين المدينة! صدّي وهدّي بالسيف والكونغ فو، واجمعي الورد الأزرق وابني المدينة مع تيتو ومالك.</span><div class="bar"><i id="hpbar"></i></div></div>
 <canvas id="minimap" width="236" height="236"></canvas>
 <div id="help" class="pill">WASD / الأسهم: مشي · اسحب الشاشة: كاميرا<br>J أو دوس: سيف · K: ركلة كونغ فو · Shift: تفادي<br>B: غيّر البناء · E: ابنِ قدامك · العجلة: زوم</div>
 <div id="banner"><div id="bannerText"></div></div>
@@ -43,13 +65,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x9fd3ef,55,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.domElement.className='webgl';document.body.prepend(renderer.domElement);
 
-const hemi=new THREE.HemisphereLight(0xcfeaff,0x4d7c45,.95);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1c4,2.4);sun.position.set(35,55,25);sun.castShadow=true;
+const hemi=new THREE.HemisphereLight(0xd8efff,0x4d7c45,1.12);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1c4,2.85);sun.position.set(35,55,25);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.far=150;
 scene.add(sun);
 
@@ -79,7 +102,7 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // river
 const riverTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#1d7fc4';x.fillRect(0,0,w,h);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;for(let i=0;i<26;i++){x.beginPath();const y=Math.random()*h;x.moveTo(0,y);for(let px=0;px<=w;px+=32)x.lineTo(px,y+Math.sin(px*.08+i)*5);x.stroke()}});
 riverTex.wrapS=riverTex.wrapT=THREE.RepeatWrapping;riverTex.repeat.set(8,2);
-const river=new THREE.Mesh(new THREE.PlaneGeometry(140,17),new THREE.MeshStandardMaterial({map:riverTex,transparent:true,opacity:.92,roughness:.25,metalness:.1}));
+const river=new THREE.Mesh(new THREE.PlaneGeometry(140,17),new THREE.MeshPhysicalMaterial({map:riverTex,transparent:true,opacity:.92,roughness:.12,metalness:.05,clearcoat:.7,clearcoatRoughness:.2}));
 river.rotation.x=-Math.PI/2;river.position.set(0,.06,58);scene.add(river);
 // bridge
 const wood=new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.9});
@@ -120,7 +143,7 @@ basin.position.y=.5;basin.castShadow=basin.receiveShadow=true;fountain.add(basin
 const water=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.18,24),new THREE.MeshStandardMaterial({color:0x35a7e8,roughness:.15,transparent:true,opacity:.9}));
 water.position.y=1.02;fountain.add(water);
 const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.45,.65,3.4,12),basin.material);pillar.position.y=2.4;pillar.castShadow=true;fountain.add(pillar);
-const orb=new THREE.Mesh(new THREE.SphereGeometry(.95,20,14),new THREE.MeshStandardMaterial({color:0x2f7fe0,emissive:0x1a4f9e,emissiveIntensity:.7,roughness:.2}));
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.95,20,14),new THREE.MeshPhysicalMaterial({color:0x2f7fe0,emissive:0x1a4f9e,emissiveIntensity:.75,roughness:.12,clearcoat:1,clearcoatRoughness:.12}));
 orb.position.y=4.7;fountain.add(orb);scene.add(fountain);addCollider(0,0,5,5);
 
 function tree(x,z,s=1){
@@ -155,25 +178,39 @@ for(let i=0;i<140;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.16,7,5),
  f.position.set(rand(-64,64),.28,rand(-60,47));scene.add(f)}
 
 // ---------- characters ----------
-function makeAvatar({skin=0xf2c29b,dress=0x9b7ed9,hijab=0xc9a7eb,hair=null,name=null,sword=false}={}){
+function makeAvatar({skin=0xf2c29b,dress=0x9b7ed9,hijab=0xc9a7eb,hair=null,name=null,sword=false,child=false,pants=0x3b4a6b,accent=0xffd166,badge=null}={}){
  const g=new THREE.Group();const parts={};
- const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
- const dressMesh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.78,1.25,14),mat(dress));dressMesh.position.y=1.12;dressMesh.castShadow=true;g.add(dressMesh);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.55,6,12),mat(dress));torso.position.y=1.95;torso.castShadow=true;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.42,20,16),mat(skin));head.position.y=2.78;head.castShadow=true;g.add(head);
- if(hijab){const h=new THREE.Mesh(new THREE.SphereGeometry(.5,20,16,0,Math.PI*2,0,Math.PI*.72),mat(hijab));
-  h.position.set(0,2.86,-.05);h.rotation.x=-.28;h.castShadow=true;g.add(h);
+ const mat=(c,r=.72)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+ const dressMesh=new THREE.Mesh(new THREE.CylinderGeometry(child?.34:.4,child?.5:.72,child?.82:1.22,18),mat(dress,.82));dressMesh.position.y=child?.92:1.12;dressMesh.castShadow=true;g.add(dressMesh);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(child?.34:.4,child?.38:.55,8,16),mat(dress,.8));torso.scale.set(1.08,1,.82);torso.position.y=child?1.62:1.95;torso.castShadow=true;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.3,10),mat(skin,.62));neck.position.y=child?2.02:2.42;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(child?.43:.4,24,18),mat(skin,.58));head.scale.set(.92,1.08,.96);head.position.y=child?2.38:2.8;head.castShadow=true;g.add(head);
+ if(hijab){const h=new THREE.Mesh(new THREE.SphereGeometry(child?.5:.48,24,18,0,Math.PI*2,0,Math.PI*.72),mat(hijab,.88));
+  h.scale.set(.96,1.06,1);h.position.set(0,child?2.46:2.88,-.05);h.rotation.x=-.28;h.castShadow=true;g.add(h);
   const drape=new THREE.Mesh(new THREE.CylinderGeometry(.48,.72,.95,14,1,true),new THREE.MeshStandardMaterial({color:hijab,roughness:.85,side:THREE.DoubleSide}));
-  drape.position.set(0,2.25,-.1);g.add(drape);
- }else if(hair){const h=new THREE.Mesh(new THREE.SphereGeometry(.45,18,12,0,Math.PI*2,0,Math.PI*.55),mat(hair));h.position.y=2.88;g.add(h)}
+  drape.position.set(0,child?1.9:2.27,-.1);g.add(drape);
+ }else if(hair){const h=new THREE.Mesh(new THREE.SphereGeometry(child?.46:.43,22,14,0,Math.PI*2,0,Math.PI*.58),mat(hair,.92));h.scale.set(.96,1.02,1);h.position.set(0,child?2.48:2.9,-.03);g.add(h)}
  // eyes
- [-.15,.15].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),mat(0x222222));e.position.set(x,2.82,.4);g.add(e)});
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,14,Math.PI),mat(0xb84a5a));smile.position.set(0,2.66,.4);smile.rotation.z=Math.PI;g.add(smile);
+ const hy=child?2.38:2.8;
+ [-.14,.14].forEach(x=>{const white=new THREE.Mesh(new THREE.SphereGeometry(.062,10,8),mat(0xffffff,.35));white.scale.set(1,1.25,.45);white.position.set(x,hy+.05,.365);g.add(white);
+  const iris=new THREE.Mesh(new THREE.SphereGeometry(.034,8,6),mat(0x3a2415,.3));iris.position.set(x,hy+.05,.41);g.add(iris);
+  const brow=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,5,10,Math.PI*.8),mat(0x4a2f1d,.9));brow.position.set(x,hy+.17,.385);brow.rotation.z=.25;g.add(brow);
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshStandardMaterial({color:0xf49a9a,roughness:.9,transparent:true,opacity:.55}));cheek.scale.set(1,.65,.3);cheek.position.set(x*1.65,hy-.13,.34);g.add(cheek);
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),mat(skin,.62));ear.scale.set(.45,1,.7);ear.position.set(x>0?.37:-.37,hy,0);g.add(ear)});
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(skin,.55));nose.scale.set(.8,1.25,.8);nose.position.set(0,hy-.06,.4);g.add(nose);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(child?.11:.095,.022,6,16,Math.PI),mat(0xa63d4e,.6));smile.position.set(0,hy-.15,.385);smile.rotation.z=Math.PI;g.add(smile);
+ // collar, belt and chest emblem — clothes read as clothes, not a cone
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(child?.24:.29,.055,8,20),mat(accent,.65));collar.rotation.x=Math.PI/2;collar.position.y=child?1.94:2.34;g.add(collar);
+ const belt=new THREE.Mesh(new THREE.CylinderGeometry(child?.4:.47,child?.43:.5,.14,18),mat(accent,.55));belt.position.y=child?1.28:1.58;g.add(belt);
+ const emblem=new THREE.Mesh(new THREE.SphereGeometry(child?.11:.13,12,10),new THREE.MeshPhysicalMaterial({color:0x2f7fe0,emissive:0x1a5fc0,emissiveIntensity:.9,roughness:.15,clearcoat:1}));emblem.scale.z=.45;emblem.position.set(0,child?1.68:2.02,.36);g.add(emblem);
  function limb(x,y,len,r,color){const pivot=new THREE.Group();pivot.position.set(x,y,0);
   const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,10),mat(color));m.position.y=-len/2;m.castShadow=true;pivot.add(m);g.add(pivot);return pivot}
- parts.armL=limb(-.55,2.28,.72,.15,dress);parts.armR=limb(.55,2.28,.72,.15,dress);
- parts.legL=limb(-.24,1.05,.78,.17,0x3b4a6b);parts.legR=limb(.24,1.05,.78,.17,0x3b4a6b);
- [-.55,.55].forEach((x,i)=>{const hand=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(skin));hand.position.y=-.85;(i?parts.armR:parts.armL).add(hand)});
+ parts.armL=limb(child?-.44:-.54,child?1.86:2.28,child?.52:.72,child?.11:.14,dress);parts.armR=limb(child?.44:.54,child?1.86:2.28,child?.52:.72,child?.11:.14,dress);
+ parts.legL=limb(child?-.19:-.23,child?.82:1.05,child?.58:.78,child?.13:.16,pants);parts.legR=limb(child?.19:.23,child?.82:1.05,child?.58:.78,child?.13:.16,pants);
+ [parts.armL,parts.armR].forEach(arm=>{const cuff=new THREE.Mesh(new THREE.CylinderGeometry(child?.13:.16,child?.14:.17,.13,12),mat(accent,.65));cuff.position.y=child?-.56:-.76;arm.add(cuff);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(child?.12:.15,12,10),mat(skin,.58));hand.scale.set(.85,1.15,.9);hand.position.y=child?-.68:-.9;arm.add(hand)});
+ [parts.legL,parts.legR].forEach(leg=>{const shoe=new THREE.Mesh(new THREE.SphereGeometry(child?.16:.19,12,10),mat(0xffffff,.5));shoe.scale.set(.9,.55,1.55);shoe.position.set(0,child?-.72:-.96,.09);shoe.castShadow=true;leg.add(shoe);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(child?.24:.28,.06,child?.42:.5),mat(accent,.6));sole.position.set(0,child?-.79:-1.04,.1);leg.add(sole)});
  if(sword){const sw=new THREE.Group();
   const blade=new THREE.Mesh(new THREE.BoxGeometry(.07,1.55,.16),new THREE.MeshStandardMaterial({color:0xdfe9f5,metalness:.95,roughness:.15}));
   blade.position.y=-1.05;blade.castShadow=true;sw.add(blade);
@@ -185,7 +222,8 @@ function makeAvatar({skin=0xf2c29b,dress=0x9b7ed9,hijab=0xc9a7eb,hair=null,name=
   const rose=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshStandardMaterial({color:0x2f7fe0,emissive:0x1a5fc0,emissiveIntensity:1.1}));
   rose.position.set(0,-.95,.12);parts.armL.add(rose);
  }
- if(name){const s=signSprite(name);s.scale.set(3.4,.74,1);s.position.y=3.85;g.add(s)}
+ if(name){const s=signSprite(name);s.scale.set(child?2.7:3.4,child?.6:.74,1);s.position.y=child?3.25:3.85;g.add(s)}
+ if(badge){const b=signSprite(badge,'#3d8bff');b.scale.set(3.6,.8,1);b.position.y=child?3.95:4.6;g.add(b);parts.badge=b}
  g.userData.parts=parts;return g;
 }
 const player=makeAvatar({dress:0x8e6cc8,hijab:0xc9a7eb,name:'انجي 🌹',sword:true});
@@ -198,10 +236,26 @@ const team=[
  {name:'لوليتا',dress:0xc95d9e,hijab:0xefa9d2,home:[-14,34],range:9},
  {name:'بيكون',dress:0x3b4a6b,hijab:null,hair:0x2b2118,home:[16,-32],range:7},
  {name:'محمود',dress:0x5a7a4a,hijab:null,hair:0x1d1712,home:[8,38],range:8},
+ {name:'تيتو 🧒',dress:0x1fa8a0,hijab:null,hair:0x241812,pants:0x315a8a,accent:0xffd166,child:true,home:[6,20],range:6},
+ {name:'مالك 🧒',dress:0x2f6fd0,hijab:null,hair:0x2b2118,pants:0xf2f2f2,accent:0xff8c42,child:true,badge:'🌹 مكانه محجوز لحد صورته',home:[9.5,20],range:6},
 ];
-const npcs=team.map(t=>{const a=makeAvatar({dress:t.dress,hijab:t.hijab,hair:t.hair,name:t.name});
+const npcs=team.map(t=>{const a=makeAvatar({dress:t.dress,hijab:t.hijab,hair:t.hair,name:t.name,child:!!t.child,pants:t.pants,accent:t.accent,badge:t.badge});
  a.position.set(t.home[0],0,t.home[1]);scene.add(a);
  return{mesh:a,...t,target:V3(t.home[0],0,t.home[1]),wait:rand(0,3),phase:rand(0,6)}});
+
+// لوحة مكان مالك المحجوز جنب الساحة — إطار فاضي لحد ما صورته توصل من إنجي
+(function malekBoard(){const g=new THREE.Group();
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,2.6,10),wood);post.position.y=1.3;post.castShadow=true;g.add(post);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.9,.16),new THREE.MeshStandardMaterial({color:0xd9a441,metalness:.55,roughness:.35}));
+ frame.position.y=3.6;frame.castShadow=true;g.add(frame);
+ const inner=new THREE.Mesh(new THREE.PlaneGeometry(2.14,2.54),new THREE.MeshStandardMaterial({map:canvasTex(384,456,(x,w,h)=>{
+  const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#bfe3ff');gr.addColorStop(1,'#eaf6ff');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  x.fillStyle='#2f7fe0';x.beginPath();x.arc(w/2,168,72,0,7);x.fill();
+  x.fillStyle='#ffffff';x.font='900 92px Tahoma,Arial';x.textAlign='center';x.fillText('🌹',w/2,205);
+  x.fillStyle='#0d1934';x.font='900 54px Tahoma,Arial';x.fillText('مالك',w/2,318);
+  x.font='700 31px Tahoma,Arial';x.fillStyle='#315a8a';x.fillText('مكانه محجوز معانا',w/2,368);x.fillText('لحد ما صورته توصل',w/2,410)}),roughness:.6}));
+ inner.position.set(0,3.6,.1);g.add(inner);
+ g.position.set(12.5,0,24);g.rotation.y=-.5;scene.add(g);addCollider(12.5,24,.6,.6)})();
 
 // ---------- crocodiles ----------
 function makeCroc(scale=1,boss=false){
@@ -346,9 +400,13 @@ function collide(pos,r=.75){pos.x=clamp(pos.x,-66,66);pos.z=clamp(pos.z,-62,66);
   if(Math.abs(dx)<c.hw+r&&Math.abs(dz)<c.hd+r){const px=c.hw+r-Math.abs(dx),pz=c.hd+r-Math.abs(dz);
    if(px<pz)pos.x=c.x+Math.sign(dx||1)*(c.hw+r);else pos.z=c.z+Math.sign(dz||1)*(c.hd+r)}}}
 
-const clock=new THREE.Clock();let elapsed=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
- riverTex.offset.x=elapsed*.035;orb.rotation.y=elapsed;orb.position.y=4.7+Math.sin(elapsed*2)*.18;
+const clock=new THREE.Clock();let elapsed=0,frames=0,fpsT=0;
+function adaptQuality(dt){frames++;fpsT+=dt;if(fpsT>=2.5){const fps=frames/fpsT;frames=0;fpsT=0;
+ const pr=renderer.getPixelRatio();if(fps<38&&pr>1)renderer.setPixelRatio(Math.max(1,pr-.35));
+ else if(fps>57&&pr<Math.min(devicePixelRatio,2))renderer.setPixelRatio(Math.min(devicePixelRatio,2,pr+.25))}}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;adaptQuality(dt);
+ riverTex.offset.x=elapsed*.035;
+ const dayT=(Math.sin(elapsed*.035)+1)/2;sun.intensity=2.45+dayT*.65;sun.color.setHSL(.1,.55,.72+dayT*.12);hemi.intensity=.95+dayT*.3;orb.rotation.y=elapsed;orb.position.y=4.7+Math.sin(elapsed*2)*.18;
  water.scale.setScalar(1+Math.sin(elapsed*3)*.015);
  // input direction camera-relative
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
@@ -384,9 +442,9 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  npcs.forEach(n=>{n.wait-=dt;const d=n.target.clone().sub(n.mesh.position);d.y=0;
   if(d.length()<1||n.wait<-8){n.target.set(n.home[0]+rand(-n.range,n.range),0,n.home[1]+rand(-n.range,n.range));n.wait=rand(1,4)}
   if(n.wait<=0&&d.length()>.4){d.normalize();n.mesh.position.add(d.multiplyScalar(2.1*dt));
-   n.mesh.rotation.y=Math.atan2(d.x,d.z);n.phase+=dt*8;
+   n.mesh.rotation.y=Math.atan2(d.x,d.z);n.phase+=dt*(n.child?11:8);n.mesh.position.y=n.child?Math.abs(Math.sin(n.phase))*.22:0;
    const p=n.mesh.userData.parts,s=Math.sin(n.phase)*.6;p.legL.rotation.x=s;p.legR.rotation.x=-s;p.armL.rotation.x=-s*.7;p.armR.rotation.x=s*.7}
-  collide(n.mesh.position,.6)});
+  collide(n.mesh.position,.6);const bp=n.mesh.userData.parts.badge;if(bp)bp.position.y=3.95+Math.sin(elapsed*2.4+n.phase)*.12});
  // enemies AI
  enemies.forEach(e=>{const toP=player.position.clone().sub(e.mesh.position);toP.y=0;const dist=toP.length();
   e.phase+=dt*7;e.biteCd-=dt;
@@ -435,6 +493,26 @@ function drawMinimap(){const s=236/140;mm.clearRect(0,0,236,236);
  mm.beginPath();mm.arc((player.position.x+70)*s,(player.position.z+70)*s,6.5,0,7);mm.stroke()}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 spawnWave(1);updateHud();animate();
+const loadingEl=document.getElementById('loading');loadingEl.style.opacity=0;setTimeout(()=>loadingEl.remove(),520);
+const toastEl=document.getElementById('toast');let toastTimer=0;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3400)}
+let installPrompt=null;const installBtn=document.getElementById('installBtn');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.style.display='block'});
+installBtn.addEventListener('click',async()=>{if(!installPrompt){toast('من قائمة المتصفح: «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية» 📲');return}
+ installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;installBtn.style.display='none';
+ toast(choice.outcome==='accepted'?'اتثبتت مدينة باشوشا على تليفونك 🌹':'تمام، اللعبة شغالة من هنا برضه 🌹')});
+addEventListener('appinstalled',()=>{installBtn.style.display='none';toast('مدينة باشوشا بقت تطبيق على الشاشة الرئيسية 🌹')});
+if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches)installBtn.style.display='none';
+else if(/iphone|ipad/i.test(navigator.userAgent))installBtn.style.display='block';
+document.getElementById('fsBtn').addEventListener('click',async()=>{try{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else{await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation?.lock)await screen.orientation.lock('landscape').catch(()=>{})}
+}catch(e){toast('الشاشة الكاملة مش متاحة هنا، ثبّت التطبيق وهيفتح ملء الشاشة ⛶')}});
+let wakeLock=null;async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+addEventListener('pointerdown',keepAwake,{once:true});document.addEventListener('visibilitychange',keepAwake);
+addEventListener('contextmenu',e=>e.preventDefault());
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'})
+ .then(()=>toast('جاهزة تشتغل من غير نت بعد أول تحميل 🌹')).catch(()=>{}));
 setTimeout(()=>banner('🌹 مدينة باشوشا 3D<br>ازرع · ابنِ · قاتل'),500);
 </script>
 </body>
