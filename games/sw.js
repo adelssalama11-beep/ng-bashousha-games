@@ -1,20 +1,20 @@
 // مدينة باشوشا 3D — Service Worker
 // كاش للعبة وأصولها عشان تشتغل من غير نت بعد أول تحميل.
-const VERSION = 'bashousha-3d-v2';
+const VERSION = 'bashousha-3d-v3';
 const CORE = [
   './bashousha-3d.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/icon-192.svg',
+  './icons/icon-512.svg',
+  './icons/icon-maskable-512.svg',
+  './icons/apple-touch-icon.svg'
 ];
 const RUNTIME_HOSTS = ['unpkg.com']; // Three.js module
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => cache.addAll(CORE))
+      .then((cache) => Promise.allSettled(CORE.map((u) => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
