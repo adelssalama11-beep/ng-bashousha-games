@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>🌸 ذاكرة حديقة مريم</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#10142e;color:#fff;overflow:hidden}
+body{display:flex;flex-direction:column}header{padding:10px 14px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(90deg,#1b2150,#3b2a6d)}
+h1{font-size:clamp(18px,4vw,28px);margin:0}.sub{opacity:.85;font-size:13px;margin-top:2px}#hud{font-weight:800;background:#ffffff22;padding:8px 12px;border-radius:999px;white-space:nowrap;font-size:clamp(12px,3vw,16px)}
+main{flex:1;min-height:0;padding:8px}canvas{width:100%;height:100%;display:block;border-radius:18px;box-shadow:0 12px 40px #0008;touch-action:none;background:#87ceeb}
+.controls{display:flex;justify-content:center;gap:10px;padding:8px 10px 14px;flex-wrap:wrap}button{border:0;border-radius:16px;padding:13px 20px;font-size:20px;font-weight:900;background:linear-gradient(#ffd95e,#ff9f43);color:#402600;box-shadow:0 5px 0 #b95f06;cursor:pointer;user-select:none;touch-action:none}button:active{transform:translateY(3px);box-shadow:0 2px 0 #b95f06}.small{font-size:15px;padding:12px 16px;background:linear-gradient(#b8f1ff,#62c7ff);color:#06324a;box-shadow:0 5px 0 #277da1}
+@media(max-height:560px){header{padding:6px 10px}.sub{display:none}.controls{padding-bottom:8px}button{padding:9px 16px}}
+</style></head>
+<body><header><div><h1>🌸 ذاكرة حديقة مريم</h1><div class="sub">افتح الكروت ودور على كل وردتين زي بعض</div></div><div id="hud">⭐ 0</div></header><main><canvas id="game"></canvas></main><div class="controls"><button class="small" onclick="location.reload()">↻ من الأول</button></div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'),hud=document.getElementById('hud');
+let W=300,H=300;function resize(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function txt(s,a,b,size=20,col='#fff',align='center'){x.fillStyle=col;x.font='900 '+size+'px system-ui';x.textAlign=align;x.textBaseline='middle';x.fillText(s,a,b)}
+function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function star(a,b,r,col='#ffd93d'){x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.45:r;x[i?'lineTo':'moveTo'](a+Math.cos(ang)*rad,b+Math.sin(ang)*rad)}x.closePath();x.fill()}
+function rose(a,b,r){for(let i=0;i<6;i++){const ang=i*Math.PI/3;circle(a+Math.cos(ang)*r*.55,b+Math.sin(ang)*r*.55,r*.55,'#3b82f6')}circle(a,b,r*.55,'#93c5fd');circle(a,b,r*.25,'#1d4ed8')}
+function pointerPos(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt,now/1000);draw(now/1000);requestAnimationFrame(loop)}
+
+
+const icons=['🌹','🌻','🌷','🌼','🪻','🌺'];
+let cards=icons.concat(icons).map((v,i)=>({v,open:false,matched:false,anim:0})).sort(()=>Math.random()-.5);
+let first=-1,lock=0,moves=0,matches=0,time=0,won=false;
+function rect(i){const cols=4,gap=12,m=16,cw=(W-m*2-gap*3)/4,ch=Math.min(cw*1.18,(H-130-gap*2)/3),row=Math.floor(i/cols),col=i%cols,totalH=ch*3+gap*2;return{x:m+col*(cw+gap),y:(H-totalH)/2+34+row*(ch+gap),w:cw,h:ch}}
+c.addEventListener('pointerdown',e=>{if(lock>0||won)return;const p=pointerPos(e),mx=p.x*W,my=p.y*H;
+for(let i=0;i<cards.length;i++){const r=rect(i);if(mx>r.x&&mx<r.x+r.w&&my>r.y&&my<r.y+r.h&&!cards[i].open&&!cards[i].matched){cards[i].open=true;
+if(first<0)first=i;else{moves++;if(cards[first].v===cards[i].v){cards[first].matched=cards[i].matched=true;matches++;first=-1;if(matches===6)won=true}else{lock=.75;const a=first,b=i;setTimeout(()=>{cards[a].open=cards[b].open=false},720);first=-1}}break}}});
+function update(dt,t){if(!won)time+=dt;lock=Math.max(0,lock-dt);cards.forEach(card=>{card.anim+=((card.open||card.matched?1:0)-card.anim)*Math.min(1,dt*10)});
+hud.textContent='🌸 '+matches+'/6  👆 '+moves+'  ⏰ '+Math.floor(time)+'ث'}
+function draw(t){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bae6fd');g.addColorStop(.55,'#dcfce7');g.addColorStop(1,'#86efac');x.fillStyle=g;x.fillRect(0,0,W,H);
+circle(W*.88,H*.11,32,'#fde68a');x.fillStyle='#4ade80';x.beginPath();x.ellipse(W*.1,H*1.03,W*.55,H*.25,0,Math.PI,0);x.fill();x.beginPath();x.ellipse(W*.9,H*1.05,W*.55,H*.27,0,Math.PI,0);x.fill();
+for(let i=0;i<22;i++)rose((i*83+25)%W,H-18-(i%3)*13,6);
+txt('🌿 دور على كل وردتين زي بعض',W/2,30,Math.min(24,W*.045),'#166534');
+cards.forEach((card,i)=>{const r=rect(i),flip=Math.abs(card.anim-.5)*2,ww=r.w*Math.max(.12,flip),cx=r.x+r.w/2;
+x.fillStyle='#0002';rr(cx-ww/2+3,r.y+5,ww,r.h,16);x.fill();
+x.fillStyle=card.matched?'#bbf7d0':card.anim>.5?'#fff':'#7c3aed';rr(cx-ww/2,r.y,ww,r.h,16);x.fill();x.strokeStyle=card.matched?'#22c55e':'#ffffff';x.lineWidth=3;x.stroke();
+if(card.anim>.5)txt(card.v,cx,r.y+r.h/2,Math.min(52,r.w*.5));else if(ww>35)rose(cx,r.y+r.h/2,Math.min(24,r.w*.25))});
+if(won){x.fillStyle='#0009';x.fillRect(0,0,W,H);txt('🎉 الحديقة كلها نورت!',W/2,H*.42,Math.min(36,W*.065));txt(moves+' محاولة في '+Math.floor(time)+' ثانية',W/2,H*.52,23,'#ffd93d')}}
+
+requestAnimationFrame(loop);</script></body></html>
