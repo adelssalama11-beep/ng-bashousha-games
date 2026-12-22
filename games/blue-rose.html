@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوردة الزرقاء — جري وقفز | NG × Bashousha</title>
+<style>
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff7e8;text-align:center;padding:1rem}
+  a{color:#7ec8ff}
+  canvas{display:block;margin:1rem auto;max-width:100%;height:auto;background:linear-gradient(#8ec9ff 0 62%,#7bc96f 62% 100%);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.4);touch-action:manipulation}
+  button{background:#ffd166;color:#3a2a00;border:0;font-weight:700;font-size:1rem;padding:.7rem 1.6rem;border-radius:999px;cursor:pointer}
+  .hud{font-size:1.1rem;margin:.4rem}
+</style>
+</head>
+<body>
+<p><a href="../index.html">← رجوع لعالم باشوشا للألعاب</a></p>
+<h1>🌹 الوردة الزرقاء — جري وقفز</h1>
+<p>دوس <b>مسافة</b> أو <b>المس الشاشة</b> للقفز فوق الشوك، واجمع الورد الأزرق.</p>
+<div class="hud">النقط: <b id="score">0</b> &nbsp;|&nbsp; الورد: <b id="roses">0</b> 🌹 &nbsp;|&nbsp; أحسن نتيجة: <b id="best">0</b></div>
+<canvas id="game" width="800" height="300" aria-label="لعبة الوردة الزرقاء"></canvas>
+<button id="startBtn">ابدأ اللعب ▶</button>
+<p id="msg"></p>
+<script>
+(function(){
+  var c=document.getElementById('game'),x=c.getContext('2d');
+  var scoreEl=document.getElementById('score'),rosesEl=document.getElementById('roses'),
+      bestEl=document.getElementById('best'),msg=document.getElementById('msg'),btn=document.getElementById('startBtn');
+  var best=+(localStorage.getItem('blueRoseBest')||0); bestEl.textContent=best;
+  var GROUND=252, running=false, frame=0, score=0, roses=0, speed=5;
+  var hero={x:80,y:GROUND-44,w:34,h:44,vy:0,onGround:true};
+  var thorns=[],flowers=[];
+  function reset(){frame=0;score=0;roses=0;speed=5;thorns=[];flowers=[];
+    hero.y=GROUND-hero.h;hero.vy=0;hero.onGround=true;
+    scoreEl.textContent=0;rosesEl.textContent=0;msg.textContent='';}
+  function jump(){ if(running&&hero.onGround){hero.vy=-13.5;hero.onGround=false;} }
+  function spawn(){
+    if(frame%95===0) thorns.push({x:820,w:26,h:30+Math.random()*18});
+    if(frame%70===35) flowers.push({x:820,y:GROUND-70-Math.random()*70,r:13,taken:false});
+  }
+  function draw(){
+    x.clearRect(0,0,800,300);
+    // sun + clouds
+    x.fillStyle='#ffe9a3';x.beginPath();x.arc(720,48,26,0,7);x.fill();
+    x.fillStyle='rgba(255,255,255,.9)';
+    [120,380,600].forEach(function(cx,i){var px=((cx-frame*(0.6+i*0.2))%900+900)%900-50;
+      x.beginPath();x.arc(px,52+i*14,20,0,7);x.arc(px+24,52+i*14,16,0,7);x.fill();});
+    // ground
+    x.fillStyle='#5da653';x.fillRect(0,GROUND,800,48);
+    x.fillStyle='#4c8c43';
+    for(var i=0;i<20;i++){var gx=((i*47-frame*speed)%840+840)%840-20;x.fillRect(gx,GROUND+8+(i%3)*12,26,4);}
+    // flowers (blue roses)
+    flowers.forEach(function(f){ if(f.taken)return;
+      x.font='26px serif';x.textAlign='center';x.fillText('🌹',f.x,f.y+9);
+      x.fillStyle='rgba(77,163,255,.35)';x.beginPath();x.arc(f.x,f.y,f.r+4,0,7);x.fill();});
+    // thorns
+    thorns.forEach(function(t){ x.fillStyle='#3d5a2e';
+      x.beginPath();x.moveTo(t.x,GROUND);x.lineTo(t.x+t.w/2,GROUND-t.h);x.lineTo(t.x+t.w,GROUND);x.closePath();x.fill();
+      x.fillStyle='#2c4420';x.beginPath();x.moveTo(t.x+5,GROUND);x.lineTo(t.x+t.w/2,GROUND-t.h*0.7);x.lineTo(t.x+t.w-5,GROUND);x.closePath();x.fill();});
+    // hero: girl with lavender hijab (simple shapes, no images)
+    var hx=hero.x,hy=hero.y;
+    x.fillStyle='#b388e6';x.beginPath();x.arc(hx+17,hy+14,15,0,7);x.fill();          // hijab
+    x.fillStyle='#ffd9b3';x.beginPath();x.arc(hx+19,hy+15,9,0,7);x.fill();           // face
+    x.fillStyle='#223';x.beginPath();x.arc(hx+23,hy+14,1.8,0,7);x.fill();            // eye
+    x.fillStyle='#4da3ff';x.fillRect(hx+6,hy+26,22,14);                              // dress
+    x.strokeStyle='#ffd9b3';x.lineWidth=5;x.lineCap='round';
+    var leg=hero.onGround?Math.sin(frame*0.35)*9:6;
+    x.beginPath();x.moveTo(hx+13,hy+40);x.lineTo(hx+13+leg,hy+52);x.stroke();
+    x.beginPath();x.moveTo(hx+21,hy+40);x.lineTo(hx+21-leg,hy+52);x.stroke();
+    x.font='16px serif';x.fillText('🌹',hx+30,hy+30);                                // rose in hand
+  }
+  function step(){
+    if(!running)return;
+    frame++;score++;speed=5+Math.min(5,frame/900);
+    if(frame%6===0)scoreEl.textContent=score;
+    hero.vy+=0.75;hero.y+=hero.vy;
+    if(hero.y>=GROUND-hero.h){hero.y=GROUND-hero.h;hero.vy=0;hero.onGround=true;}
+    spawn();
+    thorns.forEach(function(t){t.x-=speed;});
+    flowers.forEach(function(f){f.x-=speed;});
+    thorns=thorns.filter(function(t){return t.x>-40;});
+    flowers=flowers.filter(function(f){return f.x>-40&&!f.taken;});
+    // collisions (forgiving boxes)
+    for(var i=0;i<thorns.length;i++){var t=thorns[i];
+      if(hero.x+26>t.x+5&&hero.x+8<t.x+t.w-5&&hero.y+hero.h>GROUND-t.h+8){return gameOver();}}
+    flowers.forEach(function(f){
+      if(Math.abs(f.x-(hero.x+17))<30&&Math.abs(f.y-(hero.y+20))<38){
+        f.taken=true;roses++;score+=25;rosesEl.textContent=roses;scoreEl.textContent=score;}});
+    draw();requestAnimationFrame(step);
+  }
+  function gameOver(){
+    running=false;draw();
+    if(score>best){best=score;localStorage.setItem('blueRoseBest',best);bestEl.textContent=best;}
+    msg.textContent='خلصت الجولة! نقطك '+score+' وجمعت '+roses+' وردة زرقاء 🌹 دوس ابدأ والعب تاني.';
+    btn.textContent='العب تاني ▶';
+  }
+  btn.addEventListener('click',function(){reset();running=true;btn.textContent='شغال… اقفز!';draw();requestAnimationFrame(step);});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();running?jump():btn.click();}});
+  c.addEventListener('pointerdown',function(){running?jump():btn.click();});
+  draw();
+})();
+</script>
+</body>
+</html>
