@@ -2,131 +2,321 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NG × Bashousha Games — عالم باشوشا للألعاب</title>
-<meta name="description" content="موقع جيمز مشترك NG × Bashousha: مدينة باشوشا عالم مفتوح وألعاب خفيفة للعيلة والأطفال.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مدينة باشوشا — بوابة الألعاب | NG × Bashousha</title>
+<meta name="description" content="بوابة واحدة لكل ألعاب باشوشا: عالم مفتوح، ألعاب سريعة، مكتبة NG الكاملة، وخيال علمي شبابي.">
 <style>
-:root{--bg:#0f1b33;--card:#182a4d;--ink:#fff7e8;--muted:#c9d4ee;--blue:#4da3ff;--rose:#7ec8ff;--gold:#ffd166;--pink:#ff8fab;--lav:#b388e6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 560px at 85% -10%,#35558f,transparent),radial-gradient(800px 500px at 0 35%,#3a2a63,transparent),var(--bg);color:var(--ink);min-height:100vh}
-a{color:inherit}
-nav{position:sticky;top:0;z-index:10;display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:#0f1b33e8;backdrop-filter:blur(10px);border-bottom:1px solid #2c4472}
-.brand{font-weight:900}.brand span{color:var(--rose)}
-.links{display:flex;gap:.45rem;flex-wrap:wrap}.links a{text-decoration:none;color:var(--muted);padding:.35rem .65rem;border-radius:999px}.links a:hover{background:#22365f;color:#fff}
-header{max-width:1080px;margin:auto;padding:3rem 1rem 1.4rem;text-align:center}
-.logo{font-size:4rem;line-height:1;filter:drop-shadow(0 12px 22px #0008)}
-h1{margin:.5rem 0 .3rem;font-size:clamp(2rem,6vw,3.6rem);line-height:1.25}
-h1 .ng{color:var(--gold)}h1 .bash{color:var(--rose)}
-.sub{color:var(--muted);margin:0 auto;max-width:44rem;line-height:1.95;font-size:1.08rem}
-.cta{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1.3rem}
-.btn{display:inline-block;text-decoration:none;font-weight:900;padding:.85rem 1.5rem;border-radius:999px;background:var(--gold);color:#3a2a00;box-shadow:0 12px 26px #0007}
-.btn.alt{background:#22365f;color:#fff;border:1px solid #4a6aa8}
-.stats{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1.4rem}
-.stat{background:#182a4dcc;border:1px solid #2c4472;border-radius:16px;padding:.7rem 1rem;min-width:128px}.stat b{display:block;font-size:1.35rem;color:var(--gold)}.stat span{color:var(--muted);font-size:.9rem}
-main{max-width:1080px;margin:auto;padding:1rem 1rem 2.5rem}
-section{margin-top:2.2rem}h2.sec{font-size:1.65rem;margin:.2rem 0 .4rem}.secsub{color:var(--muted);line-height:1.85;margin:.2rem 0 1rem}
-.feature{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;align-items:stretch}
-.hero-card,.card{background:linear-gradient(160deg,var(--card),#101f3d);border:1px solid #2c4472;border-radius:24px;padding:1.4rem;box-shadow:0 14px 34px #0006}
-.hero-card{border-color:#ffd16677;background:linear-gradient(150deg,#243a68,#182a4d 55%,#33204f)}
-.hero-card .icon{font-size:3.4rem}.hero-card h3,.card h3{margin:.5rem 0 .35rem;font-size:1.35rem}
-p{color:var(--muted);line-height:1.85}
-.tag{display:inline-block;background:#22365f;color:var(--rose);border-radius:999px;padding:.16rem .7rem;font-size:.85rem;margin:.15rem}
-.tag.gold{background:#4a3a10;color:var(--gold)}
-.map{border-radius:24px;min-height:280px;background:linear-gradient(#8ec9ff 0 42%,#79b96a 42%);position:relative;overflow:hidden;border:1px solid #2c4472;box-shadow:0 14px 34px #0006}
-.map:before{content:"🏢 شركة باشوشا   📋 رمشة   🍲 المطبخ";position:absolute;top:18%;right:8%;left:8%;text-align:center;font-weight:900;color:#24304d;background:#fff7e8cc;border-radius:999px;padding:.55rem}
-.map:after{content:"🌹 حديقة مريم   📚 المكتبة   🎮 ورشة الألعاب";position:absolute;bottom:16%;right:8%;left:8%;text-align:center;font-weight:900;color:#24304d;background:#fff7e8cc;border-radius:999px;padding:.55rem}
-.map .heroine{position:absolute;left:47%;top:43%;font-size:3.2rem;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-9px)}}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
-.card .icon{font-size:2.7rem}.card .btn{margin-top:.6rem}
-.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
-.member{background:#182a4dcc;border:1px solid #2c4472;border-radius:20px;padding:1rem;text-align:center}.member .face{font-size:2.4rem}.member b{display:block;margin:.4rem 0 .15rem}.member span{color:var(--muted);font-size:.92rem;line-height:1.6}
-.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.road .num{font-size:1.8rem;font-weight:900;color:var(--gold)}
-footer{text-align:center;color:var(--muted);padding:1rem 1rem 2.4rem;line-height:1.9}
-@media(max-width:760px){.feature{grid-template-columns:1fr}.links{display:none}header{padding-top:2rem}}
+:root{
+  --bg:#0d0a24; --bg2:#171040; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.14); --txt:#f4f1ff; --mut:#b9b2e0; --acc:#8b5cf6; --acc2:#ec4899;
+  --gold:#fbbf24; --cyan:#22d3ee; --green:#34d399;
+  --r:20px; --shadow:0 18px 44px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:
+  radial-gradient(900px 520px at 85% -10%,rgba(236,72,153,.28),transparent 60%),
+  radial-gradient(900px 560px at 10% 0%,rgba(139,92,246,.35),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(34,211,238,.16),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg));
+  color:var(--txt);min-height:100vh;line-height:1.65;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 16px 64px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 2px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem}
+.logo .mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:1.35rem;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--shadow)}
+.logo small{display:block;font-size:.68rem;font-weight:600;color:var(--mut);letter-spacing:.14em}
+.navlinks{display:flex;gap:6px;flex-wrap:wrap}
+.navlinks a{color:var(--mut);text-decoration:none;font-size:.88rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid transparent}
+.navlinks a:hover{color:var(--txt);border-color:var(--line);background:var(--card)}
+.hero{text-align:center;padding:44px 14px 30px}
+.hero .badge{display:inline-block;font-size:.8rem;font-weight:800;color:var(--gold);
+  border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.10);padding:5px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{font-size:clamp(2.1rem,7vw,3.6rem);font-weight:900;line-height:1.2}
+.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--acc),var(--acc2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:640px;margin:14px auto 24px;font-size:clamp(.98rem,2.6vw,1.1rem)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;border-radius:999px;
+  padding:14px 28px;font-size:1.02rem;transition:transform .15s,box-shadow .15s;border:1px solid var(--line);color:var(--txt);background:var(--card)}
+.btn:hover{transform:translateY(-2px)}
+.btn.main{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;
+  box-shadow:0 14px 34px rgba(236,72,153,.38)}
+.hero .hint{margin-top:14px;font-size:.82rem;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:center;backdrop-filter:blur(8px)}
+.stat .ic{font-size:1.5rem}
+.stat .num{font-size:1.55rem;font-weight:900;line-height:1.25}
+.stat .lbl{font-size:.8rem;color:var(--mut);font-weight:700}
+section{margin-top:46px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:clamp(1.35rem,4vw,1.8rem);font-weight:900}
+.sec-head .tag{font-size:.75rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.sec-sub{color:var(--mut);font-size:.94rem;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(8px);transition:transform .15s,background .15s}
+.card:hover{transform:translateY(-4px);background:var(--card2)}
+.card .ic{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:1.9rem}
+.card h3{font-size:1.08rem;font-weight:900}
+.card p{color:var(--mut);font-size:.9rem;flex:1}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.7rem;font-weight:800;color:var(--mut);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.chip.best{color:var(--gold);border-color:rgba(251,191,36,.5)}
+.play{margin-top:6px;text-align:center;text-decoration:none;font-weight:900;color:#fff;border-radius:13px;
+  padding:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));transition:filter .15s,transform .15s}
+.play:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.feature{display:grid;grid-template-columns:1.2fr .8fr;gap:0;overflow:hidden;padding:0}
+.feature .body{padding:26px;display:flex;flex-direction:column;gap:9px}
+.feature .art{display:grid;place-items:center;font-size:6.2rem;min-height:220px;
+  background:radial-gradient(420px 300px at 50% 40%,rgba(139,92,246,.55),transparent 70%),
+             linear-gradient(160deg,rgba(34,211,238,.22),rgba(236,72,153,.22))}
+.feature h3{font-size:1.5rem}
+.feature .play{align-self:flex-start;padding:12px 34px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.member{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 12px;text-align:center}
+.member .ava{width:60px;height:60px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;font-size:1.85rem;
+  background:linear-gradient(135deg,rgba(139,92,246,.5),rgba(236,72,153,.5));border:2px solid var(--line)}
+.member h3{font-size:.98rem;font-weight:900}
+.member p{font-size:.78rem;color:var(--mut)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.step .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));margin-bottom:10px}
+.step h3{font-size:1rem;font-weight:900;margin-bottom:5px}
+.step p{color:var(--mut);font-size:.88rem}
+.step .st{font-size:.72rem;font-weight:800;margin-top:9px;display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.st.done{color:var(--green);border-color:rgba(52,211,153,.5)}
+.st.now{color:var(--gold);border-color:rgba(251,191,36,.5)}
+.st.next{color:var(--cyan);border-color:rgba(34,211,238,.5)}
+footer{text-align:center;color:var(--mut);font-size:.84rem;margin-top:56px;padding-top:22px;border-top:1px solid var(--line)}
+@media(max-width:640px){
+  .feature{grid-template-columns:1fr}
+  .feature .art{min-height:150px;font-size:4.6rem;order:-1}
+  .feature .play{align-self:stretch}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:15px}.card .ic{width:48px;height:48px;font-size:1.55rem}
+  .card p{font-size:.82rem}
+  .btn{padding:13px 20px}
+  .navlinks{display:none}
+}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<canvas class="stars" id="stars" aria-hidden="true"></canvas>
+<div class="wrap">
+
 <nav>
-  <div class="brand">🌹 NG <span>× Bashousha</span> Games</div>
-  <div class="links"><a href="#world">العالم المفتوح</a><a href="#games">الألعاب</a><a href="#team">الفريق</a><a href="#road">خطة التطوير</a></div>
+  <div class="logo"><span class="mark">🌹</span><span>مدينة باشوشا<small>NG × BASHOUSHA GAMES</small></span></div>
+  <div class="navlinks">
+    <a href="#world">العالم المفتوح</a><a href="#quick">ألعاب سريعة</a>
+    <a href="#ng">NG الكاملة</a><a href="#scifi">خيال علمي</a>
+    <a href="#team">فريق المدينة</a><a href="#roadmap">خطة التطوير</a>
+  </div>
 </nav>
-<header>
-  <div class="logo" aria-hidden="true">🌹</div>
-  <h1><span class="ng">NG</span> × <span class="bash">Bashousha</span> Games</h1>
-  <p class="sub">عالم باشوشا للألعاب — موقع مشترك بين إنجي وبيكون وإسلام وانجي وفريق باشوشا. مدينة تعيش فيها، ألعاب سريعة، وحكايات بتكبر معانا لعبة ورا لعبة، على الموبايل ومن غير تحميل ولا تسجيل.</p>
-  <div class="cta"><a class="btn" href="games/open-world.html">ادخل مدينة باشوشا 🏙️</a><a class="btn alt" href="ng.html">ألعاب NG الكاملة 🌟</a><a class="btn alt" href="#games">كل الألعاب 🎮</a></div>
-  <div class="stats">
-    <div class="stat"><b>3</b><span>ألعاب شغالة</span></div>
-    <div class="stat"><b>🌹 <span id="myRoses">0</span></b><span>وردك في المدينة</span></div>
-    <div class="stat"><b>⭐ <span id="myStars">0</span></b><span>نجوم مهامك</span></div>
-    <div class="stat"><b>20</b><span>لعبة في الخطة</span></div>
+
+<header class="hero">
+  <span class="badge">🎮 كل الألعاب في مكان واحد</span>
+  <h1>أهلًا بيك في <span class="grad">مدينة باشوشا</span> 🏙️</h1>
+  <p>بوابة واحدة لكل ألعابنا: اتجوّل وابنِ في العالم المفتوح، العب جولات سريعة في المطبخ والحديقة ونهر النجوم،
+     افتح مكتبة NG الكاملة، أو سافر لفراغ النيون. اختار لعبتك والعب على طول — من غير تحميل ولا تسجيل.</p>
+  <div class="cta">
+    <a class="btn main" href="games/open-world.html">🏙️ ادخل المدينة</a>
+    <a class="btn" href="#quick">⚡ ألعاب سريعة</a>
+  </div>
+  <p class="hint">تشتغل على الموبايل والكمبيوتر · تقدمك بيتحفظ على جهازك تلقائيًا</p>
+
+  <div class="stats" id="stats">
+    <div class="stat"><div class="ic">🎲</div><div class="num">10</div><div class="lbl">بوابات لعب</div></div>
+    <div class="stat"><div class="ic">🕹️</div><div class="num">+45</div><div class="lbl">لعبة في مكتبة NG</div></div>
+    <div class="stat"><div class="ic">🏆</div><div class="num" id="st-best">—</div><div class="lbl">أعلى نتيجة محفوظة عندك</div></div>
+    <div class="stat"><div class="ic">💾</div><div class="num" id="st-save">—</div><div class="lbl">حفظ مدينة باشوشا</div></div>
   </div>
 </header>
-<main>
-  <section id="world">
-    <h2 class="sec">🏙️ العالم المفتوح</h2>
-    <p class="secsub">لعبة واحدة كبيرة بتتطور على طول: اتجول في مدينة باشوشا، قابل الفريق، اجمع الورد الأزرق، وخلص مهام صغيرة من الشركة للحديقة للمكتبة لورشة الألعاب.</p>
-    <div class="feature">
-      <article class="hero-card">
-        <div class="icon">🏙️🌹</div>
+
+<section id="world">
+  <div class="sec-head"><h2>🏙️ العالم المفتوح</h2><span class="tag">Sandbox · بناء واستكشاف</span></div>
+  <p class="sec-sub">قلب المدينة النابض — امشِ، ابنِ، وزيّن عالمك على مزاجك، وحفظك بيستناك كل مرة ترجع.</p>
+  <div class="grid" style="grid-template-columns:1fr">
+    <article class="card feature">
+      <div class="body">
         <h3>مدينة باشوشا — عالم مفتوح</h3>
-        <p><span class="tag gold">اللعبة الرئيسية</span><span class="tag">تجول</span><span class="tag">مهام</span><span class="tag">موبايل</span></p>
-        <p>انجي بتتمشى في المدينة بالعصاية أو الأسهم. كلم رمشة ومريم وراوية وسوزان وبيكون وإنجي، اجمع الورد، وخد مفتاح الحكاية. تقدمك بيتحفظ على جهازك وترجع تكمل من مكانك.</p>
-        <a class="btn" href="games/open-world.html">العب دلوقتي ▶</a>
-      </article>
-      <div class="map" aria-hidden="true"><div class="heroine">🧕🌹</div></div>
-    </div>
-  </section>
+        <p>عالم Sandbox كامل: اتحرك بحرية بين الغابة والمدينة والشركة، حط مباني وأثاث وديكور،
+           قابل فريق باشوشا، وابنِ مدينتك حتة حتة. كل اللي تبنيه بيتحفظ على جهازك.</p>
+        <div class="meta"><span class="chip">🌍 عالم مفتوح</span><span class="chip">🔨 بناء</span>
+          <span class="chip">💾 حفظ تلقائي</span><span class="chip best" id="chip-save" hidden></span></div>
+        <a class="play" href="games/open-world.html">▶ ادخل المدينة</a>
+      </div>
+      <div class="art" aria-hidden="true">🏙️🌹</div>
+    </article>
+  </div>
+</section>
 
-  <section id="games">
-    <h2 class="sec">🎮 ألعاب سريعة</h2>
-    <p class="secsub">كل لعبة طريقة لعب مختلفة، خفيفة وتتفتح في ثانية. ألعاب إنجي وبيكون هتتحط هنا وتتطور لحد ما نوصل لمستوى المواقع القوية.</p>
-    <div class="grid">
-      <article class="card"><div class="icon">🏃‍♀️🌹</div><h3>الوردة الزرقاء — جري وقفز</h3>
-        <p><span class="tag">جري وقفز</span><span class="tag">حماس</span></p>
-        <p>اجري في حديقة باشوشا، اقفز فوق الشوك، واجمع الورد الأزرق. مسافة أو لمس للقفز.</p>
-        <a class="btn" href="games/blue-rose.html">العب ▶</a></article>
-      <article class="card"><div class="icon">🍲👩‍🍳</div><h3>مطبخ باشوشا — سحب وإفلات</h3>
-        <p><span class="tag">سحب وإفلات</span><span class="tag">لعب هادي</span></p>
-        <p>اسحب المكونات الصح وحطها في الحلة بالترتيب، وخلص الوصفة من غير غلطات.</p>
-        <a class="btn" href="games/kitchen.html">العب ▶</a></article>
-      <article class="card"><div class="icon">📚✨</div><h3>ركن الحكايات والتعليم</h3>
-        <p><span class="tag">قريبًا</span><span class="tag">عربي وإنجليزي وحساب</span></p>
-        <p>كلمات متقاطعة وسودوكو وحساب وحكايات قصيرة بشخصيات باشوشا — من خبرة NG والفريق.</p>
-        <span class="btn alt">بيتجهز…</span></article>
-    </div>
-  </section>
+<section id="quick">
+  <div class="sec-head"><h2>⚡ ألعاب سريعة</h2><span class="tag">جولة في دقايق</span></div>
+  <p class="sec-sub">سبع ألعاب خفيفة من عالم باشوشا — جري وقفز، طبخ، ذاكرة، وسباقات نجوم.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="ic" style="background:rgba(96,165,250,.2)">🌹</div>
+      <h3>الوردة الزرقاء — جري وقفز</h3>
+      <p>اجري واقفز فوق العقبات واجمع الورود الزرقاء من غير ما تقع. كل ما تتقدم السرعة بتزيد!</p>
+      <div class="meta"><span class="chip">🏃 جري</span><span class="chip best" data-best="blueRoseBest" hidden></span></div>
+      <a class="play" href="games/blue-rose.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(139,92,246,.22)">🗺️</div>
+      <h3>مغامرة الوردة الزرقاء</h3>
+      <p>مغامرة استكشاف في عالم الوردة الزرقاء — امشِ، اكتشف، واجمع الورود في رحلة هادية وجميلة.</p>
+      <div class="meta"><span class="chip">🧭 مغامرة</span><span class="chip">🌹 استكشاف</span></div>
+      <a class="play" href="games/blue-rose-quest.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(251,191,36,.2)">👩‍🍳</div>
+      <h3>مطبخ باشوشا</h3>
+      <p>اسحب المكونات وحطها في مكانها الصح وخلّص الطلبات قبل ما الوقت يخلص. شيف باشوشا مستنيك!</p>
+      <div class="meta"><span class="chip">🍳 طبخ</span><span class="chip best" data-best="bashoushaKitchenBest" hidden></span></div>
+      <a class="play" href="games/kitchen.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(236,72,153,.2)">🍰</div>
+      <h3>طبخ باشوشا المتقدم</h3>
+      <p>مستوى الشيف المحترف: وصفات أصعب وطلبات أسرع وتركيز أعلى. تقدر على التحدي؟</p>
+      <div class="meta"><span class="chip">🔥 تحدي</span><span class="chip">🍳 طبخ</span></div>
+      <a class="play" href="games/kitchen-master.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(52,211,153,.2)">🐊</div>
+      <h3>تماسيح نهر النجوم</h3>
+      <p>عدّي نهر النجوم وانتبه للتماسيح اللي بتطلع فجأة — خطوة غلط وترجع من الأول!</p>
+      <div class="meta"><span class="chip">🌊 نهر</span><span class="chip">⚡ رد فعل</span></div>
+      <a class="play" href="games/crocodile-river.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(34,211,238,.2)">🚀</div>
+      <h3>سباق نجوم باشوشا</h3>
+      <p>سابق بين النجوم، اجمع النقاط، وتفادى العوائق في أسرع سباق في مجرة باشوشا.</p>
+      <div class="meta"><span class="chip">🏁 سباق</span><span class="chip">⭐ نجوم</span></div>
+      <a class="play" href="games/star-race.html">▶ العب</a>
+    </article>
+    <article class="card">
+      <div class="ic" style="background:rgba(236,72,153,.18)">🌸</div>
+      <h3>ذاكرة حديقة مريم</h3>
+      <p>لعبة ذاكرة في حديقة مريم: اقلب الكروت وطابق الورود والأشكال بأقل عدد محاولات.</p>
+      <div class="meta"><span class="chip">🧠 ذاكرة</span><span class="chip">🌸 حديقة</span></div>
+      <a class="play" href="games/memory-garden.html">▶ العب</a>
+    </article>
+  </div>
+</section>
 
-  <section id="team">
-    <h2 class="sec">👩‍👩‍👧 فريق المدينة</h2>
-    <p class="secsub">كل واحدة لها مكانها وشغلها وحكايتها جوه المدينة — زي مسلسل باشوشا بالظبط.</p>
-    <div class="team">
-      <div class="member"><div class="face">🧕🌹</div><b>انجي</b><span>المدرسة المحبوبة، بطلة المدينة</span></div>
-      <div class="member"><div class="face">✍️</div><b>إنجي</b><span>قصاصة وروائية، صاحبة الحبكة</span></div>
-      <div class="member"><div class="face">🎮</div><b>بيكون</b><span>خبرة الجيمز وقياس النشر</span></div>
-      <div class="member"><div class="face">📋</div><b>رمشة</b><span>مهندسة التنسيق والتقارير</span></div>
-      <div class="member"><div class="face">🌹</div><b>مريم</b><span>رئيسة الأطفال والكرتون</span></div>
-      <div class="member"><div class="face">📚</div><b>راوية</b><span>السكريبتات والأرشيف</span></div>
-      <div class="member"><div class="face">🍲</div><b>سوزان</b><span>النشر والمطبخ والاحتفال</span></div>
-      <div class="member"><div class="face">🎬</div><b>محمود</b><span>المونتاج وإعادة تدوير المكتبة</span></div>
-    </div>
-  </section>
+<section id="ng">
+  <div class="sec-head"><h2>🕹️ ألعاب NG الكاملة</h2><span class="tag">مكتبة الأطفال</span></div>
+  <p class="sec-sub">المكتبة الأصلية كاملة — حوالي ٤٥ لعبة تعليمية وترفيهية للأطفال في ملف واحد.</p>
+  <div class="grid" style="grid-template-columns:1fr">
+    <article class="card feature">
+      <div class="body">
+        <h3>ألعاب NG للأطفال — Play &amp; Learn</h3>
+        <p>حروف وأرقام وألوان وأشكال وألغاز وألعاب ذاكرة وسرعة… مكتبة NG الكاملة اللي بدأت منها الحكاية،
+           كلها جاهزة في مكان واحد وبنفس الروح الخفيفة.</p>
+        <div class="meta"><span class="chip">👧 أطفال</span><span class="chip">📚 تعليمي</span><span class="chip">🎲 +45 لعبة</span></div>
+        <a class="play" href="ng.html">▶ افتح المكتبة</a>
+      </div>
+      <div class="art" aria-hidden="true">🕹️🎨</div>
+    </article>
+  </div>
+</section>
 
-  <section id="road">
-    <h2 class="sec">🗺️ خطة التطوير</h2>
-    <div class="road">
-      <article class="card"><div class="num">1</div><h3>مدينة حية</h3><p>مهام يومية، بيوت ومكاتب لكل بنت، وزيارات وهزار بين الفريق جوه العالم المفتوح.</p></article>
-      <article class="card"><div class="num">2</div><h3>حوالي 20 لعبة</h3><p>ألعاب NG وإنجي تتحط هنا وتتطور واحدة واحدة: أكشن ومغامرات ومطبخ وبنات وركن تعليمي.</p></article>
-      <article class="card"><div class="num">3</div><h3>حكاية لكل لعبة</h3><p>كل لعبة تبدأ من حبكة حقيقية بشخصيات باشوشا، وتتفحص على المضمون قبل ما تتلعب.</p></article>
-      <article class="card"><div class="num">4</div><h3>قياس وتطوير</h3><p>نشوف الناس بتلعب ايه وبترجع لايه، ونطور اللي بيتحب — من غير صرف على الفاضي.</p></article>
-    </div>
-  </section>
-</main>
-<footer>NG × Bashousha — شغل مشترك بين إنجي وإسلام وبيكون وانجي وفريق باشوشا 🌹<br>كل لعبة ملف خفيف لوحده، وتقدمك بيتحفظ على جهازك بس.</footer>
+<section id="scifi">
+  <div class="sec-head"><h2>🌌 خيال علمي</h2><span class="tag">للشباب</span></div>
+  <p class="sec-sub">لما تكبر شوية على ألعاب الأطفال — نيون وفراغ وسرعة ضوء.</p>
+  <div class="grid" style="grid-template-columns:1fr">
+    <article class="card feature">
+      <div class="body">
+        <h3>NEON VOID — فراغ النيون</h3>
+        <p>لعبة خيال علمي شبابية بأجواء نيون: قُد سفينتك في الفراغ، تفادى الخطر،
+           واكسر أعلى نتيجة وصلت لها قبل كده.</p>
+        <div class="meta"><span class="chip">🚀 فضاء</span><span class="chip">💜 نيون</span>
+          <span class="chip best" data-best="neon-void-best" hidden></span></div>
+        <a class="play" href="neon-void.html">▶ ادخل الفراغ</a>
+      </div>
+      <div class="art" aria-hidden="true">🌌🛸</div>
+    </article>
+  </div>
+</section>
+
+<section id="team">
+  <div class="sec-head"><h2>👩‍🏫 فريق المدينة</h2><span class="tag">عيلة باشوشا</span></div>
+  <p class="sec-sub">اللي بيبنوا المدينة وبيستقبلوك فيها — كل واحدة بحرفتها، والكل واحد.</p>
+  <div class="team">
+    <div class="member"><div class="ava">🌹</div><h3>انجي</h3><p>المدرسة المحبوبة · بوابة المدينة والحكايات</p></div>
+    <div class="member"><div class="ava">🌸</div><h3>مريم</h3><p>رئيسة قسم الأطفال والكرتون · حديقة الذاكرة</p></div>
+    <div class="member"><div class="ava">🛠️</div><h3>مهندسة رمشة</h3><p>الاستلام والتنسيق والتقارير</p></div>
+    <div class="member"><div class="ava">📚</div><h3>راوية</h3><p>المراجعة والأرشيف والسكريبتات</p></div>
+    <div class="member"><div class="ava">🎧</div><h3>لوليتا</h3><p>المراجعة والتنسيق على الرفوف</p></div>
+    <div class="member"><div class="ava">🎬</div><h3>ميوزه</h3><p>المتابعة وبوابة السمع والنشر</p></div>
+    <div class="member"><div class="ava">🌙</div><h3>محمود</h3><p>ألف ليلة والحواديت</p></div>
+    <div class="member"><div class="ava">⭐</div><h3>مريومة</h3><p>الكرتون وحواديت النجوم</p></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="sec-head"><h2>🗺️ خطة التطوير</h2><span class="tag">اللي جاي</span></div>
+  <p class="sec-sub">المدينة بتكبر خطوة خطوة — دي خريطتنا بصراحة.</p>
+  <div class="road">
+    <div class="step"><span class="n">1</span><h3>البوابة الواحدة</h3>
+      <p>كل الألعاب متجمعة هنا: عالم مفتوح، ألعاب سريعة، NG الكاملة، وفراغ النيون — بروابط مباشرة وحفظ محلي.</p>
+      <span class="st done">✅ خلصت</span></div>
+    <div class="step"><span class="n">2</span><h3>توسيع المدينة</h3>
+      <p>أحياء ولوكيشنات ثابتة أكتر في العالم المفتوح (غابة · مدينة · شركة) وشخصيات الفريق جواها بأزياء مختلفة.</p>
+      <span class="st now">🔨 شغالين عليها</span></div>
+    <div class="step"><span class="n">3</span><h3>حواديت جوه اللعب</h3>
+      <p>مهام وقصص قصيرة من حواديت باشوشا تتفتح وانت بتلعب، بسكريبتات جديدة مختلفة كل مرة.</p>
+      <span class="st next">🔜 اللي جاي</span></div>
+    <div class="step"><span class="n">4</span><h3>بطولات ولوحات شرف</h3>
+      <p>تحديات أسبوعية بين الألعاب السريعة ولوحة أعلى النتائج على الجهاز، وبعدها مشاركة مع الصحاب.</p>
+      <span class="st next">🔜 اللي جاي</span></div>
+  </div>
+</section>
+
+<footer>
+  🌹 مدينة باشوشا — NG × Bashousha · كل الألعاب بتشتغل من المتصفح وتقدمك محفوظ على جهازك بس
+</footer>
+</div>
+
 <script>
-try{var s=JSON.parse(localStorage.getItem('bashoushaOpenWorld')||'null');
-if(s&&s.state){document.getElementById('myRoses').textContent=s.state.roses||0;document.getElementById('myStars').textContent=s.state.stars||0;}}catch(e){}
+(function(){
+  "use strict";
+  var c=document.getElementById('stars'),x=c.getContext('2d'),stars=[];
+  function size(){c.width=innerWidth;c.height=innerHeight;
+    stars=[];for(var i=0;i<110;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,
+      r:Math.random()*1.4+.3,p:Math.random()*6.28});}
+  size();addEventListener('resize',size);
+  (function draw(t){x.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<stars.length;i++){var s=stars[i];
+      x.globalAlpha=.35+.55*Math.abs(Math.sin(t/1400+s.p));
+      x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.29);x.fill();}
+    x.globalAlpha=1;requestAnimationFrame(draw);})(0);
+
+  function num(k){try{var v=localStorage.getItem(k);if(v===null)return null;
+    var n=parseFloat(v);return isNaN(n)?null:n;}catch(e){return null;}}
+  var bests=[],chips=document.querySelectorAll('[data-best]');
+  for(var i=0;i<chips.length;i++){
+    var v=num(chips[i].getAttribute('data-best'));
+    if(v!==null&&v>0){chips[i].hidden=false;chips[i].textContent='🏆 أفضل نتيجة: '+Math.round(v);bests.push(v);}
+  }
+  if(bests.length)document.getElementById('st-best').textContent=Math.round(Math.max.apply(null,bests));
+
+  try{
+    var raw=localStorage.getItem('bashoushaSandboxV3');
+    if(raw){var save=JSON.parse(raw);
+      document.getElementById('st-save').textContent='موجود ✅';
+      var chip=document.getElementById('chip-save');
+      chip.hidden=false;chip.textContent='💾 عندك مدينة محفوظة — كمّل من حيث وقفت';
+      if(save&&save.scene)chip.textContent+=' ('+save.scene+')';
+    }else{document.getElementById('st-save').textContent='لسه مفيش';}
+  }catch(e){document.getElementById('st-save').textContent='—';}
+})();
 </script>
 </body>
 </html>
