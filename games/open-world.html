@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>مدينة باشوشا — عالم مفتوح | NG × Bashousha</title>
+<meta name="description" content="اتجول في مدينة باشوشا، اجمع الورد الأزرق، وقابل الفريق وخلص مهام صغيرة.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff7e8;overflow:hidden}
+a{color:#7ec8ff}
+.top{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.55rem .7rem;background:linear-gradient(#0f1b33e8,#0f1b3300);pointer-events:none}
+.top>*{pointer-events:auto}
+.pill{background:#182a4de6;border:1px solid #35558f;border-radius:999px;padding:.42rem .75rem;font-weight:700;font-size:.92rem;box-shadow:0 6px 18px #0006}
+#quest{max-width:min(620px,92vw);margin:3.2rem auto 0;position:relative;z-index:4;background:#182a4de8;border:1px solid #ffd16688;border-radius:16px;padding:.65rem .9rem;text-align:center;line-height:1.7;box-shadow:0 10px 25px #0007}
+#quest b{color:#ffd166}
+canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none;background:#79b96a}
+#joy{position:fixed;z-index:6;bottom:22px;inset-inline-start:22px;width:128px;height:128px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#ffd166;box-shadow:0 6px 16px #0008}
+#act{position:fixed;z-index:6;bottom:38px;inset-inline-end:24px;width:92px;height:92px;border-radius:50%;border:0;background:#ffd166;color:#3a2a00;font-size:1.05rem;font-weight:900;box-shadow:0 10px 24px #0008;touch-action:none}
+#act:active,#joy:active{filter:brightness(1.1)}
+#toast{position:fixed;z-index:7;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff7e8;color:#24304d;border-radius:16px;padding:.8rem 1rem;max-width:90vw;text-align:center;font-weight:700;line-height:1.7;box-shadow:0 14px 35px #0009;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:800px){#joy{opacity:.55}#act{width:78px;height:78px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="لعبة مدينة باشوشا عالم مفتوح"></canvas>
+<div class="top">
+  <a class="pill" href="../index.html">← الموقع</a>
+  <div class="pill">🌹 <span id="roses">0</span> &nbsp; ⭐ <span id="stars">0</span> &nbsp; 🗝️ <span id="keys">0</span></div>
+  <button class="pill" id="reset" type="button">↻ من الأول</button>
+</div>
+<div id="quest"></div>
+<div id="joy" aria-label="عصا تحكم"><div id="stick"></div></div>
+<button id="act" type="button">كلم /<br>خد</button>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+var c=document.getElementById('game'),x=c.getContext('2d');
+var rosesEl=document.getElementById('roses'),starsEl=document.getElementById('stars'),keysEl=document.getElementById('keys'),questEl=document.getElementById('quest'),toast=document.getElementById('toast');
+var W=2200,H=1500,keys={},joy={x:0,y:0,id:null};
+var buildings=[
+ {x:180,y:180,w:300,h:190,c:'#f4c7a1',roof:'#8a4b6b',name:'شركة باشوشا 🏢'},
+ {x:650,y:150,w:280,h:180,c:'#bcd7ff',roof:'#35558f',name:'مكتب رمشة 📋'},
+ {x:1120,y:190,w:300,h:190,c:'#ffe1a8',roof:'#b56a32',name:'مطبخ باشوشا 🍲'},
+ {x:1640,y:170,w:330,h:200,c:'#d9c7ff',roof:'#6b4b9e',name:'استوديو NG 🎬'},
+ {x:260,y:760,w:300,h:190,c:'#c9f0d2',roof:'#3d7a4a',name:'حديقة مريم 🌹'},
+ {x:820,y:820,w:320,h:200,c:'#ffd6e0',roof:'#9e4b6b',name:'مكتبة الحكايات 📚'},
+ {x:1450,y:790,w:340,h:210,c:'#c7ecff',roof:'#2e6f8e',name:'ورشة الألعاب 🎮'},
+ {x:520,y:1220,w:360,h:170,c:'#fff0bd',roof:'#8e7a2e',name:'بيت انجي 🏠'},
+ {x:1320,y:1240,w:380,h:170,c:'#e2d4ff',roof:'#58408e',name:'ساحة المدينة ⛲'}
+];
+var trees=[],flowers=[],npcs=[
+ {x:560,y:470,name:'رمشة',icon:'📋',color:'#35558f',line:'أهلًا يا انجي! المدينة محتاجة ٥ وردات زرق لافتتاح الحديقة.'},
+ {x:1280,y:500,name:'سوزان',icon:'🍲',color:'#b56a32',line:'المطبخ جاهز! لو جبت الورد هنعمل أحلى احتفال.'},
+ {x:620,y:1030,name:'مريم',icon:'🌹',color:'#3d7a4a',line:'الحديقة بتفتح لما الورد الأزرق يوصل. أنا مستنياكي!'},
+ {x:980,y:1120,name:'راوية',icon:'📚',color:'#9e4b6b',line:'كل حدوتة جديدة تبدأ بخطوة صغيرة في المدينة.'},
+ {x:1650,y:1120,name:'بيكون',icon:'🎮',color:'#58408e',line:'دي أول نسخة من العالم المفتوح… وهنطورها مع بعض على طول!'},
+ {x:1850,y:520,name:'إنجي',icon:'✍️',color:'#6b4b9e',line:'أنا أكتب الحبكة، وانتوا حولّوها لعالم يتلعب.'}
+];
+function seed(){
+ trees=[];flowers=[];
+ var i,px,py;
+ for(i=0;i<90;i++){px=60+((i*173)%2080);py=70+((i*271)%1360);if(!inside(px,py,45))trees.push({x:px,y:py,r:22+(i%4)*5});}
+ for(i=0;i<36;i++){px=90+((i*389+120)%2020);py=110+((i*233+80)%1300);if(!inside(px,py,35))flowers.push({x:px,y:py,taken:false});}
+}
+function inside(px,py,pad){return buildings.some(function(b){return px>b.x-pad&&px<b.x+b.w+pad&&py>b.y-pad&&py<b.y+b.h+pad;});}
+var save;
+try{save=JSON.parse(localStorage.getItem('bashoushaOpenWorld')||'null');}catch(e){save=null;}
+var p=save&&save.p?save.p:{x:1100,y:700};
+var state=save&&save.state?save.state:{roses:0,stars:0,keys:0,quest:0,talked:{}};
+seed();
+if(save&&save.taken)save.taken.forEach(function(i){if(flowers[i])flowers[i].taken=true;});
+var quests=[
+ 'كلم <b>رمشة</b> عند مكتبها 📋',
+ 'اجمع <b>٥ وردات زرق</b> من المدينة 🌹',
+ 'ودي الورد لـ<b>مريم</b> في الحديقة 🌹',
+ 'كلم <b>راوية</b> في المكتبة وخد مفتاح الحكاية 🗝️',
+ 'كلم <b>بيكون وإنجي</b> في ورشة الألعاب 🎮',
+ '🎉 خلصت مهام النهاردة! اتجول واجمع ورد براحتك'
+];
+function persist(){try{localStorage.setItem('bashoushaOpenWorld',JSON.stringify({p:p,state:state,taken:flowers.map(function(f,i){return f.taken?i:-1;}).filter(function(i){return i>=0;})}));}catch(e){}}
+function hud(){rosesEl.textContent=state.roses;starsEl.textContent=state.stars;keysEl.textContent=state.keys;questEl.innerHTML='المهمة: '+quests[Math.min(state.quest,quests.length-1)];}
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove('show');},3600);}
+function resize(){var d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',resize);resize();hud();
+function collide(nx,ny){
+ if(nx<35||ny<45||nx>W-35||ny>H-25)return true;
+ return buildings.some(function(b){return nx>b.x-18&&nx<b.x+b.w+18&&ny>b.y-8&&ny<b.y+b.h+22;});
+}
+function nearestNPC(){var best=null,bd=95;npcs.forEach(function(n){var d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){bd=d;best=n;}});return best;}
+function interact(){
+ var n=nearestNPC();
+ if(!n){say('قرب من حد من الفريق ودوس «كلم / خد» 🌹');return;}
+ say(n.icon+' '+n.name+': '+n.line);
+ if(!state.talked[n.name]){state.talked[n.name]=1;state.stars+=1;}
+ if(state.quest===0&&n.name==='رمشة'){state.quest=1;say('📋 رمشة: اجمعي ٥ وردات زرق ووديهم لمريم في الحديقة.');}
+ else if(state.quest===2&&n.name==='مريم'&&state.roses>=5){state.roses-=5;state.quest=3;state.stars+=3;say('🌹 مريم: الورد وصل والحديقة نورت! روحي لراوية في المكتبة.');}
+ else if(state.quest===3&&n.name==='راوية'){state.keys+=1;state.quest=4;state.stars+=2;say('🗝️ راوية ادتك مفتاح الحكاية! كلمي بيكون وإنجي في ورشة الألعاب.');}
+ else if(state.quest===4&&(n.name==='بيكون'||n.name==='إنجي')&&state.talked['بيكون']&&state.talked['إنجي']){state.quest=5;state.stars+=5;say('🎉 برافو! مدينة باشوشا جاهزة لمغامرات جديدة.');}
+ hud();persist();
+}
+document.getElementById('act').addEventListener('pointerdown',function(e){e.preventDefault();interact();});
+document.getElementById('reset').addEventListener('click',function(){localStorage.removeItem('bashoushaOpenWorld');p={x:1100,y:700};state={roses:0,stars:0,keys:0,quest:0,talked:{}};seed();hud();say('بدأنا من الأول 🌹');});
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();interact();}});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+var joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
+function joyMove(e){var r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy),m=42;if(d>m){dx*=m/d;dy*=m/d;}joy.x=dx/m;joy.y=dy/m;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
+joyEl.addEventListener('pointerdown',function(e){joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);});
+joyEl.addEventListener('pointermove',function(e){if(e.pointerId===joy.id)joyMove(e);});
+function joyEnd(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;stick.style.transform='';}}
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+var frame=0,lastSave=0;
+function roundRect(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function person(px,py,color,icon,name,isHero){
+ x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(px,py+25,20,7,0,0,7);x.fill();
+ x.fillStyle=color;roundRect(px-16,py-2,32,30,12);x.fill();
+ x.fillStyle=isHero?'#b388e6':'#ffd9b3';x.beginPath();x.arc(px,py-16,16,0,7);x.fill();
+ if(isHero){x.fillStyle='#ffd9b3';x.beginPath();x.arc(px,py-14,10,0,7);x.fill();}
+ x.font='15px serif';x.textAlign='center';x.fillText(icon,px,py+17);
+ x.font='bold 13px system-ui';x.lineWidth=4;x.strokeStyle='rgba(15,27,51,.75)';x.strokeText(name,px,py-40);x.fillStyle='#fff';x.fillText(name,px,py-40);
+}
+function draw(){
+ frame++;
+ var dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
+ var dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
+ var len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
+ var sp=4.2,nx=p.x+dx*sp,ny=p.y+dy*sp;
+ if(!collide(nx,p.y))p.x=nx;
+ if(!collide(p.x,ny))p.y=ny;
+ if((dx||dy)&&frame-lastSave>90){lastSave=frame;persist();}
+ var vw=innerWidth,vh=innerHeight;
+ var camX=Math.max(0,Math.min(W-vw,p.x-vw/2)),camY=Math.max(0,Math.min(H-vh,p.y-vh/2));
+ if(W<vw)camX=(W-vw)/2;if(H<vh)camY=(H-vh)/2;
+ x.fillStyle='#79b96a';x.fillRect(0,0,vw,vh);
+ x.save();x.translate(-camX,-camY);
+ // roads
+ x.fillStyle='#d9c69a';x.fillRect(0,620,W,110);x.fillRect(980,0,130,H);x.fillRect(0,1080,W,90);
+ x.strokeStyle='#fff8';x.lineWidth=5;x.setLineDash([28,24]);x.beginPath();x.moveTo(0,675);x.lineTo(W,675);x.moveTo(1045,0);x.lineTo(1045,H);x.stroke();x.setLineDash([]);
+ // plaza fountain
+ x.fillStyle='#8fd3ff';x.beginPath();x.arc(1510,1325,58,0,7);x.fill();x.font='44px serif';x.textAlign='center';x.fillText('⛲',1510,1342);
+ trees.forEach(function(t){x.fillStyle='#6b4a2f';x.fillRect(t.x-5,t.y,10,24);x.fillStyle='#2f7a3d';x.beginPath();x.arc(t.x,t.y-12,t.r,0,7);x.arc(t.x-t.r*.6,t.y,t.r*.7,0,7);x.arc(t.x+t.r*.6,t.y,t.r*.7,0,7);x.fill();});
+ buildings.forEach(function(b){
+   x.fillStyle='rgba(0,0,0,.2)';roundRect(b.x+8,b.y+12,b.w,b.h,18);x.fill();
+   x.fillStyle=b.c;roundRect(b.x,b.y,b.w,b.h,18);x.fill();
+   x.fillStyle=b.roof;roundRect(b.x-8,b.y-18,b.w+16,48,16);x.fill();
+   x.fillStyle='#fff7e8';x.font='bold 20px system-ui';x.textAlign='center';x.fillText(b.name,b.x+b.w/2,b.y+52);
+   x.fillStyle='#7ec8ff';for(var i=0;i<4;i++)x.fillRect(b.x+28+i*(b.w-70)/3,b.y+82,38,42);
+   x.fillStyle='#6b4a2f';roundRect(b.x+b.w/2-24,b.y+b.h-58,48,58,10);x.fill();
+ });
+ flowers.forEach(function(f,i){if(f.taken)return;var bob=Math.sin(frame/18+i)*3;x.font='27px serif';x.textAlign='center';x.fillText('🌹',f.x,f.y+bob);x.fillStyle='rgba(77,163,255,.28)';x.beginPath();x.arc(f.x,f.y-8+bob,19,0,7);x.fill();
+   if(Math.hypot(f.x-p.x,f.y-p.y)<42){f.taken=true;state.roses++;if(state.quest===1&&state.roses>=5){state.quest=2;say('🌹 جمعتي ٥ وردات! وديهم لمريم في الحديقة.');}hud();persist();}});
+ var near=nearestNPC();
+ npcs.forEach(function(n){person(n.x,n.y+Math.sin(frame/22+n.x)*2,n.color,n.icon,n.name,false);if(n===near){x.strokeStyle='#ffd166';x.lineWidth=4;x.beginPath();x.arc(n.x,n.y,42+Math.sin(frame/8)*4,0,7);x.stroke();}});
+ person(p.x,p.y,'#4da3ff','🌹','انجي',true);
+ x.restore();
+ // minimap
+ var mw=118,mh=82,mx=vw-mw-14,my=118;
+ x.fillStyle='rgba(15,27,51,.72)';roundRect(mx,my,mw,mh,12);x.fill();
+ x.fillStyle='#ffd166';x.beginPath();x.arc(mx+p.x/W*mw,my+p.y/H*mh,5,0,7);x.fill();
+ x.fillStyle='#7ec8ff';npcs.forEach(function(n){x.beginPath();x.arc(mx+n.x/W*mw,my+n.y/H*mh,3,0,7);x.fill();});
+ requestAnimationFrame(draw);
+}
+draw();
+setTimeout(function(){say('أهلًا بيكي في مدينة باشوشا 🌹 اتحركي بالعصاية أو الأسهم، وكلمي الفريق.');},500);
+})();
+</script>
+</body>
+</html>

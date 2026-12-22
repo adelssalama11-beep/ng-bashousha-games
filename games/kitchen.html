@@ -22,10 +22,10 @@
 </style>
 </head>
 <body>
-<p><a href="../index.html">← رجوع لعالم باشوشا للألعاب</a></p>
+<p><a href="../index.html">← رجوع لعالم باشوشا للألعاب</a> &nbsp;|&nbsp; <a href="open-world.html">🏙️ مدينة باشوشا</a> &nbsp;|&nbsp; <a href="blue-rose.html">🌹 الوردة الزرقاء</a></p>
 <h1>🍲 مطبخ باشوشا — سحب وإفلات</h1>
 <div class="recipe" id="recipe"></div>
-<div class="hud">النقط: <b id="score">0</b> &nbsp;|&nbsp; الغلطات: <b id="mistakes">0</b> &nbsp;|&nbsp; الطبخات الخالصة: <b id="done">0</b></div>
+<div class="hud">النقط: <b id="score">0</b> &nbsp;|&nbsp; الغلطات: <b id="mistakes">0</b> &nbsp;|&nbsp; الطبخات الخالصة: <b id="done">0</b> &nbsp;|&nbsp; أحسن نقط: <b id="best">0</b></div>
 <div id="shelf" aria-label="رف المكونات"></div>
 <div id="pot">🍲<small>اسحب المكون هنا — أو دوس عليه وبعدين دوس الحلة</small></div>
 <p id="msg"></p>
@@ -49,11 +49,14 @@
   var shelf=document.getElementById('shelf'),pot=document.getElementById('pot'),
       recipeEl=document.getElementById('recipe'),msg=document.getElementById('msg');
   var score=0,mistakes=0,done=0,step=0,current=null,selected=null;
+  var best=+(localStorage.getItem('bashoushaKitchenBest')||0);
+  document.getElementById('best').textContent=best;
   function byId(id){return ALL.filter(function(a){return a.id===id;})[0];}
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function hud(){document.getElementById('score').textContent=score;
     document.getElementById('mistakes').textContent=mistakes;
-    document.getElementById('done').textContent=done;}
+    document.getElementById('done').textContent=done;
+    if(score>best){best=score;localStorage.setItem('bashoushaKitchenBest',best);document.getElementById('best').textContent=best;}}
   function renderRecipe(){
     var parts=current.needs.map(function(id,i){
       var label=byId(id).icon+' '+byId(id).name;
