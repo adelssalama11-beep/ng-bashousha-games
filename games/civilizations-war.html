@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+  html,body{margin:0;padding:0;width:100dvw;height:100dvh;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
   body{
     font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#17100a;color:#fff7e6;
     background-image:radial-gradient(120% 90% at 50% 0%,#3a2410 0%,#17100a 60%);
@@ -43,9 +43,9 @@
   #startBtn:disabled{opacity:.45;box-shadow:none}
   .hint{text-align:center;color:#d8bd8a;font-size:14px;margin-top:10px;line-height:1.7}
   /* ---------- شاشة اللعب: المشهد كامل والمفاتيح فوقه ---------- */
-  #gameScreen{position:fixed;inset:0;display:none;width:100vw;height:100dvh;overflow:hidden;background:#c98f45}
-  #stageWrap{position:absolute;inset:0;background:linear-gradient(180deg,#e7bd73,#c98f45 55%,#a96f2e)}
-  #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  #gameScreen{position:fixed;inset:0;display:none;width:100dvw;height:100dvh;overflow:hidden;background:#c98f45}
+  #stageWrap{position:fixed;inset:0;width:100dvw;height:100dvh;background:#d9b877}
+  #stage{position:fixed;inset:0;width:100dvw;height:100dvh;touch-action:none;display:block}
   #hud{position:absolute;z-index:6;top:calc(6px + env(safe-area-inset-top));inset-inline:8px;
     display:flex;flex-direction:column;gap:4px;pointer-events:none}
   #objective{display:none}
@@ -58,7 +58,7 @@
     border:1px solid rgba(255,235,190,.5);color:#fff;border-radius:50%;font-size:17px;
     display:grid;place-items:center;backdrop-filter:blur(3px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
   #rotateBtn{font-size:23px;font-weight:800}
-  #baseBars{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-inline:8px}
+  #baseBars{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-inline:8px;max-width:560px;width:100%;margin:0 auto}
   .baseBar{font-size:0}
   .baseBar .track{height:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.45);
     border-radius:999px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -536,16 +536,16 @@ function line(c, x1, y1, x2, y2, color, w) {
 const DECOR = (() => {
   let seed = 42; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
   const dunes = [], rocks = [], tufts = [];
-  for (let i = 0; i < 26; i++) dunes.push({ x: rnd() * WORLD.w, y: rnd() * WORLD.h, r: 40 + rnd() * 110 });
-  for (let i = 0; i < 34; i++) rocks.push({ x: rnd() * WORLD.w, y: rnd() * WORLD.h, r: 3 + rnd() * 7 });
-  for (let i = 0; i < 46; i++) tufts.push({ x: rnd() * WORLD.w, y: rnd() * WORLD.h, s: 0.6 + rnd() });
+  for (let i = 0; i < 90; i++) dunes.push({ x: -1000 + rnd() * (WORLD.w + 2000), y: -1000 + rnd() * (WORLD.h + 2000), r: 40 + rnd() * 110 });
+  for (let i = 0; i < 110; i++) rocks.push({ x: -1000 + rnd() * (WORLD.w + 2000), y: -1000 + rnd() * (WORLD.h + 2000), r: 3 + rnd() * 7 });
+  for (let i = 0; i < 150; i++) tufts.push({ x: -1000 + rnd() * (WORLD.w + 2000), y: -1000 + rnd() * (WORLD.h + 2000), s: 0.6 + rnd() });
   return { dunes, rocks, tufts };
 })();
 
 function drawGround(c, st, t) {
   const g = c.createLinearGradient(0, 0, 0, WORLD.h);
   g.addColorStop(0, "#d9b877"); g.addColorStop(0.5, "#e8cc8f"); g.addColorStop(1, "#d3ac66");
-  c.fillStyle = g; c.fillRect(0, 0, WORLD.w, WORLD.h);
+  c.fillStyle = g; c.fillRect(-1600, -1600, WORLD.w + 3200, WORLD.h + 3200);
   DECOR.dunes.forEach(d => {
     c.beginPath(); c.ellipse(d.x, d.y, d.r, d.r * 0.32, 0, 0, 6.283);
     c.fillStyle = "rgba(190,150,80,.20)"; c.fill();
@@ -1154,7 +1154,9 @@ function drawUnit(c, u, t) {
     c.beginPath(); c.ellipse(0, 3, 40 + Math.sin(t * 6) * 3, 15, 0, 0, 6.283);
     c.strokeStyle = "#ffd75e"; c.lineWidth = 2; c.setLineDash([8, 7]); c.stroke(); c.setLineDash([]);
   }
-  c.scale(u.face, 1);
+  c.scale(UPRIGHT_ROT
+    ? (Math.abs(u.ty - u.y) > 4 ? Math.sign(u.ty - u.y) : (u.side === "player" ? -1 : 1))
+    : u.face, 1);
   if (u.flash > 0) c.globalAlpha = 0.55 + u.flash * 0.45;
   if (u.role === "infantry") { drawSoldier(c, u, civ); drawShieldAndSpear(c, u, civ); }
   else if (u.role === "archer") { drawSoldier(c, u, civ); drawBow(c, u, civ); }
@@ -1180,13 +1182,18 @@ function drawUnit(c, u, t) {
   c.fillStyle = civ.dark; c.fillText(civ.symbol, u.x + w / 2 + 11, topY + 8);
 }
 
+let UPRIGHT_ROT = 0; /* بالعرض الخريطة بتلف والقواعد يمين وشمال، والرسوم تفضل واقفة */
+function upright(c, x, y, fn) {
+  if (!UPRIGHT_ROT) { fn(); return; }
+  c.save(); c.translate(x, y); c.rotate(UPRIGHT_ROT); c.translate(-x, -y); fn(); c.restore();
+}
 function drawScene(c, st, t) {
   drawGround(c, st, t);
-  st.oases.forEach(o => drawOasis(c, o, st, t));
-  drawBase(c, st.bases.enemy, st, t);
-  drawBase(c, st.bases.player, st, t);
+  st.oases.forEach(o => upright(c, o.x, o.y, () => drawOasis(c, o, st, t)));
+  upright(c, st.bases.enemy.x, st.bases.enemy.y, () => drawBase(c, st.bases.enemy, st, t));
+  upright(c, st.bases.player.x, st.bases.player.y, () => drawBase(c, st.bases.player, st, t));
   /* الوحدات مرتبة حسب العمق */
-  [...st.units].sort((a, b) => a.y - b.y).forEach(u => drawUnit(c, u, t));
+  [...st.units].sort((a, b) => UPRIGHT_ROT ? b.x - a.x : a.y - b.y).forEach(u => upright(c, u.x, u.y, () => drawUnit(c, u, t)));
   /* المقذوفات */
   st.projectiles.forEach(p => {
     const k = p.t / p.dur;
@@ -1279,7 +1286,7 @@ const Snd = {
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   let pickedCiv = null, state = null, running = false, paused = false;
-  let lastTs = 0, view = { scale: 1, baseScale: 1, zoom: 1, ox: 0, oy: 0, w: 0, h: 0 };
+  let lastTs = 0, view = { scale: 1, baseScale: 1, zoom: 1, ox: 0, oy: 0, w: 0, h: 0, rot: false };
   const canvas = $("stage"), ctx = canvas.getContext("2d");
 
   /* كروت اختيار الحضارة */
@@ -1467,12 +1474,14 @@ if (typeof document !== "undefined") {
   });
 
   /* اللمس على الخريطة: دوس على جندي لتحديده، ودوس على الأرض للتحريك */
+  function screenToWorld(cx, cy) {
+    return view.rot
+      ? { x: WORLD.w - (cy - view.oy) / view.scale, y: (cx - view.ox) / view.scale }
+      : { x: (cx - view.ox) / view.scale, y: (cy - view.oy) / view.scale };
+  }
   function toWorld(ev) {
     const r = canvas.getBoundingClientRect();
-    return {
-      x: (ev.clientX - r.left - view.ox) / view.scale,
-      y: (ev.clientY - r.top - view.oy) / view.scale
-    };
+    return screenToWorld(ev.clientX - r.left, ev.clientY - r.top);
   }
   function tapAt(p) {
     if (!state || state.over || paused) return;
@@ -1480,7 +1489,7 @@ if (typeof document !== "undefined") {
     let best = null, bestD = 58;
     state.units.forEach(u => {
       if (u.side !== "player") return;
-      const d = dist(p.x, p.y, u.x, u.y - 30);
+      const d = view.rot ? dist(p.x, p.y, u.x + 30, u.y) : dist(p.x, p.y, u.x, u.y - 30);
       if (d < bestD) { bestD = d; best = u; }
     });
     if (best) {
@@ -1512,16 +1521,22 @@ if (typeof document !== "undefined") {
   const pointers = new Map();
   let dragStart = null, pinchStart = null;
   function clampView() {
-    const margin = 90;
-    view.ox = Math.min(view.w - margin, Math.max(margin - WORLD.w * view.scale, view.ox));
-    view.oy = Math.min(view.h - margin, Math.max(margin - WORLD.h * view.scale, view.oy));
+    const mw = (view.rot ? WORLD.h : WORLD.w) * view.scale;
+    const mh = (view.rot ? WORLD.w : WORLD.h) * view.scale;
+    view.ox = mw <= view.w ? (view.w - mw) / 2 : Math.min(0, Math.max(view.w - mw, view.ox));
+    view.oy = mh <= view.h ? (view.h - mh) / 2 : Math.min(0, Math.max(view.h - mh, view.oy));
   }
   function zoomAt(cx, cy, factor) {
-    const before = { x: (cx - view.ox) / view.scale, y: (cy - view.oy) / view.scale };
-    view.zoom = Math.min(2.6, Math.max(0.82, view.zoom * factor));
+    const before = screenToWorld(cx, cy);
+    view.zoom = Math.min(2.6, Math.max(1, view.zoom * factor));
     view.scale = view.baseScale * view.zoom;
-    view.ox = cx - before.x * view.scale;
-    view.oy = cy - before.y * view.scale;
+    if (view.rot) {
+      view.ox = cx - before.y * view.scale;
+      view.oy = cy - (WORLD.w - before.x) * view.scale;
+    } else {
+      view.ox = cx - before.x * view.scale;
+      view.oy = cy - before.y * view.scale;
+    }
     clampView();
   }
   canvas.addEventListener("pointerdown", ev => {
@@ -1575,24 +1590,25 @@ if (typeof document !== "undefined") {
   }, { passive: false });
 
   function resize() {
-    const wrap = $("stageWrap");
-    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const w = window.innerWidth, h = window.innerHeight;
     if (!w || !h) return;
+    const rot = w > h;
+    if (rot !== view.rot) view.zoom = 1; /* لف الشاشة يرجّع الكاميرا ثابتة في النص */
+    view.rot = rot;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const center = view.w && view.h ? {
-      x: (view.w / 2 - view.ox) / view.scale,
-      y: (view.h / 2 - view.oy) / view.scale
-    } : { x: WORLD.w / 2, y: WORLD.h / 2 };
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    view.baseScale = Math.min(w / WORLD.w, h / WORLD.h);
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    view.baseScale = rot ? Math.min(w / WORLD.h, h / WORLD.w)
+                         : Math.min(w / WORLD.w, h / WORLD.h);
     view.scale = view.baseScale * view.zoom;
-    view.ox = w / 2 - center.x * view.scale;
-    view.oy = h / 2 - center.y * view.scale;
-    view.dpr = dpr; view.w = w; view.h = h;
+    view.w = w; view.h = h; view.dpr = dpr;
+    view.ox = (w - (rot ? WORLD.h : WORLD.w) * view.scale) / 2;
+    view.oy = (h - (rot ? WORLD.w : WORLD.h) * view.scale) / 2;
     clampView();
   }
   window.addEventListener("resize", resize);
-  window.addEventListener("orientationchange", () => setTimeout(resize, 120));
+  window.addEventListener("orientationchange", () => { resize(); setTimeout(resize, 120); setTimeout(resize, 350); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
 
   function handleEvents() {
     state.events.forEach(e => {
@@ -1645,23 +1661,16 @@ if (typeof document !== "undefined") {
       if (state.over) endGame();
     }
     if (state) {
+      if (view.w !== window.innerWidth || view.h !== window.innerHeight) resize();
       const dpr = view.dpr || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const sky = ctx.createLinearGradient(0, 0, 0, view.h || 1);
-      sky.addColorStop(0, "#e9c47d"); sky.addColorStop(0.55, "#c98f45"); sky.addColorStop(1, "#9c6527");
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, view.w || 0, view.h || 0);
-      ctx.fillStyle = "rgba(255,235,190,.16)";
-      for (let i = 0; i < 7; i++) {
-        const yy = ((i * 173 + 70) % Math.max(1, view.h || 1));
-        ctx.beginPath();
-        ctx.ellipse((i * 211 + 90) % Math.max(1, view.w || 1), yy, 190, 28, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.translate(view.ox, view.oy); ctx.scale(view.scale, view.scale);
-      ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, WORLD.w, WORLD.h); ctx.clip();
+      ctx.fillStyle = "#d9b877"; ctx.fillRect(0, 0, view.w || 0, view.h || 0);
+      ctx.translate(view.ox, view.oy);
+      if (view.rot) ctx.transform(0, -view.scale, view.scale, 0, 0, WORLD.w * view.scale);
+      else ctx.scale(view.scale, view.scale);
+      UPRIGHT_ROT = view.rot ? Math.PI / 2 : 0;
       drawScene(ctx, state, ts / 1000);
-      ctx.restore();
+      UPRIGHT_ROT = 0;
       updateHud();
     }
     requestAnimationFrame(frame);
