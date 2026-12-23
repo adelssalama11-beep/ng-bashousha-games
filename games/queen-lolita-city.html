@@ -1,0 +1,202 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مدينة باشوشا — ملكة لوليتا</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#123a4d 0%,#0a1f33 45%,#06101f 100%);color:#f7ead2;min-height:100vh}
+.wrap{max-width:560px;margin:auto;padding:12px 12px 90px}
+header{text-align:center;padding:8px 0 2px}.crown{font-size:40px}
+h1{margin:2px 0;font-size:26px;color:#ffd98a}.sub{opacity:.85;font-size:13px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.res div{background:#ffffff14;border:1px solid #ffd98a44;border-radius:14px;padding:8px 4px;text-align:center}
+.res b{display:block;font-size:17px}.res span{opacity:.8;font-size:11px}
+.bar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.pill{background:#0e2a42;border:1px solid #ffd98a55;border-radius:999px;padding:6px 12px;font-size:13px}
+h2{font-size:17px;color:#ffd98a;margin:18px 2px 8px}
+.city{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.b{background:linear-gradient(180deg,#173d5c,#0d2742);border:1px solid #ffd98a33;border-radius:18px;padding:12px 8px;text-align:center;cursor:pointer;position:relative;overflow:hidden}
+.b.sel{border-color:#ffd98a;box-shadow:0 0 0 2px #ffd98a55}
+.b .ic{font-size:38px}.b .nm{font-weight:700;font-size:14px}.b .lv{font-size:12px;color:#ffd98a}
+.b .pr{font-size:11px;opacity:.8;min-height:26px}
+.b .timer{position:absolute;inset:auto 0 0 0;height:5px;background:#0006}
+.b .timer i{display:block;height:100%;background:#ffd98a}
+.card{background:#ffffff10;border:1px solid #ffd98a33;border-radius:18px;padding:14px;margin:10px 0}
+button{background:linear-gradient(180deg,#ffd98a,#e8a94e);color:#3a2403;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer}
+button:disabled{opacity:.45}button.ghost{background:#12314d;color:#ffd98a;border:1px solid #ffd98a66}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.clans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clan{background:#0e2a42;border:1px solid #ffffff2a;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;font-size:13px}
+.clan.sel{border-color:#ffd98a;background:#173d5c}.clan .ic{font-size:30px}
+#log{background:#050d18;border-radius:14px;padding:10px;height:130px;overflow:auto;font-size:13px;line-height:1.9}
+.hp{height:14px;background:#0008;border-radius:99px;overflow:hidden;margin:6px 0}.hp i{display:block;height:100%;transition:.4s}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #ffd98a55;background:#0a1f33;color:#fff;font-size:16px;margin:8px 0}
+.quest{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #ffffff22;font-size:14px}
+.done{color:#8fe3a8}
+nav{position:fixed;bottom:0;right:0;left:0;background:#081627ee;border-top:1px solid #ffd98a33;display:flex;justify-content:center;padding:8px}
+nav button{background:none;color:#f7ead2;font-size:12px}nav button.on{color:#ffd98a;background:#ffffff14}
+.toast{position:fixed;top:14px;right:50%;transform:translateX(50%);background:#ffd98a;color:#3a2403;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{opacity:1}.small{font-size:12px;opacity:.85;line-height:1.8}
+button:active,.b:active,.clan:active{transform:scale(.96)}button,.b,.clan{transition:transform .12s}
+.goal{background:linear-gradient(180deg,#2a4d2f,#173d2a);border:1px solid #8fe3a888;border-radius:16px;padding:12px 14px;margin:12px 0;text-align:center}
+.goal b{color:#b8ffc9}.goalbar{height:10px;background:#0008;border-radius:99px;overflow:hidden;margin-top:8px}
+.goalbar i{display:block;height:100%;background:linear-gradient(90deg,#57d977,#ffd98a);transition:width .5s}
+.float{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:24px;color:#ffd98a;text-shadow:0 2px 8px #000;pointer-events:none;z-index:10;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-70px);opacity:0}}
+@keyframes pop{50%{transform:scale(1.06)}}.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="toast" id="toast"></div><div class="wrap">
+<header><div class="crown">👸🐊</div><h1>مدينة باشوشا</h1>
+<div class="sub">أنا لوليتا ملكة باشوشا — طوّر مدينتك، انضم لكلان، وحارب مع حراس النهر</div></header>
+<div class="res">
+<div>🪙<b id="rGold">0</b><span>دهب</span></div><div>🪵<b id="rWood">0</b><span>خشب</span></div>
+<div>🪨<b id="rStone">0</b><span>حجر</span></div><div>⚡<b id="rEnergy">0</b><span>طاقة</span></div></div>
+<div class="bar"><span class="pill">🏆 نقاط الموسم: <b id="points">0</b></span>
+<span class="pill">🐊 الحراس: <b id="army">0</b></span><span class="pill">⭐ قوة المدينة: <b id="power">0</b></span>
+<span class="pill">📅 الموسم الأول — نهر الجوهرة</span></div>
+
+<div class="goal"><div>🎯 <b>خطوتك الجاية:</b> <span id="nextGoal">اجمع الموارد</span></div>
+<div class="goalbar"><i id="questBar" style="width:0%"></i></div>
+<div class="small" id="questCount"></div></div>
+<section id="tabCity"><h2>🏙️ خريطة المدينة — مصفوفة الأماكن 3×3</h2>
+<div class="city" id="city"></div><div class="card" id="detail"></div>
+<div class="row"><button onclick="collect()">🧺 اجمع الموارد</button>
+<button class="ghost" onclick="train()">🐊 درّب 5 حراس</button></div>
+<p class="small">الموارد بتتجمع مع الوقت حسب مستوى مبانيك. الاقتصاد الأول، الجيش بعده — قاعدة الملكة.</p></section>
+
+<section id="tabClan" hidden><h2>🛡️ اختار الكلان بتاعك</h2><div class="clans" id="clans"></div>
+<div class="card"><h2 style="margin-top:0">⚔️ معركة كلان — حصار الميناء</h2>
+<p class="small">عدوك كلان «ذئاب الضفة التانية». 5 جولات: الهجوم يكسر الكمين، الكمين يصطاد الدفاع، الدفاع يصد الهجوم.</p>
+<div>🐊 حراس باشوشا <span id="myHpT"></span><div class="hp"><i id="myHp" style="background:#57d977"></i></div></div>
+<div>🐺 ذئاب الضفة <span id="foeHpT"></span><div class="hp"><i id="foeHp" style="background:#ff6b6b"></i></div></div>
+<div class="row"><button onclick="battle('atk')">⚔️ هجوم</button><button onclick="battle('def')">🛡️ دفاع</button><button onclick="battle('amb')">🌿 كمين</button></div>
+<div class="row" style="margin-top:8px"><button class="ghost" onclick="newBattle()">🔄 معركة جديدة (10⚡)</button></div></div></section>
+
+<section id="tabDaily" hidden><h2>📜 مهام النهاردة</h2><div class="card" id="quests"></div>
+<h2>💎 لغز الجوهرة اليومي</h2><div class="card"><p id="riddleQ"></p>
+<input id="riddleA" placeholder="اكتب إجابتك هنا...">
+<button onclick="answerRiddle()" style="width:100%">✨ جاوب وخد جوهرة الملكة</button>
+<p class="small">اللغز بيتجدد كل يوم، والصح بيديك دهب ونقاط موسم.</p></div></section>
+
+<h2>📣 سجل الملكة</h2><div id="log"></div></div>
+<nav><button class="on" onclick="tab('City',this)">🏙️ المدينة</button>
+<button onclick="tab('Clan',this)">⚔️ الكلان والمعارك</button>
+<button onclick="tab('Daily',this)">📜 المهام واللغز</button></nav>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+const $=id=>document.getElementById(id);
+const BUILDINGS=[
+{id:'palace',ic:'👑',nm:'قصر الملكة',pr:'قلب المدينة ويرفع الإنتاج',res:'gold',base:2},
+{id:'port',ic:'⛵',nm:'ميناء النيل',pr:'تجارة النهر تجيب دهب',res:'gold',base:3},
+{id:'market',ic:'🏺',nm:'سوق باشوشا',pr:'دهب سريع من السوق',res:'gold',base:2},
+{id:'sawmill',ic:'🌴',nm:'بستان النخيل',pr:'ينتج خشب للبناء',res:'wood',base:3},
+{id:'quarry',ic:'⛰️',nm:'محجر الحجر',pr:'حجر للأسوار',res:'stone',base:3},
+{id:'barracks',ic:'🐊',nm:'ثكنات التماسيح',pr:'تدريب حراس أرخص',res:'energy',base:1},
+{id:'tower',ic:'🗼',nm:'برج الحراسة',pr:'دفاع في المعارك',res:'energy',base:1},
+{id:'temple',ic:'💎',nm:'معبد الجوهرة',pr:'طاقة وبركة الملكة',res:'energy',base:2},
+{id:'farm',ic:'🌾',nm:'حقول القمح',pr:'أكل للمدينة والجيش',res:'wood',base:2}];
+const CLANS=[{id:'crocs',ic:'🐊',nm:'حراس النهر',ds:'دفاع أقوى'},{id:'falcons',ic:'🦅',nm:'صقور السماء',ds:'هجوم أقوى'},{id:'wolves',ic:'🐺',nm:'ذئاب الليل',ds:'كمين أقوى'}];
+const RIDDLES=[
+{q:'أنا حارس النهر، فكي قوي وصبري أطول من المية... أنا مين؟',a:['تمساح','التمساح']},
+{q:'جوهرة الملكة بتلمع فين؟ مكان ما النهر بيحضن المدينة...',a:['النيل','الميناء']},
+{q:'إيه اللي بيتبني قبل الجيش في مدينة باشوشا؟',a:['الاقتصاد','الموارد','المدينة']}];
+function def(){return{gold:120,wood:80,stone:60,energy:30,army:10,points:0,clan:'crocs',
+lv:{palace:1,port:1,market:1,sawmill:1,quarry:1,barracks:1,tower:1,temple:1,farm:1},
+pending:{},day:new Date().toDateString(),quests:{collect:0,upgrade:0,train:0,battle:0,riddle:0},
+battle:null,sel:'palace',log:[]};}
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('bashoushaCity')||'{}'))}catch(e){S=def()}
+if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.quests={collect:0,upgrade:0,train:0,battle:0,riddle:0};}
+function save(){localStorage.setItem('bashoushaCity',JSON.stringify(S));}
+function buzz(k){try{if(tg&&tg.HapticFeedback){if(k==='ok')tg.HapticFeedback.notificationOccurred('success');else if(k==='bad')tg.HapticFeedback.notificationOccurred('error');else tg.HapticFeedback.impactOccurred('light');}}catch(e){}}
+function floaty(m){const d=document.createElement('div');d.className='float';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1150);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function log(m){S.log.unshift('👸 '+m);S.log=S.log.slice(0,30);}
+function prod(r){let p=0;BUILDINGS.forEach(b=>{if(b.res===r)p+=b.base*S.lv[b.id]});return p;}
+function power(){let p=S.army*3;Object.values(S.lv).forEach(l=>p+=l*5);return p;}
+function cost(b){const l=S.lv[b.id];return{gold:20*l,wood:15*l,stone:10*l};}
+function canPay(c){return S.gold>=c.gold&&S.wood>=c.wood&&S.stone>=c.stone;}
+function render(){
+$('rGold').textContent=Math.floor(S.gold);$('rWood').textContent=Math.floor(S.wood);
+$('rStone').textContent=Math.floor(S.stone);$('rEnergy').textContent=Math.floor(S.energy);
+$('points').textContent=S.points;$('army').textContent=S.army;$('power').textContent=power();
+$('city').innerHTML=BUILDINGS.map(b=>{const p=S.pending[b.id];let bar='';
+if(p){const pc=Math.min(100,100*(1-(p.until-Date.now())/p.dur));bar='<div class="timer"><i style="width:'+pc+'%"></i></div>';}
+return '<div class="b'+(S.sel===b.id?' sel':'')+'" onclick="selectB(\''+b.id+'\')"><div class="ic">'+b.ic+'</div><div class="nm">'+b.nm+'</div><div class="lv">مستوى '+S.lv[b.id]+(p?' ⏳':'')+'</div><div class="pr">'+b.pr+'</div>'+bar+'</div>'}).join('');
+const b=BUILDINGS.find(x=>x.id===S.sel),c=cost(b),p=S.pending[b.id];
+$('detail').innerHTML='<b>'+b.ic+' '+b.nm+'</b> — مستوى '+S.lv[b.id]+'<p class="small">'+b.pr+'<br>الإنتاج: +'+(b.base*S.lv[b.id])+'/دقيقة</p>'+
+(p?'<button disabled style="width:100%">⏳ الترقية شغالة... '+Math.max(0,Math.ceil((p.until-Date.now())/1000))+' ثانية</button>'
+:'<button style="width:100%" '+(canPay(c)?'':'disabled')+' onclick="upgrade()">⬆️ رقّي لمستوى '+(S.lv[b.id]+1)+' — '+c.gold+'🪙 '+c.wood+'🪵 '+c.stone+'🪨</button>');
+$('clans').innerHTML=CLANS.map(c=>'<div class="clan'+(S.clan===c.id?' sel':'')+'" onclick="pickClan(\''+c.id+'\')"><div class="ic">'+c.ic+'</div><b>'+c.nm+'</b><div class="small">'+c.ds+'</div></div>').join('');
+renderBattle();renderQuests();
+$('log').innerHTML=S.log.map(x=>'<div>'+x+'</div>').join('')||'<div>أهلًا بيك في مدينة باشوشا يا بطل 🐊</div>';}
+function selectB(id){S.sel=id;buzz();render();}
+function pickClan(id){S.clan=id;const c=CLANS.find(x=>x.id===id);toast('انضميت لكلان '+c.nm);log('انضميت لكلان '+c.nm);save();render();}
+function upgrade(){const b=BUILDINGS.find(x=>x.id===S.sel),c=cost(b);
+if(S.pending[b.id]||!canPay(c))return;S.gold-=c.gold;S.wood-=c.wood;S.stone-=c.stone;
+const dur=8000*S.lv[b.id];S.pending[b.id]={until:Date.now()+dur,dur};
+log('بدأت ترقية '+b.nm);buzz();floaty('⬆️ '+b.nm);save();render();}
+function collect(){const g=prod('gold')*2,w=prod('wood')*2,st=prod('stone')*2;
+S.gold+=g;S.wood+=w;S.stone+=st;S.quests.collect++;toast('+'+g+'🪙 +'+w+'🪵 +'+st+'🪨');
+log('جمعت موارد المدينة');buzz('ok');floaty('+'+(g+w+st)+' موارد 🧺');save();render();}
+function train(){const c=Math.max(10,30-(S.lv.barracks-1)*3);
+if(S.gold<c){toast('الدهب مش كفاية 🪙');return;}
+S.gold-=c;S.army+=5;S.quests.train++;toast('+5 حراس 🐊');buzz('ok');floaty('+5 🐊');log('دربت 5 حراس، الجيش '+S.army);save();render();}
+function newBattle(){if(S.energy<10){toast('محتاج 10⚡');return;}
+S.energy-=10;const my=100+S.army*2+S.lv.tower*10;
+S.battle={round:0,my:my,foe:150,myMax:my,foeMax:150};log('بدأ حصار الميناء');save();render();}
+function renderBattle(){const b=S.battle;
+if(!b){$('myHp').style.width='100%';$('foeHp').style.width='100%';$('foeHpT').textContent='— ابدأ معركة جديدة';return;}
+$('myHp').style.width=Math.max(0,100*b.my/b.myMax)+'%';$('foeHp').style.width=Math.max(0,100*b.foe/b.foeMax)+'%';
+$('myHpT').textContent='('+Math.max(0,Math.round(b.my))+'/'+b.myMax+') جولة '+b.round+'/5';
+$('foeHpT').textContent='('+Math.max(0,Math.round(b.foe))+'/'+b.foeMax+')';}
+const BEATS={atk:'amb',amb:'def',def:'atk'},NAMES={atk:'هجوم ⚔️',def:'دفاع 🛡️',amb:'كمين 🌿'};
+function battle(move){const b=S.battle;
+if(!b||b.round>=5){toast('ابدأ معركة جديدة ⚔️');return;}
+const foeMove=['atk','def','amb'][Math.floor(Math.random()*3)];
+let myHit=12+power()/6+Math.random()*10,foeHit=14+Math.random()*12;
+if(S.clan==='falcons'&&move==='atk')myHit*=1.2;
+if(S.clan==='crocs'&&move==='def')foeHit*=.8;
+if(S.clan==='wolves'&&move==='amb')myHit*=1.2;
+let msg='اشتباك متكافئ على ضفة النهر.';
+if(BEATS[move]===foeMove){myHit*=1.6;foeHit*=.4;msg='خطتك كسرت خطة العدو!';}
+else if(BEATS[foeMove]===move){foeHit*=1.6;myHit*=.4;msg='العدو قرا خطتك!';}
+b.foe-=myHit;b.my-=foeHit;b.round++;
+log('جولة '+b.round+': '+NAMES[move]+' ضد '+NAMES[foeMove]+' — '+msg);
+if(b.foe<=0||(b.round>=5&&b.my>b.foe)){const loot=60+Math.round(Math.random()*40);
+S.gold+=loot;S.points+=25;S.quests.battle++;b.round=5;
+toast('🏆 نصر لباشوشا! +'+loot+'🪙 +25 نقطة');buzz('ok');floaty('🏆 +'+loot+'🪙');log('انتصرت في حصار الميناء +'+loot+' دهب');}
+else if(b.my<=0||b.round>=5){S.points+=5;S.quests.battle++;b.round=5;
+toast('الملكة فخورة بصمودك 🐊');log('خلصت المعركة، قوّي مدينتك وحاول تاني');}
+save();render();}
+const QUESTS=[['collect','اجمع الموارد مرة',15],['upgrade','رقّي أي مبنى',20],['train','درّب حراس جداد',15],['battle','العب معركة كلان',25],['riddle','حل لغز الجوهرة',20]];
+function renderQuests(){const done=QUESTS.filter(q=>S.quests[q[0]]>0).length;
+const nxt=QUESTS.find(q=>!S.quests[q[0]]);
+$('nextGoal').textContent=nxt?nxt[1]+' وخد '+nxt[2]+' نقطة':'خلصت مهام النهاردة كلها يا بطل 🏆 ارجع بكرة للغز جديد';
+$('questBar').style.width=(100*done/QUESTS.length)+'%';
+$('questCount').textContent='مهام النهاردة: '+done+' من '+QUESTS.length;
+$('quests').innerHTML=QUESTS.map(q=>{const d=S.quests[q[0]]>0;
+return '<div class="quest"><span class="'+(d?'done':'')+'">'+(d?'✅':'⬜')+' '+q[1]+'</span><span>'+q[2]+' نقطة</span></div>'}).join('');}
+function riddleOfDay(){const d=new Date();return RIDDLES[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%RIDDLES.length];}
+$('riddleQ').textContent=riddleOfDay().q;
+function answerRiddle(){const a=$('riddleA').value.trim();if(!a)return;
+if(S.quests.riddle>0){toast('حليت لغز النهاردة خلاص 💎');return;}
+if(riddleOfDay().a.some(x=>a.includes(x))){S.quests.riddle++;S.gold+=50;S.points+=20;
+toast('💎 صح! +50🪙 +20 نقطة');buzz('ok');floaty('💎 +50🪙');log('حليت لغز الجوهرة');}
+else toast('مش دي... فكر في النهر وحراسه 🐊');
+save();render();}
+function tab(name,btn){['City','Clan','Daily'].forEach(t=>$('tab'+t).hidden=t!==name);
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+setInterval(()=>{if(document.hidden)return;const now=Date.now();let changed=false;
+['gold','wood','stone','energy'].forEach(r=>{S[r]=Math.min(9999,S[r]+prod(r)/60);});
+Object.keys(S.pending).forEach(id=>{if(S.pending[id].until<=now){delete S.pending[id];S.lv[id]++;
+S.quests.upgrade++;S.points+=10;changed=true;const b=BUILDINGS.find(x=>x.id===id);
+toast('⬆️ '+b.nm+' مستوى '+S.lv[id]);buzz('ok');floaty('⬆️ مستوى '+S.lv[id]);
+log(b.nm+' اترقى لمستوى '+S.lv[id]);save();}});
+// تحديث خفيف كل ثانية: أرقام وعدادات بس، من غير إعادة رسم المدينة كلها
+$('rGold').textContent=Math.floor(S.gold);$('rWood').textContent=Math.floor(S.wood);
+$('rStone').textContent=Math.floor(S.stone);$('rEnergy').textContent=Math.floor(S.energy);
+if(changed||Object.keys(S.pending).length)render();},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+render();
+</script></body></html>
