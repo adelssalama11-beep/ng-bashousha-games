@@ -40,12 +40,12 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .card h1{margin:.1em 0;color:#fbbf24;font-size:30px}
 .card p{line-height:1.9;color:#e5e7eb;margin:.5em 0;font-weight:700}
 .big{background:linear-gradient(180deg,#dc2626,#991b1b);border:1px solid #fca5a5;border-radius:16px;color:#fff;font-family:inherit;font-size:20px;font-weight:900;padding:14px 34px;cursor:pointer}
-#rotate{display:none;position:fixed;inset:0;z-index:25;place-items:center;background:rgba(4,8,20,.55);text-align:center;padding:24px;pointer-events:none}
+#rotate{display:none;position:fixed;inset:0;z-index:25;place-items:center;background:rgba(4,8,20,.82);text-align:center;padding:24px}
 #rotate .in{font-size:20px;font-weight:900;line-height:2;text-shadow:0 2px 6px #000}
 #rotate .ph{font-size:64px;display:inline-block;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 @media(orientation:portrait) and (max-width:700px){#rotate{display:grid}}
-@media(max-height:430px){.side button{width:56px;min-height:44px;font-size:12px}#goal{display:none}.step{font-size:10.5px;padding:3px}#msg{font-size:12px;min-height:15px}#cmdInput{padding:6px 10px;font-size:13px}}
+@media(max-height:430px){.side button{width:56px;min-height:44px;font-size:12px}#goal{display:none}#title{display:none}.pill{font-size:11.5px;padding:3px 7px}#top{padding:4px 6px}.step{font-size:10.5px;padding:3px}#msg{font-size:12px;min-height:15px}#cmdInput{padding:6px 10px;font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -66,14 +66,14 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
   <button data-cmd="attack">🔥 اضرب</button>
   <button data-cmd="city">🏙️ احتل مدينة</button>
   <button data-cmd="defend">🛡️ دافع</button>
-  <button data-cmd="all">👥 الكل</button>
+  <button data-cmd="all">👥 الكل<br><small id="allCount">0 وحدة</small></button>
 </div>
 <div id="bottom">
   <div id="steps"><div class="step on" id="st1">١ اعمل جيش</div><div class="step" id="st2">٢ احتل مدينة</div><div class="step" id="st3">٣ دوس «اضرب»</div></div>
   <div id="msg">اعمل جنود ودبابات من الجنب اليمين 👉</div>
   <div id="cmdRow"><input id="cmdInput" placeholder="اكتب أمر: اعمل دبابة / اضرب / احتل"><button id="cmdGo">نفّذ</button></div>
 </div>
-<div id="rotate"><div class="in"><span class="ph">📱</span><br>لفّ التليفون بالعرض<br>اللعبة هتاخد الشاشة كلها 🎖️</div></div>
+<div id="rotate"><div class="in"><span class="ph">📱</span><br>لفّ التليفون بالعرض<br>اللعبة هتاخد الشاشة كلها 🎖️<br><button class="big" id="rotateOk" style="font-size:16px;padding:10px 22px;margin-top:12px">العب كده دلوقتي</button></div></div>
 <div id="overlay"><div class="card">
   <h1>🎖️ قيادة باشوشا 3D</h1>
   <p>حرب مدن ثلاثية الأبعاد: قاعدتك الزرقاء ضد بوت أحمر بيبني ويهاجم ويحتل.<br>
@@ -99,6 +99,7 @@ async function goLandscape(){
   setTimeout(resize,60);setTimeout(resize,350);
 }
 $('fsBtn').onclick=goLandscape;
+$('rotateOk').onclick=()=>{$('rotate').style.display='none'};
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
@@ -126,8 +127,8 @@ function sph(r,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,
 function cone(r,h,c,x=0,y=0,z=0,seg=12){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),M(c));o.position.set(x,y,z);o.castShadow=true;return o}
 /* ---------- الأرض والخريطة ---------- */
 const WORLD=58;
-const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#5d8f46';gx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){gx.fillStyle=['#679a4e','#548240','#6fa055','#4e7a3c','#7a8a4a'][i%5];gx.fillRect(Math.random()*256,Math.random()*256,2,3)}for(let i=0;i<260;i++){gx.fillStyle='rgba(120,96,58,.35)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
-const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(20,20);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
+const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#5d8f46';gx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){gx.fillStyle=['#679a4e','#548240','#6fa055','#4e7a3c','#7a8a4a'][i%5];gx.fillRect(Math.random()*256,Math.random()*256,4,6)}for(let i=0;i<260;i++){gx.fillStyle='rgba(120,96,58,.35)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
+const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(9,9);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(2.5,6),18),M(i%2?0x679a4e:0x548240,1));p.rotation.x=-Math.PI/2;p.position.set(rnd(-WORLD,WORLD),.02,rnd(-WORLD,WORLD));p.receiveShadow=true;scene.add(p)}
@@ -260,7 +261,7 @@ const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
 function msg(t){$('msg').textContent=t}
 function setStep(n){step=Math.max(step,n);[1,2,3].forEach(i=>{const e=$('st'+i);e.className='step'+(i<step?' done':i===step?' on':'')})}
-function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;$('selCount').textContent=chosen().length;
+function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;$('selCount').textContent=chosen().length;$('allCount').textContent=myUnits().length+' وحدة';
   document.querySelectorAll('[data-make]').forEach(b=>b.disabled=!started||over||money<COST[b.dataset.make])}
 function addBuilding(type,side,x,z,ry=0){const makers={hq:makeHQ,tower:makeTower,barracks:makeBarracks,factory:makeFactory,airport:makeAirport};
   const mesh=makers[type](side);mesh.position.set(x,0,z);mesh.rotation.y=ry;scene.add(mesh);
@@ -309,7 +310,7 @@ function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=i*2.4,r=i?
 function chosen(){if(selAll)return myUnits();if(selected&&!selected.dead)return[selected];const idle=myUnits().filter(u=>!u.atk);return idle.length?idle:myUnits()}
 function command(cmd){if(!started||over)return;const list=chosen();
   if(!list.length){msg('اعمل جيش الأول من الجنب اليمين 👉');return}
-  if(cmd==='all'){selAll=true;selected=null;ring.visible=false;SFX.select();msg('👥 اخترت الجيش كله ('+list.length+')، دوس على الأرض أو «اضرب»');return}
+  if(cmd==='all'){selAll=true;selected=null;ring.visible=false;SFX.select();msg('👥 اخترت الجيش كله ('+myUnits().length+')، دوس على الأرض أو «اضرب»');hud();return}
   if(cmd==='attack'){setStep(3);orderUnits(list,eHQ.x,eHQ.z,eHQ);SFX.move();msg('🔥 اضرب! الجيش رايح على مقر البوت');return}
   if(cmd==='city'){const c=cities.filter(c=>c.owner!=='p').sort((a,b)=>((a.x+38)**2+(a.z-26)**2)-((b.x+38)**2+(b.z-26)**2))[0];
     if(!c){msg('🏙️ المدن التلاتة بتوعك خلاص');return}
@@ -330,7 +331,7 @@ $('cmdGo').onclick=textCommand;
 $('cmdInput').addEventListener('keydown',e=>{if(e.key==='Enter')textCommand()});
 
 /* ---------- مؤثرات ---------- */
-function burst(x,y,z,color,n=14,spread=5){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(rnd(.14,.34),8,6),new THREE.MeshBasicMaterial({color,transparent:true}));
+function burst(x,y,z,color,n=14,spread=5){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(rnd(.1,.24),8,6),new THREE.MeshBasicMaterial({color,transparent:true}));
   m.position.set(x,y,z);scene.add(m);
   parts.push({m,vx:rnd(-spread,spread),vy:rnd(2,8),vz:rnd(-spread,spread),life:rnd(.5,1.1)})}}
 function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.kind==='unit'?to.y+1.2:2.4;
@@ -339,11 +340,11 @@ function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.k
   shots.push({m,from,to,t:0,x1:from.x,y1,z1:from.z,x2:to.x,y2,z2:to.z});SFX.shoot()}
 function damage(ent,dmg,by){if(ent.dead||over)return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);
   if(ent.hp>0)return;ent.dead=true;
-  burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?20:44,ent.kind==='unit'?5:9);
-  burst(ent.x,2.5,ent.z,0x555f6b,16,4);SFX.boom();
+  burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
+  burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
   if(ent.kind==='city'){ent.owner=by;ent.hp=ent.max*.55;ent.dead=false;setHp(ent.bar,ent.hp/ent.max);
     ent.mesh.userData.flag.material=M(sideCol(by));
-    msg(by==='p'?'🎉 احتلينا '+ent.name+'! الدخل زاد':'⚠️ البوت احتل '+ent.name);
+    msg(by==='p'?'🎉 احتلينا '+ent.name+'! +٨٠ فلوس، والدخل بقى '+(6+cities.filter(c=>c.owner==='p').length*4)+' في الثانية':'⚠️ البوت احتل '+ent.name);
     if(by==='p'){setStep(3);money+=80}hud();return}
   scene.remove(ent.mesh);
   if(selected===ent)select(null);
@@ -366,7 +367,7 @@ function botThink(dt){botTimer-=dt;waveTimer-=dt;
     else if(botMoney>=200&&roll<.7&&buildings.filter(b=>b.side==='e'&&b.type==='tower'&&!b.dead).length<4){botMoney-=200;addBuilding('tower','e',38+rnd(-11,9),-26+rnd(-9,11))}
     else if(botMoney>=50){botMoney-=50;botSpawn('soldier')}
     /* البوت يحتل مدينة فاضية أو بتاعتنا أحيانًا */
-    const free=cities.filter(c=>c.owner!=='e');
+    const free=cities.filter(c=>c.owner==='n'||(c.owner==='p'&&elapsed>100));
     if(free.length&&Math.random()<.4){const c=free[Math.floor(Math.random()*free.length)];
       const squad=units.filter(u=>u.side==='e'&&!u.dead&&!u.atk).slice(0,3);
       squad.forEach(u=>{u.atk=c;u.tx=c.x;u.tz=c.z})}}
