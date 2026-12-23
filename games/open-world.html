@@ -83,35 +83,73 @@ body:not(.swording) .swordOnly{display:none}
 #combatBtns{flex-wrap:wrap;justify-content:flex-end;max-width:min(440px,96vw)}
 #stamBar.energy{background:linear-gradient(90deg,#c9b8ff,#7b3dff 55%,#ffd166)}
 @media(max-width:640px){#tools{top:168px}#tools button{font-size:.78rem;padding:.45rem .65rem}.cbtn{width:68px;height:68px;font-size:.84rem}#combatBtns{bottom:148px}}
+
+/* ===== أيقونات أيزومترية شفافة — المشهد ما يتجرحش ===== */
+.pill{background:rgba(20,32,66,.38);border:1.5px solid rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#quest{background:rgba(20,32,66,.42);border:1px solid rgba(255,255,255,.35);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:.88rem;padding:.4rem .7rem}
+#place{background:rgba(20,32,66,.35);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#tools{top:150px;left:10px;gap:10px}
+#tools button,#rotateBtn{width:56px;height:56px;border-radius:18px;padding:0;font-size:1.65rem;line-height:1;text-align:center;color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.10));border:1.5px solid rgba(255,255,255,.55);box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transform:perspective(220px) rotateX(8deg)}
+#tools button:nth-child(2),#tools button:nth-child(3),#tools button:nth-child(4){background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.10))}
+#rotateBtn{cursor:pointer}
+#joy{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.26),rgba(255,255,255,.07));border:2px solid rgba(255,255,255,.5);box-shadow:0 8px 20px rgba(0,0,0,.22);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#stick{background:radial-gradient(circle at 35% 30%,rgba(255,233,168,.9),rgba(255,209,102,.55) 60%,rgba(232,169,61,.45))}
+.actbtn,.cbtn{background:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.10))!important;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);color:#fff;font-size:1.7rem}
+#jump{width:88px;height:88px}#act{width:80px;height:80px}
+.cbtn{width:66px;height:66px}
+#combatHud{background:rgba(36,16,28,.42);border:1px solid rgba(255,255,255,.4);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.barRow span:first-child{display:none}
+#placeBar{background:rgba(20,32,66,.45);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#placeConfirm,#placeCancel{background:rgba(255,255,255,.28);color:#fff;border:1.5px solid rgba(255,255,255,.55);font-size:1.3rem;width:54px;height:54px;border-radius:16px;padding:0}
+@media(max-width:640px){#tools{top:138px}#tools button{width:50px;height:50px;font-size:1.45rem}#jump{width:80px;height:80px}#act{width:72px;height:72px}.cbtn{width:60px;height:60px}}
+/* ===== مراجعة مريم: أيقونات خفيفة، مهمة سطر صغير، المدينة باينة كلها ===== */
+.top{padding:.4rem .5rem}.pill{padding:.28rem .55rem;font-size:.82rem}
+#quest{top:2.75rem;width:auto;max-width:min(560px,92vw);border-radius:999px;padding:.22rem .65rem;font-size:.78rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#place{top:5.05rem;padding:.12rem .45rem;font-size:.9rem;line-height:1.2}
+#tools{top:88px;left:8px;gap:7px}
+#tools button,#rotateBtn{width:48px;height:48px;border-radius:15px;font-size:1.4rem}
+#joy{width:104px;height:104px;bottom:16px;inset-inline-start:14px}
+#stick{left:30px;top:30px;width:44px;height:44px}
+.actions{bottom:16px;inset-inline-end:14px;gap:9px}
+#jump{width:66px;height:66px}#act{width:58px;height:58px}
+.actbtn,.cbtn{font-size:1.35rem}
+.cbtn{width:54px;height:54px}
+#combatBtns{bottom:96px;inset-inline-end:12px;gap:7px}
+#combatHud{top:2.75rem;width:min(420px,92vw);padding:.35rem .6rem .45rem;border-radius:14px}
+#toast{bottom:104px;width:min(440px,90vw);padding:.5rem .7rem;font-size:.86rem;line-height:1.5;border-radius:14px;background:rgba(255,253,244,.92)}
+#placeBar{bottom:104px;width:min(460px,92vw);padding:.4rem .55rem;border-radius:14px}
+#placeText{font-size:.8rem}
+#placeConfirm,#placeCancel{width:46px;height:46px;font-size:1.1rem}
+@media(max-width:640px){#quest{top:2.6rem;font-size:.72rem;max-width:94vw}#place{top:4.75rem}#tools{top:82px}#tools button{width:44px;height:44px;font-size:1.25rem}#joy{width:96px;height:96px}#stick{left:28px;top:28px;width:40px;height:40px}#jump{width:62px;height:62px}#act{width:54px;height:54px}.cbtn{width:50px;height:50px}#hud{font-size:.74rem}}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="لعبة مدينة باشوشا عالم Sandbox"></canvas>
 <div class="top">
-  <a class="pill" href="../index.html">← الموقع</a>
-  <div class="pill" id="hud">🪙 <span id="coins">0</span> &nbsp;⭐ <span id="stars">0</span> &nbsp;🌹 <span id="roses">0</span> &nbsp;🗝️ <span id="keys">0</span> &nbsp;<span id="clock">☀️ نهار</span></div>
-  <div style="display:flex;gap:.4rem"><button class="pill" id="sound" type="button" aria-label="الصوت">🔇</button><button class="pill" id="reset" type="button">↻</button></div>
+  <a class="pill" href="../index.html" aria-label="الموقع">⌂</a>
+  <div class="pill" id="hud">🪙 <span id="coins">0</span> &nbsp;⭐ <span id="stars">0</span> &nbsp;🌹 <span id="roses">0</span> &nbsp;🗝️ <span id="keys">0</span> &nbsp;<span id="clock">☀️</span></div>
+  <div style="display:flex;gap:.4rem"><button class="pill" id="sound" type="button" aria-label="الصوت">🔇</button><button class="pill" id="rotateBtn" type="button" aria-label="⟳">⟳</button><button class="pill" id="reset" type="button" aria-label="↺">↺</button></div>
 </div>
 <div id="tools">
-  <button id="farmBtn" type="button">🌱 المزرعة</button>
-  <button id="buildBtn" type="button">🏗️ ابنِ ووسّع</button>
-  <button id="fightBtn" type="button">🐊 كونغ فو</button>
-  <button id="swordBtn" type="button">⚔️ قتال سيوف</button>
+  <button id="farmBtn" type="button" aria-label="🌱">🌱</button>
+  <button id="buildBtn" type="button" aria-label="🏠">🏠</button>
+  <button id="fightBtn" type="button" aria-label="🐊">🐊</button>
+  <button id="swordBtn" type="button" aria-label="⚔️">⚔️</button>
 </div>
 <div id="quest"></div>
 <div id="combatHud" hidden>
-  <div id="combatTitle">🥋 كونغ فو ضد التماسيح</div>
+  <div id="combatTitle">🥋🐊</div>
   <div class="barRow"><span>انجي ❤️</span><div class="bar"><i id="phpBar"></i></div></div>
   <div class="barRow"><span>طاقة ⚡</span><div class="bar"><i id="stamBar"></i></div></div>
   <div class="barRow"><span>التمساح 🐊</span><div class="bar"><i id="chpBar"></i></div></div>
   <div id="comboLabel"></div>
 </div>
 <div id="combatBtns" hidden>
-  <button class="cbtn swordOnly" id="specialBtn" type="button">خاصة<br>✨</button>
-  <button class="cbtn swordOnly" id="dodgeBtn" type="button">تفادي<br>💨</button>
-  <button class="cbtn" id="blockBtn" type="button">صد<br>🛡️</button>
-  <button class="cbtn" id="kickBtn" type="button">ركل<br>🦶</button>
-  <button class="cbtn" id="punchBtn" type="button">ضرب<br>👊</button>
+  <button class="cbtn swordOnly" id="specialBtn" type="button" aria-label="✨">✨</button>
+  <button class="cbtn swordOnly" id="dodgeBtn" type="button" aria-label="💨">💨</button>
+  <button class="cbtn" id="blockBtn" type="button" aria-label="🛡️">🛡️</button>
+  <button class="cbtn" id="kickBtn" type="button" aria-label="🦶">🦶</button>
+  <button class="cbtn" id="punchBtn" type="button" aria-label="👊">👊</button>
 </div>
 <div id="panel" hidden><div id="panelCard">
   <button id="panelClose" type="button" aria-label="اقفل">✕</button>
@@ -119,14 +157,14 @@ body:not(.swording) .swordOnly{display:none}
 </div></div>
 <div id="placeBar" hidden>
   <div id="placeText"></div>
-  <button id="placeConfirm" type="button">حط هنا ✅</button>
-  <button id="placeCancel" type="button">إلغاء</button>
+  <button id="placeConfirm" type="button" aria-label="✅">✅</button>
+  <button id="placeCancel" type="button" aria-label="✕">✕</button>
 </div>
-<div id="place">🏙️ مدينة باشوشا</div>
+<div id="place">🏙️</div>
 <div id="joy" aria-label="عصا تحكم"><div id="stick"></div></div>
 <div class="actions">
-  <button class="actbtn" id="act" type="button">كلم 💬</button>
-  <button class="actbtn" id="jump" type="button">اقفز ⬆</button>
+  <button class="actbtn" id="act" type="button" aria-label="💬">💬</button>
+  <button class="actbtn" id="jump" type="button" aria-label="⬆">⬆</button>
 </div>
 <div id="toast"></div>
 <script>
@@ -141,7 +179,7 @@ var particles=[],floaters=[],fade=0,fadeDir=0,pendingScene=null,doorCooldown=0;
    walks well away from it — otherwise standing at the exit spawn point
    (inside the entry trigger) re-enters as soon as the cooldown ends. */
 var doorLock=null;
-var cam={x:1200,y:760,zoom:1};
+var cam={x:1200,y:760,zoom:1,angle:0,angleT:0};
 /* ===== dynamic light / atmosphere / juice (additive upgrade) ===== */
 var slashes=[],sparks=[],ambient=[];
 var shakeMag=0,flashA=0,flashColor='255,255,255';
@@ -167,7 +205,7 @@ function updateEnv(dt){
  env.skyTop=mixHex(A[1],B[1],f);env.skyMid=mixHex(A[2],B[2],f);env.skyBot=mixHex(A[3],B[3],f);
  env.night=A[4]+(B[4]-A[4])*f;env.dusk=A[5]+(B[5]-A[5])*f;
  env.tint=f<.5?A[6]:B[6];env.tintA=A[7]+(B[7]-A[7])*f;
- env.label=t<.18||t>.9?'🌙 ليل':t<.28?'🌅 فجر':t<.7?'☀️ نهار':t<.85?'🌇 غروب':'🌆 مغرب';
+ env.label=t<.18||t>.9?'🌙':t<.28?'🌅':t<.7?'☀️':t<.85?'🌇':'🌆';
  if(frame%24<1){var ck=document.getElementById('clock');if(ck&&ck.textContent!==env.label)ck.textContent=env.label;}
 }
 function addShake(m){shakeMag=Math.max(shakeMag,m);}
@@ -273,8 +311,8 @@ function persist(){try{localStorage.setItem('bashoushaSandboxV3',JSON.stringify(
  flowersTaken:flowers.map(function(f,i){return f.taken?i:-1;}).filter(function(i){return i>=0;})}));}catch(e){}}
 function curBuilding(){return buildings.filter(function(b){return b.id===scene;})[0]||null;}
 function hud(){$('coins').textContent=state.coins;$('stars').textContent=state.stars;$('roses').textContent=state.roses;$('keys').textContent=state.keys;
- var q=quests[Math.min(state.quest,quests.length-1)];questEl.innerHTML='<div class="chapter">'+q.ch+'</div>المهمة: '+q.t;
- var b=curBuilding();placeEl.textContent=b?(b.icon+' جوه '+b.name+' — للخروج: الباب اللي تحت ⬇ أو زرار «اخرج»'):'🏙️ مدينة باشوشا — ازرع 🌱 ابنِ 🏗️ قاتل 🐊';
+ var q=quests[Math.min(state.quest,quests.length-1)];questEl.innerHTML='🎯 '+q.t;questEl.title=q.ch;
+ var b=curBuilding();placeEl.textContent=b?b.icon:'🏙️';placeEl.title=b?b.name:'مدينة باشوشا';
  if(typeof updateTools==='function')updateTools();}
 function say(t){toast.innerHTML=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove('show');},4400);}
 function floater(px,py,txt,color,size){floaters.push({x:px+(Math.random()*24-12),y:py,txt:txt,color:color||'#ffd166',size:size||19,t:0,scene:scene});}
@@ -333,11 +371,30 @@ $('sound').addEventListener('click',function(){audioOn=!audioOn;this.textContent
 /* ============ input ============ */
 function resize(){var d=Math.min(devicePixelRatio||1,1.75);c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);}
 addEventListener('resize',resize);resize();hud();
+/* اسحب على الشاشة: الكاميرا تلف ٣٦٠ درجة حوالين المدينة */
+var dragCam={id:null,x:0,y:0};
+c.addEventListener('pointerdown',function(e){dragCam.id=e.pointerId;dragCam.x=e.clientX;dragCam.y=e.clientY;try{c.setPointerCapture(e.pointerId);}catch(err){}});
+c.addEventListener('pointermove',function(e){if(e.pointerId!==dragCam.id)return;
+ cam.angleT-=(e.clientX-dragCam.x)*.008;dragCam.x=e.clientX;dragCam.y=e.clientY;});
+function dragEnd(e){if(e.pointerId===dragCam.id)dragCam.id=null;}
+c.addEventListener('pointerup',dragEnd);c.addEventListener('pointercancel',dragEnd);
+c.addEventListener('dblclick',function(){cam.angleT=Math.round(cam.angleT/(Math.PI*2))*Math.PI*2;});
+/* علامة الدوران بس: تقلب بالعرض والطول من غير كلام */
+$('rotateBtn').addEventListener('click',function(){
+ try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.expand();}}catch(err){}
+ var land=innerWidth>=innerHeight;
+ function lock(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(land?'portrait':'landscape').catch(function(){});}catch(err){}}
+ if(document.fullscreenElement){lock();}
+ else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(lock).catch(lock);}
+ else lock();
+});
 function jump(){if(p.z<=.5&&p.rollT<=0){p.vz=10.5;p.squash=-.7;sfx('jump');burst(p.x,p.y+22,['#ffffff','#d9f2ff'],8,1.6);}}
 function playerDodge(){
  if(p.rollCd>0||p.rollT>0||fadeDir!==0)return false;
- var dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
- var dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
+ var sdx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
+ var sdy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
+ var ca=Math.cos(cam.angle),sa=Math.sin(cam.angle);
+ var dx=sdx*ca+sdy*sa,dy=-sdx*sa+sdy*ca;
  var len=Math.hypot(dx,dy);
  if(len<.2){dx=p.face;dy=0;len=1;}
  p.rollDx=dx/len;p.rollDy=dy/len;
@@ -414,7 +471,7 @@ addEventListener('keydown',function(e){var k=e.key.toLowerCase();keys[k]=true;
 addEventListener('keyup',function(e){var k=e.key.toLowerCase();keys[k]=false;
  if(k==='l'||k==='c')blockHeld=false;});
 var joyEl=$('joy'),stick=$('stick');
-function joyMove(e){var r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy),m=44;
+function joyMove(e){var r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy),m=30;
  if(d>m){dx*=m/d;dy*=m/d;}joy.x=dx/m;joy.y=dy/m;stick.style.transform='translate('+dx+'px,'+dy+'px)';}
 joyEl.addEventListener('pointerdown',function(e){joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);});
 joyEl.addEventListener('pointermove',function(e){if(e.pointerId===joy.id)joyMove(e);});
@@ -461,8 +518,10 @@ function update(dt){
    return Math.abs(a.x-cam.x)<innerWidth/cam.zoom*.75&&Math.abs(a.y-cam.y)<innerHeight/cam.zoom*.75;});
  }
  if(doorCooldown>0)doorCooldown-=dt;
- var dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
- var dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
+ var sdx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+joy.x;
+ var sdy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+joy.y;
+ var ca=Math.cos(cam.angle),sa=Math.sin(cam.angle);
+ var dx=sdx*ca+sdy*sa,dy=-sdx*sa+sdy*ca;
  var len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
  var run=keys.shift?1.5:1,maxSp=4.8*run*Math.min(1,len||0);
  if(p.rollT>0){
@@ -522,10 +581,10 @@ function update(dt){
  /* context button label */
  var n=nearestNPC(),bd=nearDoor();
  var extraLabel=(typeof extraActLabel==='function')?extraActLabel():null;
- actBtn.innerHTML=extraLabel||((scene!=='city'&&p.y>500)?'اخرج 🚪<br>للمدينة ⬇'
-  :n?('كلم<br>'+n.name+' 💬')
-  :bd?(doorLock===bd.id?'خرجتي ✅<br>ابعدي عن الباب':'ادخل 🚪<br>'+bd.name)
-  :'كلم 💬');
+ actBtn.innerHTML=extraLabel||((scene!=='city'&&p.y>500)?'🚪⬇'
+  :n?'💬'
+  :bd?(doorLock===bd.id?'✅':'🚪')
+  :'💬');
  if(typeof updateExtra==='function')updateExtra(dt);
  /* fade transition */
  if(fadeDir!==0){fade+=fadeDir*dt*.09;
@@ -548,8 +607,8 @@ function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.
 function circ(px,py,r){x.beginPath();x.arc(px,py,r,0,6.29);}
 function starPath(px,py,r,rot){x.beginPath();for(var i=0;i<10;i++){var a=rot+i*Math.PI/5-Math.PI/2,rad=i%2?r*.48:r;
  var sx=px+Math.cos(a)*rad,sy=py+Math.sin(a)*rad;i?x.lineTo(sx,sy):x.moveTo(sx,sy);}x.closePath();}
-function onScreen(px,py,m){var vw=innerWidth/cam.zoom,vh=innerHeight/cam.zoom;
- return px>cam.x-vw/2-(m||160)&&px<cam.x+vw/2+(m||160)&&py>cam.y-vh/2-(m||160)&&py<cam.y+vh/2+(m||160);}
+function onScreen(px,py,m){var diag=Math.hypot(innerWidth,innerHeight)/cam.zoom/2+(m||160);
+ return Math.abs(px-cam.x)<diag&&Math.abs(py-cam.y)<diag;}
 function drawRose(px,py,s,bob){
  x.strokeStyle='#2f7a3d';x.lineWidth=3*s;x.beginPath();x.moveTo(px,py+14*s);x.quadraticCurveTo(px+3*s,py+4*s,px,py-4*s);x.stroke();
  x.fillStyle='#3d9e5f';x.beginPath();x.ellipse(px-7*s,py+7*s,7*s,3.6*s,-.6,0,6.29);x.fill();
@@ -817,7 +876,8 @@ function drawInterior(b){
  cam.x=450;cam.y=315;
  var g=x.createLinearGradient(0,0,0,vh);g.addColorStop(0,'#2b2f4d');g.addColorStop(1,'#171c30');
  x.fillStyle=g;x.fillRect(0,0,vw,vh);
- x.save();x.translate(vw/2,vh/2);x.scale(cam.zoom,cam.zoom);x.translate(-cam.x,-cam.y);
+ cam.angle+=(cam.angleT-cam.angle)*.12;
+ x.save();x.translate(vw/2,vh/2);x.rotate(cam.angle);x.scale(cam.zoom,cam.zoom);x.translate(-cam.x,-cam.y);
  /* back wall with depth */
  g=x.createLinearGradient(0,40,0,250);g.addColorStop(0,b.wall);g.addColorStop(1,shade(b.wall,-28));
  x.fillStyle=g;x.fillRect(40,40,820,210);
@@ -1027,15 +1087,16 @@ function drawCity(){
   [[0,0,42],[38,6,32],[-38,8,30],[14,-14,30]].forEach(function(o){circ(cx+o[0]*cl.s,cy+o[1]*cl.s,o[2]*cl.s);x.fill();});});
  var totalShake=shakeMag+((typeof fight!=='undefined'&&fight&&fight.shake)?fight.shake:0)
   +((typeof sword!=='undefined'&&sword&&sword.shake)?sword.shake:0);
+ cam.angle+=(cam.angleT-cam.angle)*.12;
  x.save();x.translate(vw/2+(totalShake?(Math.random()-.5)*totalShake*2:0),
   vh/2+(totalShake?(Math.random()-.5)*totalShake*2:0));
- x.scale(cam.zoom,cam.zoom);x.translate(-cam.x,-cam.y);
+ x.rotate(cam.angle);x.scale(cam.zoom,cam.zoom);x.translate(-cam.x,-cam.y);
  g=x.createLinearGradient(0,0,W,H);
  g.addColorStop(0,mixHex('#9ad97c','#2c4a3e',env.night*.75));g.addColorStop(.45,mixHex('#74bd5e','#24443a',env.night*.75));
  g.addColorStop(.8,mixHex('#5da84e','#1e3c34',env.night*.75));g.addColorStop(1,mixHex('#4e9643','#18322c',env.night*.75));
- x.fillStyle=g;x.fillRect(-160,-160,W+320,H+320);
+ x.fillStyle=g;x.fillRect(-1100,-1100,W+2200,H+2200);
  x.fillStyle='rgba(255,255,255,.055)';
- for(var sx2=0;sx2<W;sx2+=180)x.fillRect(sx2,0,90,H);
+ for(var sx2=-1080;sx2<W+1080;sx2+=180)x.fillRect(sx2,-1100,90,H+2200);
  grass.forEach(function(gr){if(!onScreen(gr.x,gr.y,60))return;
   x.strokeStyle=gr.s?'rgba(38,110,52,.55)':'rgba(120,200,90,.7)';x.lineWidth=2;x.lineCap='round';
   var sway=Math.sin(frame/30+gr.x)*2;
@@ -1316,18 +1377,18 @@ function handleInteractExtra(){
  return false;
 }
 function extraActLabel(){
- if(placement)return 'حط هنا ✅';
- if(sword)return '⚔️ قاتل!';
- if(fight)return '🥋 قاتل!';
+ if(placement)return '✅';
+ if(sword)return '⚔️';
+ if(fight)return '🥋';
  var i=nearestPlot();
  if(i>=0){var pl=state.farm[i];
-  if(!pl.owned)return 'اشتري أرض<br>'+PLOT_PRICES[i]+'🪙';
-  if(!pl.crop)return 'ازرع 🌱';
-  if(cropReady(pl))return 'احصد! ✨';
-  return 'بيكبر 🌱';}
- if(nearArenaSign()||inArena(p.x,p.y))return 'كونغ فو 🐊';
- if(nearSwordSign()||inSwordArena(p.x,p.y))return 'قتال سيوف ⚔️';
- if(scene==='city'&&Math.hypot(p.x-2470,p.y-450)<120)return 'المزرعة 🌱';
+  if(!pl.owned)return PLOT_PRICES[i]+'🪙';
+  if(!pl.crop)return '🌱';
+  if(cropReady(pl))return '✨';
+  return '🌿';}
+ if(nearArenaSign()||inArena(p.x,p.y))return '🐊';
+ if(nearSwordSign()||inSwordArena(p.x,p.y))return '⚔️';
+ if(scene==='city'&&Math.hypot(p.x-2470,p.y-450)<120)return '🌱';
  return null;
 }
 function extraCollide(nx,ny){
@@ -1500,7 +1561,7 @@ function updateCombatHud(){
  $('phpBar').style.width=Math.max(0,fight.playerHp/fight.playerMax*100)+'%';
  $('stamBar').style.width=fight.stamina+'%';
  $('chpBar').style.width=Math.max(0,c.hp/c.maxHp*100)+'%';
- $('combatTitle').textContent='🥋 مرحلة '+fight.stage+' · '+crocName(fight.stage);
+ $('combatTitle').textContent='🥋🐊 '+fight.stage;
  $('comboLabel').textContent=fight.combo>=2?'كومبو x'+fight.combo+' 🔥':'';
 }
 $('punchBtn').addEventListener('pointerdown',function(e){e.preventDefault();playerAttack('punch');});
@@ -2073,8 +2134,8 @@ function swordEnemyKind(stage){
  return ['guard','knight','croc','shadow'][(stage-1)%4];}
 function noteBlockPress(){blockPressFrame=frame;}
 function restoreCombatLabels(){
- $('punchBtn').innerHTML='ضرب<br>👊';$('kickBtn').innerHTML='ركل<br>🦶';
- $('blockBtn').innerHTML='صد<br>🛡️';$('stamBar').classList.remove('energy');}
+ $('punchBtn').innerHTML='👊';$('kickBtn').innerHTML='🦶';
+ $('blockBtn').innerHTML='🛡️';$('stamBar').classList.remove('energy');}
 function openSwordPanel(){
  ensureState();var maxStage=state.sword.stage;
  var html='<p class="panelNote">ساحة السيوف على جزيرة الدوجو في النهر غرب المدينة ⚔️ '+
@@ -2279,7 +2340,7 @@ function updateSwordHud(){
  $('phpBar').style.width=Math.max(0,sword.playerHp/sword.playerMax*100)+'%';
  $('stamBar').style.width=sword.energy+'%';
  $('chpBar').style.width=Math.max(0,e.hp/e.maxHp*100)+'%';
- $('combatTitle').textContent='⚔️ مرحلة '+sword.stage+' · '+swordEnemyName(sword.stage);
+ $('combatTitle').textContent='⚔️ '+sword.stage;
  $('comboLabel').textContent=(sword.combo>=2?'كومبو x'+sword.combo+' 🔥 ':'')+
   (sword.energy>=50?'✨ الحركة الخاصة جاهزة!':'طاقة ✨ '+Math.floor(sword.energy)+'/50');
 }

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>حرب الحضارات — باشوشا</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -41,41 +42,54 @@
     box-shadow:0 6px 0 #9a6200,0 12px 24px rgba(0,0,0,.5)}
   #startBtn:disabled{opacity:.45;box-shadow:none}
   .hint{text-align:center;color:#d8bd8a;font-size:14px;margin-top:10px;line-height:1.7}
-  /* ---------- شاشة اللعب ---------- */
-  #gameScreen{flex:1;display:none;flex-direction:column;height:100dvh;max-height:100dvh}
-  #hud{background:linear-gradient(180deg,#2c1c0b,#1d1207);border-bottom:2px solid #c9973f;padding:6px 8px 7px}
-  #objective{font-size:clamp(13.5px,3.9vw,17px);font-weight:800;text-align:center;color:#ffe9a8;line-height:1.45}
-  #objective b{color:#ffd75e}
-  #hudRow{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;justify-content:center}
-  .res{background:rgba(255,247,230,.1);border:1.5px solid rgba(201,151,63,.6);border-radius:999px;
-    padding:4px 12px;font-size:clamp(14px,4vw,17px);font-weight:800;min-width:86px;text-align:center}
-  .res small{font-weight:600;color:#f3d9a4;font-size:12px}
-  .iconBtn{background:rgba(255,247,230,.12);border:1.5px solid rgba(201,151,63,.6);color:#fff;
-    border-radius:12px;font-size:20px;padding:5px 12px;line-height:1.2}
-  #baseBars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-  .baseBar{font-size:12.5px;font-weight:700}
-  .baseBar .track{height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;margin-top:2px}
-  .baseBar .fill{height:100%;width:100%;border-radius:999px;transition:width .25s}
-  #stageWrap{flex:1;position:relative;min-height:0;background:#0f0a05}
+  /* ---------- شاشة اللعب: المشهد كامل والمفاتيح فوقه ---------- */
+  #gameScreen{position:fixed;inset:0;display:none;width:100vw;height:100dvh;overflow:hidden;background:#c98f45}
+  #stageWrap{position:absolute;inset:0;background:linear-gradient(180deg,#e7bd73,#c98f45 55%,#a96f2e)}
   #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-  #toast{position:absolute;top:10px;inset-inline:0;text-align:center;pointer-events:none;z-index:5}
-  #toast span{display:inline-block;background:rgba(20,10,2,.85);border:2px solid #ffd75e;color:#ffe9a8;
-    font-weight:800;font-size:clamp(15px,4.4vw,20px);border-radius:999px;padding:7px 18px;opacity:0;transition:opacity .25s}
+  #hud{position:absolute;z-index:6;top:calc(6px + env(safe-area-inset-top));inset-inline:8px;
+    display:flex;flex-direction:column;gap:4px;pointer-events:none}
+  #objective{display:none}
+  #hudRow{display:flex;align-items:center;gap:5px;justify-content:center;pointer-events:none}
+  .res{background:rgba(25,14,4,.42);border:1px solid rgba(255,235,190,.45);border-radius:999px;
+    padding:3px 9px;font-size:13px;font-weight:800;text-align:center;backdrop-filter:blur(3px);
+    text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .res small{display:none}
+  .iconBtn{pointer-events:auto;width:38px;height:38px;background:rgba(25,14,4,.34);
+    border:1px solid rgba(255,235,190,.5);color:#fff;border-radius:50%;font-size:17px;
+    display:grid;place-items:center;backdrop-filter:blur(3px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #rotateBtn{font-size:23px;font-weight:800}
+  #baseBars{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-inline:8px}
+  .baseBar{font-size:0}
+  .baseBar .track{height:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .baseBar .fill{height:100%;width:100%;border-radius:999px;transition:width .25s}
+  #toast{position:absolute;top:58px;inset-inline:0;text-align:center;pointer-events:none;z-index:7}
+  #toast span{display:inline-block;background:rgba(20,10,2,.62);border:1px solid rgba(255,215,94,.8);color:#ffe9a8;
+    font-weight:800;font-size:clamp(13px,3.6vw,17px);border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .25s}
   #toast.show span{opacity:1}
-  #controls{background:linear-gradient(180deg,#241708,#170e05);border-top:2px solid #c9973f;padding:7px 8px calc(8px + env(safe-area-inset-bottom))}
-  #orderRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px}
-  .orderBtn{padding:11px 2px;border-radius:14px;font-size:clamp(13.5px,3.9vw,17px);font-weight:800;color:#fff;
-    background:linear-gradient(180deg,#5a7d2a,#3e5c18);box-shadow:0 3px 0 #24380c;line-height:1.35}
-  .orderBtn.alt{background:linear-gradient(180deg,#8a4a1d,#653310);box-shadow:0 3px 0 #3c1e07}
-  .orderBtn.blue{background:linear-gradient(180deg,#1f6f8b,#144c61);box-shadow:0 3px 0 #0b2f3d}
-  #trainRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-  .trainBtn{padding:8px 2px 7px;border-radius:14px;color:#fff;font-weight:800;line-height:1.35;
-    border:2px solid rgba(255,255,255,.35);box-shadow:0 3px 0 rgba(0,0,0,.45);position:relative}
-  .trainBtn .ticon{font-size:24px;display:block;line-height:1.15}
-  .trainBtn .tname{font-size:clamp(12px,3.5vw,15px);display:block}
-  .trainBtn .tcost{font-size:12.5px;display:block;color:#ffe9a8}
-  .trainBtn:disabled{opacity:.42;filter:grayscale(.6)}
-  #selInfo{text-align:center;font-size:13.5px;color:#f3d9a4;margin-top:6px;min-height:19px;font-weight:700}
+  #controls{position:absolute;z-index:6;inset:0;pointer-events:none}
+  #orderRow{position:absolute;top:50%;inset-inline-start:calc(7px + env(safe-area-inset-left));
+    transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+  #trainRow{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;
+    transform:translateX(-50%);display:flex;gap:9px}
+  .orderBtn,.trainBtn{pointer-events:auto;width:58px;height:58px;padding:3px;border-radius:18px;color:#fff;
+    background:rgba(25,14,4,.28);border:1px solid rgba(255,235,190,.42);
+    box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);
+    backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .orderBtn svg,.trainBtn svg{width:42px;height:38px;overflow:visible;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+  .trainBtn{width:62px;height:62px}
+  .trainBtn .tcost{font-size:10.5px;line-height:1;color:#fff3cf;font-weight:900;
+    text-shadow:0 1px 3px #000;white-space:nowrap}
+  .trainBtn:disabled{opacity:.38;filter:grayscale(.75)}
+  #selInfo{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    width:max-content;max-width:min(92vw,560px);text-align:center;font-size:12.5px;color:#fff3cf;
+    background:rgba(25,14,4,.42);border-radius:999px;padding:4px 12px;font-weight:700;
+    text-shadow:0 1px 3px #000;backdrop-filter:blur(3px);pointer-events:none}
+  @media (max-height:480px){
+    .orderBtn{width:50px;height:50px}.orderBtn svg{width:37px;height:34px}
+    .trainBtn{width:54px;height:54px}.trainBtn svg{width:36px;height:32px}
+    #selInfo{display:none}#toast{top:48px}
+  }
   /* ---------- نهاية اللعبة ---------- */
   #endOverlay{position:fixed;inset:0;background:rgba(10,5,0,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
   #endCard{background:linear-gradient(180deg,#4a2f12,#2a1a08);border:3px solid #ffd75e;border-radius:24px;
@@ -122,9 +136,10 @@
     <div id="hudRow">
       <span class="res">🪙 <span id="goldVal">0</span> <small>ذهب</small></span>
       <span class="res">🌾 <span id="foodVal">0</span> <small>قمح</small></span>
-      <span class="res">🌊 موجة <span id="waveVal">1</span></span>
+      <span class="res">🌊 <span id="waveVal">1</span></span>
       <button class="iconBtn" id="muteBtn" aria-label="كتم الصوت">🔊</button>
       <button class="iconBtn" id="pauseBtn" aria-label="إيقاف مؤقت">⏸️</button>
+      <button class="iconBtn" id="rotateBtn" aria-label="تدوير الشاشة">⟳</button>
     </div>
     <div id="baseBars">
       <div class="baseBar"><span id="playerBaseLabel">قاعدتك</span><div class="track"><div class="fill" id="playerBaseFill"></div></div></div>
@@ -139,10 +154,10 @@
 
   <div id="controls">
     <div id="orderRow">
-      <button class="orderBtn blue" id="selAllBtn">👆 حدّد<br>الجيش كله</button>
-      <button class="orderBtn alt" id="attackBtn">⚔️ هجوم على<br>قاعدة العدو</button>
-      <button class="orderBtn" id="oasisBtn">🌴 احتل<br>أقرب واحة</button>
-      <button class="orderBtn blue" id="defendBtn">🛡️ ارجع<br>دافع عن القاعدة</button>
+      <button class="orderBtn" id="selAllBtn" aria-label="حدّد الجيش كله" title="حدّد الجيش كله"><svg viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,4 58,18 32,32 6,18" fill="#8fd0e8"/><polygon points="6,18 32,32 32,52 6,38" fill="#287b9b"/><polygon points="58,18 32,32 32,52 58,38" fill="#174f68"/><path d="M32 12v25M22 22l10 6 10-6" stroke="#fff3cf" stroke-width="4" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="orderBtn" id="attackBtn" aria-label="هجوم على قاعدة العدو" title="هجوم على قاعدة العدو"><svg viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,4 58,18 32,32 6,18" fill="#e8a07a"/><polygon points="6,18 32,32 32,52 6,38" fill="#a64b24"/><polygon points="58,18 32,32 32,52 58,38" fill="#6e2c14"/><path d="M18 12l25 27M46 12L21 39M15 35l7 7M49 35l-7 7" stroke="#fff3cf" stroke-width="5" stroke-linecap="round"/></svg></button>
+      <button class="orderBtn" id="oasisBtn" aria-label="احتل أقرب واحة" title="احتل أقرب واحة"><svg viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,24 58,38 32,52 6,38" fill="#69b86b"/><polygon points="6,38 32,52 32,55 6,41" fill="#34743d"/><polygon points="58,38 32,52 32,55 58,41" fill="#21552b"/><path d="M32 42c0-13 1-22 5-30" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M37 12C28 4 17 5 10 12M37 12c-2-10-11-14-19-12M37 12c8-8 18-6 23 2M37 12c3-10 12-14 19-11" stroke="#2f9e57" stroke-width="5" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="orderBtn" id="defendBtn" aria-label="ارجع دافع عن القاعدة" title="ارجع دافع عن القاعدة"><svg viewBox="0 0 64 56" aria-hidden="true"><polygon points="32,4 58,18 32,32 6,18" fill="#b9c8e8"/><polygon points="6,18 32,32 32,52 6,38" fill="#526da3"/><polygon points="58,18 32,32 32,52 58,38" fill="#31466f"/><path d="M32 10l13 5v11c0 10-6 16-13 20-7-4-13-10-13-20V15z" fill="#f3d27a" stroke="#fff3cf" stroke-width="3"/></svg></button>
     </div>
     <div id="trainRow"></div>
     <div id="selInfo">درّب جنود من الأزرار دي، وبعدين حدّدهم ودوس على الخريطة عشان يتحركوا.</div>
@@ -1272,7 +1287,7 @@ const Snd = {
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   let pickedCiv = null, state = null, running = false, paused = false;
-  let lastTs = 0, view = { scale: 1, ox: 0, oy: 0 };
+  let lastTs = 0, view = { scale: 1, baseScale: 1, zoom: 1, ox: 0, oy: 0, w: 0, h: 0 };
   const canvas = $("stage"), ctx = canvas.getContext("2d");
 
   /* كروت اختيار الحضارة */
@@ -1307,6 +1322,24 @@ if (typeof document !== "undefined") {
   }
   function selInfo(msg) { $("selInfo").textContent = msg; }
 
+  async function openFullScreen(orientation) {
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) { tg.ready(); tg.expand(); }
+    } catch (e) {}
+    try {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+      }
+    } catch (e) {}
+    try {
+      if (orientation && screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock(orientation);
+      }
+    } catch (e) {}
+    setTimeout(resize, 80);
+  }
+
   function startGame(playerCiv) {
     const others = CIV_KEYS.filter(k => k !== playerCiv);
     const enemyCiv = others[Math.floor(Math.random() * others.length)];
@@ -1314,7 +1347,7 @@ if (typeof document !== "undefined") {
     paused = false; $("pauseBtn").textContent = "⏸️";
     $("startScreen").style.display = "none";
     $("endOverlay").style.display = "none";
-    $("gameScreen").style.display = "flex";
+    $("gameScreen").style.display = "block";
     const pc = CIVS[playerCiv], ec = CIVS[enemyCiv];
     $("playerBaseLabel").textContent = pc.symbol + " " + pc.baseName + " (قاعدتك)";
     $("enemyBaseLabel").textContent = ec.symbol + " " + ec.baseName + " (العدو: " + ec.name + ")";
@@ -1326,9 +1359,23 @@ if (typeof document !== "undefined") {
     resize();
     running = true; lastTs = performance.now();
     requestAnimationFrame(frame);
-    toast("⚔️ " + pc.name + " ضد " + ec.name + "! درّب جنودك من تحت 👇", 3400);
+    toast("⚔️ " + pc.name + " ضد " + ec.name + "!", 2600);
     selInfo("درّب جنود من الأزرار دي، وبعدين حدّدهم ودوس على الخريطة عشان يتحركوا.");
     Snd.wave();
+  }
+
+  function trainIcon(role, pc) {
+    const top = pc.accent, left = pc.color, right = pc.dark;
+    const base = '<polygon points="32,25 58,39 32,53 6,39" fill="' + top + '"/>' +
+      '<polygon points="6,39 32,53 32,55 6,41" fill="' + left + '"/>' +
+      '<polygon points="58,39 32,53 32,55 58,41" fill="' + right + '"/>';
+    const art = {
+      infantry: '<path d="M32 4l14 6v12c0 11-6 18-14 22-8-4-14-11-14-22V10z" fill="#f3d27a" stroke="#fff3cf" stroke-width="3"/><path d="M32 12v22" stroke="#8a5a00" stroke-width="4"/>',
+      archer: '<path d="M22 4c17 10 17 32 0 42" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M22 4v42M14 25h38M43 16l10 9-10 9" fill="none" stroke="#fff3cf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+      cavalry: '<path d="M13 34c4-13 16-20 29-18l8-10 5 4-4 12c5 5 4 13-2 17l-5 8h-7l3-9H24l-4 9h-7l4-11c-4 0-6-1-4-2z" fill="#8a5a2b" stroke="#fff3cf" stroke-width="2"/><circle cx="48" cy="13" r="2.5" fill="#201105"/><path d="M42 7c-5 5-7 11-6 18" stroke="#3b2410" stroke-width="5" fill="none"/>',
+      siege: '<path d="M18 46V18h28v28M18 30h28M25 46V18M39 46V18M14 18l18-12 18 12" fill="rgba(138,90,43,.88)" stroke="#fff3cf" stroke-width="3"/><circle cx="22" cy="49" r="5" fill="#4a2a00"/><circle cx="43" cy="49" r="5" fill="#4a2a00"/>'
+    }[role] || "";
+    return '<svg viewBox="0 0 64 56" aria-hidden="true">' + base + art + "</svg>";
   }
 
   function buildTrainButtons(pc) {
@@ -1336,9 +1383,10 @@ if (typeof document !== "undefined") {
     pc.units.forEach((u, idx) => {
       const b = document.createElement("button");
       b.className = "trainBtn";
-      b.style.background = "linear-gradient(180deg," + pc.color + "," + pc.dark + ")";
-      b.innerHTML = '<span class="ticon">' + u.icon + '</span><span class="tname">' + u.name +
-        '</span><span class="tcost">🪙' + u.cost + " 🌾" + (u.food * 4) + "</span>";
+      b.setAttribute("aria-label", u.name);
+      b.title = u.name;
+      b.innerHTML = trainIcon(u.role, pc) +
+        '<span class="tcost">🪙' + u.cost + " 🌾" + (u.food * 4) + "</span>";
       b.addEventListener("click", () => {
         Snd.init();
         if (!state || state.over) return;
@@ -1364,7 +1412,14 @@ if (typeof document !== "undefined") {
     return mine;
   }
 
-  $("startBtn").addEventListener("click", () => { Snd.init(); if (pickedCiv) startGame(pickedCiv); });
+  $("startBtn").addEventListener("click", () => {
+    Snd.init();
+    if (pickedCiv) { openFullScreen("landscape"); startGame(pickedCiv); }
+  });
+  $("rotateBtn").addEventListener("click", () => {
+    Snd.init(); Snd.click();
+    openFullScreen(window.innerWidth >= window.innerHeight ? "portrait" : "landscape");
+  });
   $("againBtn").addEventListener("click", () => { Snd.init(); Snd.click(); startGame(state.playerCiv); });
   $("changeBtn").addEventListener("click", () => {
     Snd.click(); running = false;
@@ -1427,11 +1482,8 @@ if (typeof document !== "undefined") {
       y: (ev.clientY - r.top - view.oy) / view.scale
     };
   }
-  canvas.addEventListener("pointerdown", ev => {
-    Snd.init();
+  function tapAt(p) {
     if (!state || state.over || paused) return;
-    ev.preventDefault();
-    const p = toWorld(ev);
     /* أقرب جندي بتاعك لمكان اللمس */
     let best = null, bestD = 58;
     state.units.forEach(u => {
@@ -1462,18 +1514,90 @@ if (typeof document !== "undefined") {
     } else {
       selInfo("👆 حدّد جنودك الأول: دوس على جندي أو على زرار «حدّد الجيش كله».");
     }
+  }
+
+  /* دوسة قصيرة للأمر، وسحب للكاميرا ٣٦٠، وقرص أو عجلة للتقريب */
+  const pointers = new Map();
+  let dragStart = null, pinchStart = null;
+  function clampView() {
+    const margin = 90;
+    view.ox = Math.min(view.w - margin, Math.max(margin - WORLD.w * view.scale, view.ox));
+    view.oy = Math.min(view.h - margin, Math.max(margin - WORLD.h * view.scale, view.oy));
+  }
+  function zoomAt(cx, cy, factor) {
+    const before = { x: (cx - view.ox) / view.scale, y: (cy - view.oy) / view.scale };
+    view.zoom = Math.min(2.6, Math.max(0.82, view.zoom * factor));
+    view.scale = view.baseScale * view.zoom;
+    view.ox = cx - before.x * view.scale;
+    view.oy = cy - before.y * view.scale;
+    clampView();
+  }
+  canvas.addEventListener("pointerdown", ev => {
+    Snd.init();
+    ev.preventDefault();
+    canvas.setPointerCapture(ev.pointerId);
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pointers.size === 1) {
+      dragStart = { x: ev.clientX, y: ev.clientY, ox: view.ox, oy: view.oy, moved: false };
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchStart = {
+        d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+        cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2
+      };
+      if (dragStart) dragStart.moved = true;
+    }
   });
+  canvas.addEventListener("pointermove", ev => {
+    if (!pointers.has(ev.pointerId)) return;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pointers.size === 2 && pinchStart) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+      if (pinchStart.d > 0) zoomAt(cx, cy, d / pinchStart.d);
+      view.ox += cx - pinchStart.cx; view.oy += cy - pinchStart.cy;
+      clampView();
+      pinchStart = { d, cx, cy };
+    } else if (pointers.size === 1 && dragStart) {
+      const dx = ev.clientX - dragStart.x, dy = ev.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 12) dragStart.moved = true;
+      if (dragStart.moved) {
+        view.ox = dragStart.ox + dx; view.oy = dragStart.oy + dy;
+        clampView();
+      }
+    }
+  });
+  function endPointer(ev) {
+    const wasTap = pointers.size === 1 && dragStart && !dragStart.moved;
+    pointers.delete(ev.pointerId);
+    if (pointers.size < 2) pinchStart = null;
+    if (wasTap) tapAt(toWorld(ev));
+    if (!pointers.size) dragStart = null;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    zoomAt(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.1 : 0.9);
+  }, { passive: false });
 
   function resize() {
     const wrap = $("stageWrap");
     const w = wrap.clientWidth, h = wrap.clientHeight;
     if (!w || !h) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const center = view.w && view.h ? {
+      x: (view.w / 2 - view.ox) / view.scale,
+      y: (view.h / 2 - view.oy) / view.scale
+    } : { x: WORLD.w / 2, y: WORLD.h / 2 };
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    view.scale = Math.min(w / WORLD.w, h / WORLD.h);
-    view.ox = (w - WORLD.w * view.scale) / 2;
-    view.oy = (h - WORLD.h * view.scale) / 2;
+    view.baseScale = Math.min(w / WORLD.w, h / WORLD.h);
+    view.scale = view.baseScale * view.zoom;
+    view.ox = w / 2 - center.x * view.scale;
+    view.oy = h / 2 - center.y * view.scale;
     view.dpr = dpr; view.w = w; view.h = h;
+    clampView();
   }
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", () => setTimeout(resize, 120));
@@ -1531,7 +1655,16 @@ if (typeof document !== "undefined") {
     if (state) {
       const dpr = view.dpr || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#17100a"; ctx.fillRect(0, 0, view.w || 0, view.h || 0);
+      const sky = ctx.createLinearGradient(0, 0, 0, view.h || 1);
+      sky.addColorStop(0, "#e9c47d"); sky.addColorStop(0.55, "#c98f45"); sky.addColorStop(1, "#9c6527");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, view.w || 0, view.h || 0);
+      ctx.fillStyle = "rgba(255,235,190,.16)";
+      for (let i = 0; i < 7; i++) {
+        const yy = ((i * 173 + 70) % Math.max(1, view.h || 1));
+        ctx.beginPath();
+        ctx.ellipse((i * 211 + 90) % Math.max(1, view.w || 1), yy, 190, 28, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.translate(view.ox, view.oy); ctx.scale(view.scale, view.scale);
       ctx.save();
       ctx.beginPath(); ctx.rect(0, 0, WORLD.w, WORLD.h); ctx.clip();
