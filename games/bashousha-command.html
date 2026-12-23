@@ -23,6 +23,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 .side button:active{transform:scale(.94);background:rgba(180,83,9,.65)}
 .side button:disabled{opacity:.4}
 #cmds button{background:rgba(29,78,216,.42)}
+#cmds button[data-cmd="all"]{min-height:64px;font-size:15px;background:rgba(180,83,9,.55);border-color:#fbbf24}
 #cmds button:active{background:rgba(220,38,38,.6)}
 #bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:50%;transform:translateX(50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(560px,70vw)}
 #steps{display:flex;gap:4px;width:100%}
@@ -52,7 +53,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 <canvas id="c"></canvas>
 <div id="top" class="glass">
   <div class="grp"><span class="pill" id="title">🎖️ قيادة باشوشا 3D</span><span class="pill">💰 <span id="money">0</span></span><span class="pill">⚡ <span id="energy">0</span></span></div>
-  <div class="grp"><span class="pill">🏙️ مدن <span id="cities">0</span>/3</span><span class="pill">🌊 موجة <span id="wave">0</span></span><span class="pill" id="sndBtn" style="pointer-events:auto;cursor:pointer">🔊</span><span class="pill" id="fsBtn" style="pointer-events:auto;cursor:pointer">⛶</span></div>
+  <div class="grp"><span class="pill">🏙️ مدن <span id="cities">0</span>/3</span><span class="pill">🌊 موجة <span id="wave">0</span></span><span class="pill">👥 مختار <span id="selCount">0</span></span><span class="pill" id="sndBtn" style="pointer-events:auto;cursor:pointer">🔊</span><span class="pill" id="fsBtn" style="pointer-events:auto;cursor:pointer">⛶</span></div>
 </div>
 <div id="goal" class="glass">🎯 الهدف: دمّر مقر البوت الأحمر واحتل المدن</div>
 <div id="prod" class="side glass">
@@ -125,7 +126,9 @@ function sph(r,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,
 function cone(r,h,c,x=0,y=0,z=0,seg=12){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),M(c));o.position.set(x,y,z);o.castShadow=true;return o}
 /* ---------- الأرض والخريطة ---------- */
 const WORLD=58;
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),M(0x5d8f46,1));
+const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#5d8f46';gx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){gx.fillStyle=['#679a4e','#548240','#6fa055','#4e7a3c','#7a8a4a'][i%5];gx.fillRect(Math.random()*256,Math.random()*256,2,3)}for(let i=0;i<260;i++){gx.fillStyle='rgba(120,96,58,.35)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
+const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(20,20);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(2.5,6),18),M(i%2?0x679a4e:0x548240,1));p.rotation.x=-Math.PI/2;p.position.set(rnd(-WORLD,WORLD),.02,rnd(-WORLD,WORLD));p.receiveShadow=true;scene.add(p)}
 /* النهر والكوبري */
@@ -257,7 +260,7 @@ const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
 function msg(t){$('msg').textContent=t}
 function setStep(n){step=Math.max(step,n);[1,2,3].forEach(i=>{const e=$('st'+i);e.className='step'+(i<step?' done':i===step?' on':'')})}
-function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;
+function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;$('selCount').textContent=chosen().length;
   document.querySelectorAll('[data-make]').forEach(b=>b.disabled=!started||over||money<COST[b.dataset.make])}
 function addBuilding(type,side,x,z,ry=0){const makers={hq:makeHQ,tower:makeTower,barracks:makeBarracks,factory:makeFactory,airport:makeAirport};
   const mesh=makers[type](side);mesh.position.set(x,0,z);mesh.rotation.y=ry;scene.add(mesh);
@@ -296,14 +299,14 @@ function make(type){if(!started||over)return;
   if(type==='tower'){money-=COST.tower;const t=addBuilding('tower','p',-38+rnd(-9,11),26+rnd(-11,9));burst(t.x,4,t.z,0xfbbf24,16);SFX.build();msg('🗼 البرج اتبنى وبيحمي قاعدتك');hud();return}
   money-=COST[type];const u=playerSpawn(type);burst(u.x,2,u.z,0x60a5fa,12);
   if(type==='plane')SFX.plane();else SFX.build();
-  select(u);setStep(2);msg(type==='soldier'?'🪖 جندي جاهز':type==='tank'?'🛡️ دبابة جاهزة':'✈️ طيارة جاهزة');hud()}
+  selAll=true;selected=null;ring.visible=false;setStep(2);msg(type==='soldier'?'🪖 جندي جاهز':type==='tank'?'🛡️ دبابة جاهزة':'✈️ طيارة جاهزة');hud()}
 document.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>make(b.dataset.make));
 
 function select(u){selected=u;selAll=false;if(u){ring.visible=true;SFX.select()}else ring.visible=false}
 function myUnits(){return units.filter(u=>u.side==='p'&&!u.dead)}
 function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=i*2.4,r=i?1.8+Math.floor(i/6)*1.7:0;
   u.tx=clamp(tx+Math.cos(a)*r,-WORLD,WORLD);u.tz=clamp(tz+Math.sin(a)*r,-WORLD,WORLD);u.atk=atk})}
-function chosen(){return selAll?myUnits():(selected&&!selected.dead?[selected]:myUnits())}
+function chosen(){if(selAll)return myUnits();if(selected&&!selected.dead)return[selected];const idle=myUnits().filter(u=>!u.atk);return idle.length?idle:myUnits()}
 function command(cmd){if(!started||over)return;const list=chosen();
   if(!list.length){msg('اعمل جيش الأول من الجنب اليمين 👉');return}
   if(cmd==='all'){selAll=true;selected=null;ring.visible=false;SFX.select();msg('👥 اخترت الجيش كله ('+list.length+')، دوس على الأرض أو «اضرب»');return}
@@ -341,7 +344,7 @@ function damage(ent,dmg,by){if(ent.dead||over)return;ent.hp-=dmg;setHp(ent.bar,e
   if(ent.kind==='city'){ent.owner=by;ent.hp=ent.max*.55;ent.dead=false;setHp(ent.bar,ent.hp/ent.max);
     ent.mesh.userData.flag.material=M(sideCol(by));
     msg(by==='p'?'🎉 احتلينا '+ent.name+'! الدخل زاد':'⚠️ البوت احتل '+ent.name);
-    if(by==='p'){setStep(3);money+=120}hud();return}
+    if(by==='p'){setStep(3);money+=80}hud();return}
   scene.remove(ent.mesh);
   if(selected===ent)select(null);
   if(ent===eHQ)endGame(true);
@@ -353,8 +356,9 @@ function endGame(win){if(over)return;over=true;ring.visible=false;
   ov.querySelector('.card').innerHTML='<h1>'+(win?'🏆 نصر باشوشا!':'💥 سقطت القاعدة')+'</h1><p>'+(win?'دمّرت مقر البوت واحتلينا المدن. قيادة تحفة يا فنان 🎖️':'البوت كسر قاعدتك المرة دي. اعمل جيش أكبر واحتل المدن بدري.')+'</p><button class="big" onclick="location.reload()">🔁 العب تاني</button>'}
 
 /* ---------- البوت ---------- */
-let botTimer=6,waveTimer=34,incomeTimer=0;
+let botTimer=6,waveTimer=65,waveWarned=false,incomeTimer=0;
 function botThink(dt){botTimer-=dt;waveTimer-=dt;
+  if(waveTimer<=10&&!waveWarned){waveWarned=true;SFX.alarm();msg('⏳ موجة البوت جاية بعد ١٠ ثواني — جهّز دفاعك أو كمّل احتلالك')}
   if(botTimer<=0){botTimer=rnd(4.5,7);
     const roll=Math.random();
     if(botMoney>=250&&roll<.22){botMoney-=250;botSpawn('plane');SFX.plane()}
@@ -366,9 +370,9 @@ function botThink(dt){botTimer-=dt;waveTimer-=dt;
     if(free.length&&Math.random()<.4){const c=free[Math.floor(Math.random()*free.length)];
       const squad=units.filter(u=>u.side==='e'&&!u.dead&&!u.atk).slice(0,3);
       squad.forEach(u=>{u.atk=c;u.tx=c.x;u.tz=c.z})}}
-  if(waveTimer<=0){wave++;waveTimer=Math.max(26,44-wave*2.5);
+  if(waveTimer<=0){wave++;waveWarned=false;waveTimer=Math.max(35,53-wave*3);
     const army=units.filter(u=>u.side==='e'&&!u.dead);
-    const send=army.slice(0,Math.min(army.length,3+wave*2));
+    const send=army.slice(0,Math.min(army.length,wave===1?3:3+wave));
     const targetCity=cities.find(c=>c.owner==='p');
     send.forEach(u=>{u.atk=(wave%3===0&&targetCity)?targetCity:pHQ;u.tx=u.atk.x;u.tz=u.atk.z});
     if(send.length){SFX.alarm();msg('⚠️ موجة '+wave+' من البوت جاية عليك! دافع أو اضرب مقره')}
@@ -464,8 +468,8 @@ function loop(){requestAnimationFrame(loop);
   if(started&&!over){
     incomeTimer+=dt;
     if(incomeTimer>=1){incomeTimer=0;
-      money+=6+cities.filter(c=>c.owner==='p').length*7;
-      botMoney+=6+cities.filter(c=>c.owner==='e').length*7;
+      money+=6+cities.filter(c=>c.owner==='p').length*4;
+      botMoney+=6+cities.filter(c=>c.owner==='e').length*4;
       energy=clamp(energy+2,0,100);hud()}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
