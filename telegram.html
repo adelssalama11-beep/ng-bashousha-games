@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ألعاب باشوشا — جوه تليجرام 🌹</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:linear-gradient(180deg,#1a1033,#2d1b4e);color:#fff;min-height:100vh;padding:16px}
+h1{text-align:center;font-size:26px;margin:8px 0 4px}
+.sub{text-align:center;opacity:.85;margin-bottom:18px;font-size:15px}
+h2{font-size:20px;margin:20px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+a.card{display:block;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:18px 10px;text-align:center;color:#fff;text-decoration:none;font-size:17px;font-weight:700;line-height:1.5}
+a.card:active{background:rgba(255,255,255,.25)}
+a.card .e{display:block;font-size:40px;margin-bottom:6px}
+a.card small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<h1>🌹 ألعاب باشوشا</h1>
+<div class="sub">العب جوه تليجرام على طول، من غير ما تطلع برّه</div>
+
+<h2>🎖️ ألعاب استراتيجية وحرب</h2>
+<div class="grid">
+<a class="card" href="games/bashousha-command.html"><span class="e">🎖️</span>قيادة باشوشا<small>حرب المدن — اضرب واحتل</small></a>
+<a class="card" href="games/civilizations-war.html"><span class="e">⚔️</span>حرب الحضارات<small>فرعونية ورومان وهكسوس</small></a>
+<a class="card" href="games/modern-armies.html"><span class="e">🌍</span>حرب الجيوش المعاصرة<small>بقوة وترتيب عالمي حقيقي</small></a>
+<a class="card" href="games/yajuj-majuj.html"><span class="e">🧱</span>يأجوج ومأجوج<small>صدّ السد</small></a>
+<a class="card wide" href="neon-void.html"><span class="e">🚀</span>NEON VOID<small>خيال علمي وطيارات</small></a>
+</div>
+
+<h2>🌸 ألعاب أطفال وحكايات</h2>
+<div class="grid">
+<a class="card" href="games/mariam-letters-garden.html"><span class="e">🔤</span>حروف الحديقة<small>٢٨ حرف بصوت عربي</small></a>
+<a class="card" href="games/mariam-games-pack.html"><span class="e">🌸</span>ألعاب مريم<small>حديقة باشوشا</small></a>
+<a class="card" href="games/bashousa-happy-farm.html"><span class="e">🚜</span>مزرعة باشوشا السعيدة</a>
+<a class="card" href="games/open-world.html"><span class="e">🏙️</span>مدينة باشوشا<small>ازرع وابنِ والعب</small></a>
+<a class="card" href="games/bashousha-3d.html"><span class="e">🌆</span>مدينة باشوشا 3D</a>
+<a class="card" href="games/blue-rose-quest.html"><span class="e">🌹</span>مغامرة الوردة الزرقاء</a>
+<a class="card" href="games/kitchen-master.html"><span class="e">👩‍🍳</span>طبخ باشوشا</a>
+<a class="card" href="games/memory-garden.html"><span class="e">🧠</span>ذاكرة حديقة مريم</a>
+<a class="card" href="games/star-race.html"><span class="e">⭐</span>سباق نجوم باشوشا</a>
+<a class="card" href="ng.html"><span class="e">🎮</span>ألعاب NG الكاملة<small>المكتبة كلها</small></a>
+</div>
+
+<script>
+if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+</script>
+</body>
+</html>
