@@ -3,88 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>مزرعة كوين باشوشا 🪙🌳</title>
+<title>مزرعة كوين باشوشا 3D 🪙🌳</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#87ceeb;color:#17351f}
-#app{position:fixed;inset:0;background:linear-gradient(#7ec8f7 0 34%,#bfe8a8 34% 52%,#79b85c 52% 100%)}
-.sun{position:absolute;top:54px;left:22px;width:64px;height:64px;border-radius:50%;background:#ffe066;box-shadow:0 0 42px #ffe98a}
-.cloud{position:absolute;background:rgba(255,255,255,.92);border-radius:999px;width:110px;height:34px;animation:drift 28s linear infinite}
-.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
-.cloud:before{width:48px;height:48px;top:-24px;right:18px}.cloud:after{width:36px;height:36px;top:-16px;left:16px}
-.c1{top:72px;right:8%}.c2{top:128px;right:48%;transform:scale(.7);animation-duration:40s}
-@keyframes drift{from{margin-right:-40px}to{margin-right:70px}}
-.hills{position:absolute;left:-10%;right:-10%;top:30%;height:24%;background:radial-gradient(ellipse at 20% 100%,#8fd07a 0 38%,transparent 39%),radial-gradient(ellipse at 72% 100%,#6fb85e 0 42%,transparent 43%)}
-.river{position:absolute;left:0;right:0;bottom:0;height:9%;background:linear-gradient(180deg,#65c7e8,#2f8fc4);opacity:.9}
-.river:after{content:"〰 〰 〰 〰 〰";position:absolute;inset:8px;text-align:center;color:rgba(255,255,255,.75);letter-spacing:18px}
-#hud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;left:8px;display:flex;gap:6px;align-items:center;z-index:5}
-.pill{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:7px 11px;font-weight:800;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.14);white-space:nowrap}
-#title{margin-inline-start:auto;background:rgba(23,53,31,.55);color:#fff}
-.iconbtn{border:0;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.72);font-size:18px;box-shadow:0 3px 12px rgba(0,0,0,.14)}
-#farmWrap{position:absolute;inset:92px 86px 12% 86px;display:flex;align-items:center;justify-content:center;z-index:2}
-#farm{display:grid;gap:8px;width:min(92vw,560px);aspect-ratio:1;max-height:100%;transform:perspective(700px) rotateX(8deg)}
-.plot{position:relative;border:3px solid rgba(101,67,33,.55);border-radius:16px;background:linear-gradient(145deg,#8a5a33,#6f4425);box-shadow:inset 0 0 0 4px rgba(255,255,255,.08),0 5px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vw,54px);cursor:pointer;overflow:hidden}
-.plot:before{content:"";position:absolute;inset:12% 8%;background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.16) 10px 13px);border-radius:10px}
-.plot .plant{position:relative;z-index:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));transition:transform .4s}
-.plot.ready{border-color:#ffe066;box-shadow:0 0 0 3px rgba(255,224,102,.65),0 0 24px rgba(255,224,102,.8)}
-.plot.ready .plant{animation:bounce .7s ease-in-out infinite alternate}
-@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.08)}}
-.bar{position:absolute;right:7px;left:7px;bottom:6px;height:7px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden;z-index:2}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#7ee787,#ffe066);width:0}
-.side{position:absolute;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:7px;width:76px}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#8fd3f4;color:#17351f}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;left:8px;display:flex;gap:6px;align-items:center;z-index:5;pointer-events:none}
+.pill{background:rgba(255,255,255,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:6px 11px;font-weight:800;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.15);white-space:nowrap}
+#title{margin-inline-start:auto;background:rgba(23,53,31,.5);color:#fff}
+.iconbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.75);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);font-size:18px;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.side{position:fixed;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:6px;width:72px}
 #shop{right:6px}#actions{left:6px}
-.side button{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.58);backdrop-filter:blur(9px);border-radius:16px;padding:7px 3px;font:700 12px system-ui;color:#17351f;box-shadow:0 3px 12px rgba(0,0,0,.14)}
-.side button span{display:block;font-size:24px;line-height:1.05}
-.side button.sel{background:rgba(255,224,102,.88);border-color:#fff}
+.side button{border:1px solid rgba(255,255,255,.65);background:rgba(255,255,255,.42);backdrop-filter:blur(9px);border-radius:16px;padding:6px 2px;font:700 11.5px system-ui;color:#17351f;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.side button span{display:block;font-size:22px;line-height:1.05}
+.side button.sel{background:rgba(255,224,102,.85);border-color:#fff}
 .side button:disabled{opacity:.45}
-#msg{position:absolute;z-index:7;right:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(50%);max-width:min(92vw,560px);background:rgba(23,53,31,.68);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;text-align:center;backdrop-filter:blur(8px)}
-#panel{position:absolute;z-index:10;inset:auto 10px calc(env(safe-area-inset-bottom) + 58px) 10px;max-width:620px;margin:auto;background:rgba(255,255,255,.94);border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;max-height:72vh;overflow:auto}
+#msg{position:fixed;z-index:7;right:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(50%);max-width:min(92vw,560px);background:rgba(23,53,31,.6);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;text-align:center;backdrop-filter:blur(8px);pointer-events:none}
+#hint{position:fixed;z-index:4;right:50%;bottom:calc(env(safe-area-inset-bottom) + 56px);transform:translateX(50%);color:#fff;font-size:12.5px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap}
+#panel{position:fixed;z-index:10;inset:auto 10px calc(env(safe-area-inset-bottom) + 58px) 10px;max-width:620px;margin:auto;background:rgba(255,255,255,.94);border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;max-height:72vh;overflow:auto}
 #panel h2{margin:0 0 10px}#panel .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e5eadf}
 #panel button{border:0;border-radius:999px;background:#2e9e4f;color:#fff;padding:9px 14px;font-weight:800}
 #panel button:disabled{background:#aaa}.close{float:left;background:#eee!important;color:#333!important}
-.float{position:absolute;z-index:9;font-weight:900;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.45);animation:up 1.1s ease-out forwards;pointer-events:none}
+.float{position:fixed;z-index:9;font-weight:900;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.5);animation:up 1.1s ease-out forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-52px);opacity:0}}
-@media(max-width:640px){#farmWrap{inset:88px 70px 13% 70px}.side{width:64px}.side button{font-size:11px;padding:6px 2px}.side button span{font-size:21px}#title{display:none}.pill{font-size:13px;padding:6px 8px}}
-@media(orientation:portrait){#farmWrap{inset:92px 66px 15% 66px}}
+#start{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 20px calc(env(safe-area-inset-bottom) + 11vh);background:linear-gradient(transparent 45%,rgba(10,40,20,.45));text-align:center}
+#start h1{margin:0;color:#fff;font-size:clamp(28px,6.5vw,52px);text-shadow:0 4px 22px rgba(0,0,0,.55)}
+#start p{margin:0;color:#fff;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#go{font-size:21px;font-weight:900;padding:15px 32px;border-radius:18px;border:0;background:linear-gradient(135deg,#ffd94d,#f59e0b);color:#3a2400;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media(max-width:640px){.side{width:60px}.side button{font-size:10.5px;padding:5px 1px}.side button span{font-size:19px}#title{display:none}.pill{font-size:13px;padding:5px 8px}}
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div>
-  <div id="hud">
-    <div class="pill">🪙 <span id="coins">0</span></div>
-    <div class="pill">⭐ مستوى <span id="level">1</span></div>
-    <div class="pill">🌾 <span id="harvested">0</span></div>
-    <div class="pill" id="title">مزرعة كوين باشوشا 🌹</div>
-    <button class="iconbtn" id="soundBtn" title="الصوت">🔊</button>
-    <button class="iconbtn" id="fullBtn" title="شاشة كاملة">⛶</button>
-  </div>
-  <div id="farmWrap"><div id="farm"></div></div>
-  <div class="side" id="shop"></div>
-  <div class="side" id="actions">
-    <button id="landBtn"><span>🟩</span>أرض جديدة<br><b id="landCost"></b> 🪙</button>
-    <button id="buildBtn"><span>🏠</span>مباني<br>وتطوير</button>
-    <button id="missionBtn"><span>🎯</span>مهام<br>اليوم</button>
-    <button id="shareBtn"><span>📣</span>ادعُ<br>صحابك</button>
-    <button id="rulesBtn"><span>📜</span>القواعد</button>
-  </div>
-  <div class="river"></div>
-  <div id="msg">اختار بذرة من اليمين ودوس على الأرض 🌱</div>
-  <section id="panel"></section>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="pill">🪙 <span id="coins">0</span></div>
+  <div class="pill">⭐ مستوى <span id="level">1</span></div>
+  <div class="pill">🌾 <span id="harvested">0</span></div>
+  <div class="pill" id="title">مزرعة كوين باشوشا 3D 🌹</div>
+  <button class="iconbtn" id="soundBtn" title="الصوت">🔊</button>
+  <button class="iconbtn" id="fullBtn" title="شاشة كاملة بالعرض">⛶</button>
 </div>
-<script>
+<div class="side" id="shop"></div>
+<div class="side" id="actions">
+  <button id="landBtn"><span>🟩</span>أرض جديدة<br><b id="landCost"></b> 🪙</button>
+  <button id="buildBtn"><span>🏠</span>مباني<br>وتطوير</button>
+  <button id="missionBtn"><span>🎯</span>مهام<br>اليوم</button>
+  <button id="shareBtn"><span>📣</span>ادعُ<br>صحابك</button>
+  <button id="rulesBtn"><span>📜</span>القواعد</button>
+</div>
+<div id="hint">اسحب تلف الكاميرا 🔄 قرّب بإصبعين 🤏 ودوس على الأرض تزرع</div>
+<div id="msg">اختار بذرة من اليمين ودوس على الأرض 🌱</div>
+<section id="panel"></section>
+<div id="start">
+  <h1>🌳 مزرعة كوين باشوشا 3D</h1>
+  <p>ازرع واسقِ واحصد واشتري أرض وشجر وكبّر مزرعتك 🪙</p>
+  <button id="go">▶ ادخل المزرعة بالعرض</button>
+</div>
+<script type="module">
+import * as THREE from './three.module.min.js?v=2';
 "use strict";
 const tg = window.Telegram && Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 const $=id=>document.getElementById(id);
 const ITEMS={
- wheat:{name:"قمح",icon:"🌾",seed:"🌱",cost:10,sell:24,grow:18,xp:4,level:1,tree:false},
- rose:{name:"وردة زرقاء",icon:"🌹",seed:"🌱",cost:22,sell:58,grow:35,xp:8,level:1,tree:false},
- tomato:{name:"طماطم",icon:"🍅",seed:"🌿",cost:35,sell:96,grow:55,xp:12,level:2,tree:false},
- apple:{name:"شجرة تفاح",icon:"🍎",seed:"🌳",cost:120,sell:85,grow:70,xp:20,level:2,tree:true},
- olive:{name:"شجرة زيتون",icon:"🫒",seed:"🌳",cost:220,sell:170,grow:110,xp:34,level:3,tree:true},
- palm:{name:"نخلة",icon:"🌴",seed:"🌴",cost:380,sell:310,grow:150,xp:55,level:4,tree:true}
+ wheat:{name:"قمح",icon:"🌾",cost:10,sell:24,grow:18,xp:4,level:1,tree:false},
+ rose:{name:"وردة زرقاء",icon:"🌹",cost:22,sell:58,grow:35,xp:8,level:1,tree:false},
+ tomato:{name:"طماطم",icon:"🍅",cost:35,sell:96,grow:55,xp:12,level:2,tree:false},
+ apple:{name:"شجرة تفاح",icon:"🍎",cost:120,sell:85,grow:70,xp:20,level:2,tree:true},
+ olive:{name:"شجرة زيتون",icon:"🫒",cost:220,sell:170,grow:110,xp:34,level:3,tree:true},
+ palm:{name:"نخلة",icon:"🌴",cost:380,sell:310,grow:150,xp:55,level:4,tree:true}
 };
 const BUILDINGS={
  well:{name:"البير",icon:"💧",cost:180,desc:"يسرّع النمو 25%"},
@@ -95,8 +83,9 @@ const KEY="bashousha-coin-farm-v1";
 let S;
 function fresh(){return{coins:120,xp:0,level:1,size:3,plots:Array(9).fill(null),buildings:{},harvested:0,planted:0,watered:0,earned:0,day:"",missions:{},claimed:{},sound:true};}
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){S=fresh();}
+if(!Array.isArray(S.plots)||S.plots.length!==S.size*S.size){S.size=3;S.plots=Array(9).fill(null);}
 let selected="wheat", audio=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function today(){return new Date().toISOString().slice(0,10);}
 if(S.day!==today()){S.day=today();S.missions={plant:0,harvest:0,earn:0,water:0};S.claimed={};}
 function beep(f=660,d=.12,type="sine",g=.08){
@@ -105,11 +94,353 @@ function beep(f=660,d=.12,type="sine",g=.08){
  if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light");
 }
 function msg(t){$("msg").textContent=t;}
-function floatText(t,x,y){const e=document.createElement("div");e.className="float";e.textContent=t;e.style.right=x+"px";e.style.top=y+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),1150);}
+function floatText(t,x,y){const e=document.createElement("div");e.className="float";e.textContent=t;e.style.left=x+"px";e.style.top=y+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),1150);}
 function speed(){return S.buildings.well?1.25:1;}
 function sellPrice(it){return Math.round(it.sell*(S.buildings.barn?1.25:1));}
 function landCost(){return [0,0,0,300,650,1200][S.size]||9999;}
 function addXP(n){S.xp+=n;while(S.xp>=S.level*80){S.xp-=S.level*80;S.level++;S.coins+=50*S.level;msg("🎉 مستوى جديد "+S.level+"! خدت "+(50*S.level)+" كوين");beep(880,.25,"triangle",.12);}}
+function growth(p){const it=ITEMS[p.type];return Math.min(1,(Date.now()-p.at)/(it.grow*1000/speed()));}
+
+/* ---------- 3D scene : panorama Maya/Pixar style ---------- */
+const canvas=$("c");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8fd3f4);
+scene.fog=new THREE.Fog(0xa8dcf5,55,120);
+const camera=new THREE.PerspectiveCamera(50,1,.1,300);
+const hemi=new THREE.HemisphereLight(0xcfeaff,0x6fae4e,.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2cc,2.2);
+sun.position.set(28,38,18);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
+sun.shadow.camera.far=110;sun.shadow.bias=-0.0006;
+scene.add(sun);
+const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0});
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+const BOX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const SPH=(r,w=18,h=14)=>new THREE.SphereGeometry(r,w,h);
+const CYL=(rt,rb,h,s=14)=>new THREE.CylinderGeometry(rt,rb,h,s);
+const CONE=(r,h,s=16)=>new THREE.ConeGeometry(r,h,s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* sky dome, sun, clouds */
+const sky=mesh(SPH(160,24,16),new THREE.MeshBasicMaterial({color:0x87cdef,side:THREE.BackSide,fog:false}),0,0,0);
+sky.castShadow=sky.receiveShadow=false;
+const sunBall=mesh(SPH(4.5,20,16),new THREE.MeshBasicMaterial({color:0xffe98a,fog:false}),-52,42,-70);
+sunBall.castShadow=sunBall.receiveShadow=false;
+const clouds=[];
+for(let i=0;i<9;i++){
+ const g=new THREE.Group();const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.94});
+ for(let j=0;j<4;j++){const s=mesh(SPH(rnd(1.6,3)),cm,j*2.2-3.3,rnd(-.4,.6),rnd(-.8,.8),g);s.scale.y=.62;s.castShadow=false;}
+ g.position.set(rnd(-70,70),rnd(24,38),rnd(-75,-25));scene.add(g);clouds.push(g);
+}
+/* mountains + hills */
+[[-48,-58,17,20],[-24,-66,13,15],[6,-70,19,23],[34,-62,14,17],[56,-52,16,19]].forEach(([x,z,r,h])=>{
+ mesh(CONE(r,h,7),M(0x7d9bb5,.95),x,h/2-1,z);
+ mesh(CONE(r*.42,h*.42,7),M(0xffffff,.7),x,h-h*.21-1,z);
+});
+[[-34,-34,15],[36,-30,17],[-44,-6,12],[46,-2,13]].forEach(([x,z,r])=>{
+ const hill=mesh(SPH(r,20,14),M(0x79bd5c,.95),x,-r*.72,z);hill.castShadow=false;
+});
+/* ground */
+const ground=mesh(new THREE.CircleGeometry(75,48),M(0x74bb52,.95),0,0,0);
+ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+/* meadow patches + flowers */
+for(let i=0;i<26;i++){
+ const a=rnd(0,Math.PI*2),d=rnd(15,42);
+ const p=mesh(new THREE.CircleGeometry(rnd(1.6,4),18),M(i%2?0x82c75e:0x68ad4a,.95),Math.cos(a)*d,.02,Math.sin(a)*d-4);
+ p.rotation.x=-Math.PI/2;p.castShadow=false;
+}
+const flowerGeo=SPH(.13,8,6);
+[0xff6b9d,0xffd94d,0xffffff,0x6bb8ff,0xff8a5c].forEach((c,ci)=>{
+ const im=new THREE.InstancedMesh(flowerGeo,M(c,.6),46);const m4=new THREE.Matrix4();
+ for(let i=0;i<46;i++){const a=rnd(0,Math.PI*2),d=rnd(11.5,34);m4.makeTranslation(Math.cos(a)*d,.22,Math.sin(a)*d-2);im.setMatrixAt(i,m4);}
+ scene.add(im);
+});
+/* river + bridge (front) */
+const riverMat=new THREE.MeshStandardMaterial({color:0x3fa8d8,roughness:.25,metalness:.05,transparent:true,opacity:.92});
+const river=mesh(new THREE.PlaneGeometry(150,6.5),riverMat,0,.06,17.5);
+river.rotation.x=-Math.PI/2;river.castShadow=false;
+const foam=[];
+for(let i=0;i<16;i++){const f=mesh(BOX(rnd(.8,1.8),.04,.22),M(0xeaf7ff,.4),rnd(-40,40),.12,17.5+rnd(-2.4,2.4));f.castShadow=false;foam.push(f);}
+for(let i=0;i<7;i++){const pl=mesh(BOX(2.6,.16,.85),M(0x9a6a3d,.9),0,.34+i*.02,14.6+i*.95);}
+[-1.25,1.25].forEach(x=>{for(let i=0;i<5;i++)mesh(CYL(.07,.07,.95,8),M(0x7c5330,.9),x,.8,14.8+i*1.35);
+ const rail=mesh(CYL(.06,.06,6.4,8),M(0x8a5f36,.9),x,1.25,17.5);rail.rotation.x=Math.PI/2;});
+/* dirt path from bridge to farm */
+const path=mesh(new THREE.PlaneGeometry(2.6,15),M(0xd9b47c,.95),0,.04,7);
+path.rotation.x=-Math.PI/2;path.castShadow=false;
+for(let i=0;i<9;i++){const st=mesh(new THREE.CircleGeometry(rnd(.32,.55),10),M(0xc7a165,.95),rnd(-.8,.8),.06,13.5-i*1.55);st.rotation.x=-Math.PI/2;st.castShadow=false;}
+
+/* decor trees */
+function decorTree(x,z,s=1,pine=false){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+ mesh(CYL(.22,.34,1.9,10),M(0x7c4f2a,.95),0,.95,0,g);
+ if(pine){mesh(CONE(1.5,3.4,12),M(0x2e7d46,.9),0,3.4,0,g);mesh(CONE(1.05,2.5,12),M(0x379452,.9),0,5,0,g);}
+ else{[[0,3.1,0,1.65],[-1,2.5,.3,1.15],[1,2.6,-.3,1.2],[.2,2.4,.9,1]].forEach(([a,b,c,r])=>mesh(SPH(r),M(0x3f9e4d,.9),a,b,c,g));}
+ return g;
+}
+[[-16,-12,1.2,0],[17,-13,1.35,0],[-20,-2,1,1],[21,-4,1.1,1],[-13,9,.9,0],[14,10,1,0],[-25,-16,1.4,1],[27,-17,1.3,0],[-9,-17,1.1,0],[10,-18,1.2,1]].forEach(([x,z,s,p])=>decorTree(x,z,s,!!p));
+
+/* house */
+function roofPrism(w,h,d,color){
+ const g=new THREE.Group();
+ const geo=new THREE.CylinderGeometry(.01,1,1,3,1);
+ const m=new THREE.Mesh(geo,M(color,.85));m.castShadow=m.receiveShadow=true;
+ m.scale.set(w/1.74,h,d);m.rotation.z=Math.PI/2;m.rotation.y=Math.PI/2;
+ m.position.y=h/2;g.add(m);return g;
+}
+const house=new THREE.Group();house.position.set(-11.5,0,-6.5);house.rotation.y=.5;scene.add(house);
+mesh(BOX(4.6,3,3.8),M(0xfff1d6,.9),0,1.5,0,house);
+const hr=roofPrism(5.4,2,4.6,0xd95f43);hr.position.y=3;house.add(hr);
+mesh(BOX(.95,1.8,.14),M(0x8a5a33,.9),0,.9,1.95,house);
+mesh(SPH(.09,8,6),M(0xffd94d,.4),.3,.95,2.05,house);
+[[-1.5,1.9],[1.5,1.9]].forEach(([x,y])=>{
+ mesh(BOX(.85,.85,.12),new THREE.MeshStandardMaterial({color:0xffe9a3,emissive:0xffc94d,emissiveIntensity:.55,roughness:.4}),x,y,1.93,house);
+ mesh(BOX(.95,.12,.16),M(0xffffff,.8),x,y,1.95,house);mesh(BOX(.12,.95,.16),M(0xffffff,.8),x,y,1.95,house);
+});
+mesh(BOX(.6,1.5,.6),M(0xb08968,.95),1.5,4.1,-.6,house);
+const smoke=[];
+for(let i=0;i<6;i++){const s=mesh(SPH(.32,10,8),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:1}),1.5,5+i*.55,-.6,house);s.castShadow=false;smoke.push(s);}
+
+/* barn / well / market (appear when built) */
+const barn=new THREE.Group();barn.position.set(11.5,0,-7);barn.rotation.y=-.45;scene.add(barn);
+mesh(BOX(4.4,3,3.8),M(0xc0392b,.9),0,1.5,0,barn);
+const br=roofPrism(5.2,1.9,4.6,0x8a5a33);br.position.y=3;barn.add(br);
+mesh(BOX(1.7,2.1,.14),M(0x7c3f21,.9),0,1.05,1.95,barn);
+const bd1=mesh(BOX(2.2,.18,.1),M(0xffffff,.8),0,1.05,2.04,barn);bd1.rotation.z=.85;
+const bd2=mesh(BOX(2.2,.18,.1),M(0xffffff,.8),0,1.05,2.04,barn);bd2.rotation.z=-.85;
+mesh(BOX(.8,.8,.12),M(0xffe9a3,.5),0,2.45,1.93,barn);
+[[-2.9,1.2],[-2.9,.45]].forEach(([x,y])=>{const hay=mesh(CYL(.55,.55,1.1,14),M(0xf2c94c,.95),x,y,1.6,barn);hay.rotation.z=Math.PI/2;});
+
+const well=new THREE.Group();well.position.set(-8.6,0,3.6);scene.add(well);
+mesh(CYL(1.05,1.15,1,14),M(0x9aa5ad,.95),0,.5,0,well);
+const wellWater=mesh(new THREE.CircleGeometry(.88,20),new THREE.MeshStandardMaterial({color:0x3fa8d8,roughness:.2}),0,.96,0,well);
+wellWater.rotation.x=-Math.PI/2;
+[-1,1].forEach(x=>mesh(CYL(.09,.09,2.2,8),M(0x7c5330,.9),x,1.1,0,well));
+const wr=roofPrism(2.7,1,2,0xd95f43);wr.position.y=2.2;well.add(wr);
+const crank=mesh(CYL(.09,.09,2,8),M(0x8a5f36,.9),0,1.95,0,well);crank.rotation.z=Math.PI/2;
+mesh(CYL(.3,.24,.45,10),M(0x8a5a33,.9),0,1.35,0,well);
+
+const market=new THREE.Group();market.position.set(9.2,0,3.8);market.rotation.y=-.35;scene.add(market);
+mesh(BOX(3.6,.9,1.6),M(0xa9743f,.9),0,.75,0,market);
+[[-1.7,-.7],[1.7,-.7],[-1.7,.7],[1.7,.7]].forEach(([x,z])=>mesh(CYL(.08,.08,2.7,8),M(0x7c5330,.9),x,1.35,z,market));
+for(let i=0;i<6;i++){const aw=mesh(BOX(.68,.1,2.3),M(i%2?0xffffff:0xe05252,.85),-1.7+i*.68,2.85,0,market);aw.rotation.x=.22;}
+[[-1.1,0xe05252],[0,0xf59e0b],[1.1,0x7ee787]].forEach(([x,c])=>{
+ mesh(BOX(.95,.4,.95),M(0xb08968,.9),x,1.4,.1,market);
+ for(let i=0;i<5;i++)mesh(SPH(.17,10,8),M(c,.6),x+rnd(-.28,.28),1.68,rnd(-.2,.4),market);
+});
+function syncBuildings(){barn.visible=!!S.buildings.barn;well.visible=!!S.buildings.well;market.visible=!!S.buildings.market;}
+
+/* ---------- plants ---------- */
+function sprout(g,s=1){
+ mesh(CYL(.035,.05,.5*s,6),M(0x3f9e4d,.8),0,.25*s,0,g);
+ [-1,1].forEach(d=>{const leaf=mesh(SPH(.17*s,10,8),M(0x57b85e,.8),d*.16*s,.52*s,0,g);leaf.scale.set(1.25,.45,.7);leaf.rotation.z=d*-.55;});
+}
+function buildPlant(type){
+ const g=new THREE.Group();
+ if(type==="wheat"){
+  for(let i=0;i<9;i++){
+   const x=rnd(-.75,.75),z=rnd(-.75,.75),h=rnd(1,1.35);
+   const stalk=mesh(CYL(.025,.04,h,6),M(0xd9a83c,.8),x,h/2,z,g);stalk.rotation.z=rnd(-.09,.09);
+   const head=mesh(CONE(.16,.62,8),M(0xf2c94c,.75),x,h+.28,z,g);head.scale.z=.6;
+   for(let j=0;j<4;j++)mesh(SPH(.075,7,6),M(0xffd94d,.7),x+rnd(-.1,.1),h+.05+j*.15,z+rnd(-.07,.07),g);
+  }
+ }else if(type==="rose"){
+  mesh(CYL(.05,.07,.7,7),M(0x2e7d46,.85),0,.35,0,g);
+  [[0,.85,0,.62],[-.45,.65,.2,.45],[.45,.68,-.15,.47],[.1,.6,.45,.42]].forEach(([x,y,z,r])=>mesh(SPH(r,14,11),M(0x2f8f4e,.9),x,y,z,g));
+  for(let i=0;i<9;i++){const a=rnd(0,6.28),r=rnd(.25,.62);
+   mesh(SPH(.14,10,8),M(0x3b82f6,.55),Math.cos(a)*r,rnd(.75,1.3),Math.sin(a)*r,g);
+   mesh(SPH(.07,8,6),M(0x93c5fd,.5),Math.cos(a)*r,rnd(.85,1.38),Math.sin(a)*r,g);}
+ }else if(type==="tomato"){
+  mesh(CYL(.05,.07,1,7),M(0x2e7d46,.85),0,.5,0,g);
+  [[0,1.05,0,.66],[-.5,.8,.25,.48],[.5,.85,-.2,.5],[0,.75,.5,.44]].forEach(([x,y,z,r])=>mesh(SPH(r,14,11),M(0x379452,.9),x,y,z,g));
+  for(let i=0;i<8;i++){const a=rnd(0,6.28),r=rnd(.35,.68);mesh(SPH(.17,11,9),M(0xe23b2e,.45),Math.cos(a)*r,rnd(.7,1.35),Math.sin(a)*r,g);}
+ }else if(type==="apple"||type==="olive"){
+  const olive=type==="olive";
+  const trunk=mesh(CYL(.2,.36,1.9,10),M(olive?0x8a7355:0x7c4f2a,.95),0,.95,0,g);trunk.rotation.z=olive?.14:0;
+  [[0,3,0,1.5],[-1.05,2.45,.3,1.05],[1.05,2.55,-.3,1.1],[.15,2.35,.9,.95]].forEach(([x,y,z,r])=>
+   mesh(SPH(r,16,12),M(olive?0x7d9b6a:0x3f9e4d,.9),x,y,z,g));
+  for(let i=0;i<(olive?16:12);i++){const a=rnd(0,6.28),r=rnd(.7,1.55);
+   mesh(SPH(olive?.1:.17,9,7),M(olive?0x3f4a2a:0xe23b2e,.45),Math.cos(a)*r,rnd(2.1,3.6),Math.sin(a)*r,g);}
+ }else if(type==="palm"){
+  let x=0;
+  for(let i=0;i<6;i++){const seg=mesh(CYL(.2-i*.015,.24-i*.015,.85,10),M(0x9a7350,.95),x,.42+i*.8,0,g);seg.rotation.z=-.1;x+=.085;}
+  const top=new THREE.Group();top.position.set(x+.1,5.05,0);g.add(top);
+  for(let i=0;i<9;i++){
+   const frond=new THREE.Group();frond.rotation.y=i/9*Math.PI*2;top.add(frond);
+   const leaf=mesh(CONE(.3,2.7,7),M(0x2f9e57,.85),1.25,.25,0,frond);
+   leaf.scale.z=.28;leaf.rotation.z=-1.95;
+  }
+  for(let i=0;i<7;i++)mesh(SPH(.15,9,7),M(0xf59e0b,.6),rnd(-.3,.3),-.35,rnd(-.3,.3),top);
+ }
+ return g;
+}
+
+/* ---------- farm plots ---------- */
+const farmGroup=new THREE.Group();scene.add(farmGroup);
+let plotMeshes=[],plantGroups=[],readyRings=[];
+const PLOT=2.35,GAP=.32;
+function plotPos(i){const n=S.size,step=PLOT+GAP;
+ return{x:(i%n-(n-1)/2)*step,z:(Math.floor(i/n)-(n-1)/2)*step-1.2};}
+function buildPlots(){
+ while(farmGroup.children.length)farmGroup.remove(farmGroup.children[0]);
+ plotMeshes=[];plantGroups=[];readyRings=[];
+ const n=S.size,span=n*(PLOT+GAP)+.7;
+ const bed=mesh(BOX(span,.34,span),M(0x8a6a42,.95),0,.17,-1.2,farmGroup);
+ for(let i=0;i<n*n;i++){
+  const{x,z}=plotPos(i);
+  const soil=mesh(BOX(PLOT,.42,PLOT),M(i%2?0x7a4f2c:0x835631,.95),x,.42,z,farmGroup);
+  soil.userData.plot=i;plotMeshes.push(soil);
+  for(let f=-2;f<=2;f++){const fur=mesh(BOX(PLOT-.25,.1,.3),M(0x68401f,.95),x,.66,z+f*.42,farmGroup);fur.castShadow=false;}
+  [[0,-PLOT/2],[0,PLOT/2]].forEach(([dx,dz])=>mesh(BOX(PLOT+.14,.2,.16),M(0xa9743f,.9),x+dx,.68,z+dz,farmGroup));
+  [[-PLOT/2,0],[PLOT/2,0]].forEach(([dx,dz])=>mesh(BOX(.16,.2,PLOT+.14),M(0xa9743f,.9),x+dx,.68,z+dz,farmGroup));
+  const ring=mesh(new THREE.TorusGeometry(1.32,.07,10,36),
+   new THREE.MeshStandardMaterial({color:0xffd94d,emissive:0xffb800,emissiveIntensity:.8,roughness:.4}),x,.78,z,farmGroup);
+  ring.rotation.x=Math.PI/2;ring.visible=false;readyRings.push(ring);
+  plantGroups.push(null);
+ }
+ /* fence */
+ const half=span/2+.55;
+ for(let d=-half;d<=half+.01;d+=1.35){
+  [[d,-1.2-half],[d,-1.2+half],[-half,d-1.2],[half,d-1.2]].forEach(([x,z])=>{
+   if(Math.abs(x)<1.7&&z>-1.2) return;
+   mesh(BOX(.16,1,.16),M(0xffffff,.85),x,.5,z,farmGroup);
+   mesh(CONE(.17,.3,4),M(0xffffff,.85),x,1.12,z,farmGroup);
+  });
+ }
+ [[0,-1.2-half,span+1.1,0],[0,-1.2+half,span+1.1,0]].forEach(([x,z,len])=>{
+  [.42,.78].forEach(y=>mesh(BOX(len,.11,.09),M(0xf5f0e6,.85),x,y,z,farmGroup));});
+ [[-half],[half]].forEach(([x])=>{
+  [.42,.78].forEach(y=>mesh(BOX(.09,.11,span+1.1),M(0xf5f0e6,.85),x,y,-1.2,farmGroup));});
+ syncPlants(true);
+}
+function syncPlants(force=false){
+ for(let i=0;i<S.plots.length;i++){
+  const p=S.plots[i],key=p?p.type+"_"+p.at:"";
+  if(force||(plantGroups[i]&&plantGroups[i].userData.key!==key)||(!plantGroups[i]&&p)){
+   if(plantGroups[i])farmGroup.remove(plantGroups[i]);
+   plantGroups[i]=null;
+   if(p){
+    const{x,z}=plotPos(i);
+    const g=buildPlant(p.type);g.position.set(x,.62,z);g.userData.key=key;
+    farmGroup.add(g);plantGroups[i]=g;
+   }
+  }
+  const g=plantGroups[i];
+  if(p&&g){
+   const gr=growth(p),ready=gr>=1;
+   const s=ITEMS[p.type].tree?.32+gr*.68:.3+gr*.85;
+   g.scale.setScalar(s);
+   g.position.y=.62+(ready?Math.abs(Math.sin(performance.now()/280+i))*.14:0);
+   readyRings[i].visible=ready;
+   if(ready){const rs=1+Math.sin(performance.now()/240+i)*.07;readyRings[i].scale.set(rs,rs,1);}
+  }else if(readyRings[i])readyRings[i].visible=false;
+ }
+}
+
+/* ---------- farmer + animals ---------- */
+const farmer=new THREE.Group();scene.add(farmer);
+const fLegL=mesh(CYL(.13,.15,.75,9),M(0x3b5bdb,.85),-.17,.38,0,farmer);
+const fLegR=mesh(CYL(.13,.15,.75,9),M(0x3b5bdb,.85),.17,.38,0,farmer);
+mesh(BOX(.24,.14,.4),M(0x6b4423,.9),-.17,.07,.07,farmer);
+mesh(BOX(.24,.14,.4),M(0x6b4423,.9),.17,.07,.07,farmer);
+const fBody=mesh(CYL(.34,.44,.85,13),M(0xe05252,.85),0,1.15,0,farmer);
+mesh(SPH(.36,16,13),M(0xf2c297,.65),0,1.92,0,farmer);
+mesh(SPH(.07,8,6),M(0x333333,.5),-.13,1.98,.32,farmer);
+mesh(SPH(.07,8,6),M(0x333333,.5),.13,1.98,.32,farmer);
+const smile=mesh(new THREE.TorusGeometry(.13,.03,8,16,Math.PI),M(0x8a4b2a,.6),0,1.82,.33,farmer);
+smile.rotation.z=Math.PI;
+mesh(CYL(.52,.55,.09,18),M(0xf2c94c,.85),0,2.24,0,farmer);
+mesh(CYL(.3,.34,.34,14),M(0xf2c94c,.85),0,2.42,0,farmer);
+const fArmL=new THREE.Group();fArmL.position.set(-.42,1.45,0);farmer.add(fArmL);
+mesh(CYL(.1,.11,.72,9),M(0xe05252,.85),0,-.32,0,fArmL);
+mesh(SPH(.13,9,7),M(0xf2c297,.65),0,-.72,0,fArmL);
+const fArmR=new THREE.Group();fArmR.position.set(.42,1.45,0);farmer.add(fArmR);
+mesh(CYL(.1,.11,.72,9),M(0xe05252,.85),0,-.32,0,fArmR);
+mesh(SPH(.13,9,7),M(0xf2c297,.65),0,-.72,0,fArmR);
+const can=new THREE.Group();can.position.set(0,-.85,.15);fArmR.add(can);
+mesh(CYL(.2,.24,.34,12),M(0x3fa8d8,.5),0,0,0,can);
+const spout=mesh(CYL(.04,.07,.5,8),M(0x3fa8d8,.5),.3,.05,.1,can);spout.rotation.z=1.1;
+farmer.position.set(0,0,5.2);
+let farmerTarget=new THREE.Vector3(0,0,5.2),farmerWait=0;
+const chickens=[];
+for(let i=0;i<4;i++){
+ const ch=new THREE.Group();scene.add(ch);
+ const body=mesh(SPH(.34,13,11),M(0xffffff,.85),0,.42,0,ch);body.scale.set(1,.9,1.2);
+ mesh(SPH(.2,11,9),M(0xffffff,.85),0,.78,.3,ch);
+ mesh(CONE(.09,.24,8),M(0xf59e0b,.7),0,.76,.55,ch).rotation.x=Math.PI/2;
+ mesh(SPH(.1,8,6),M(0xe23b2e,.7),0,.98,.3,ch);
+ const tail=mesh(CONE(.2,.5,8),M(0xf5f0e6,.85),0,.62,-.42,ch);tail.rotation.x=-.8;
+ ch.position.set(rnd(-9,9),0,rnd(6,11));ch.userData={a:rnd(0,6.28),t:rnd(0,3)};
+ chickens.push(ch);
+}
+const sheep=new THREE.Group();sheep.position.set(-13.5,0,6.5);sheep.rotation.y=.8;scene.add(sheep);
+mesh(SPH(.85,15,12),M(0xffffff,.95),0,.95,0,sheep).scale.set(1.25,.95,1);
+mesh(SPH(.38,12,10),M(0x555555,.8),1.05,1.15,0,sheep);
+[[-.55,-.35],[.55,-.35],[-.55,.35],[.55,.35]].forEach(([x,z])=>mesh(CYL(.09,.09,.7,8),M(0x555555,.85),x,.35,z,sheep));
+/* butterflies */
+const butterflies=[];
+for(let i=0;i<5;i++){
+ const b=new THREE.Group();scene.add(b);
+ const c=[0xff6b9d,0x6bb8ff,0xffd94d,0xb388ff,0xff8a5c][i];
+ [-1,1].forEach(d=>{const w=mesh(SPH(.2,9,7),M(c,.6),d*.18,0,0,b);w.scale.set(1.2,.12,.85);w.userData.d=d;});
+ b.userData={a:rnd(0,6.28),r:rnd(6,13),h:rnd(2,4),sp:rnd(.25,.45)};
+ butterflies.push(b);
+}
+
+/* ---------- camera orbit + tap ---------- */
+let theta=.0,phi=.92,radius=30,camTarget=new THREE.Vector3(0,1.2,-1);
+let autoSpin=true;
+function applyCam(){
+ phi=Math.max(.38,Math.min(1.32,phi));radius=Math.max(15,Math.min(46,radius));
+ camera.position.set(
+  camTarget.x+radius*Math.sin(phi)*Math.sin(theta),
+  camTarget.y+radius*Math.cos(phi),
+  camTarget.z+radius*Math.sin(phi)*Math.cos(theta));
+ camera.lookAt(camTarget);
+}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener("resize",resize);resize();
+const pointers=new Map();let downAt=null,downXY=null,pinchD=0,moved=false;
+canvas.addEventListener("pointerdown",e=>{
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){downAt=performance.now();downXY={x:e.clientX,y:e.clientY};moved=false;}
+ if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+ autoSpin=false;$("hint").style.opacity=.0;
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!pointers.has(e.pointerId))return;
+ const prev=pointers.get(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){
+  const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+  if(Math.hypot(e.clientX-downXY.x,e.clientY-downXY.y)>7)moved=true;
+  if(moved){theta-=dx*.0055;phi-=dy*.004;}
+ }else if(pointers.size===2){
+  const p=[...pointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  if(pinchD)radius*=pinchD/d;pinchD=d;moved=true;
+ }
+});
+canvas.addEventListener("pointerup",e=>{
+ pointers.delete(e.pointerId);
+ if(!moved&&downAt&&performance.now()-downAt<450)tapAt(e.clientX,e.clientY);
+ downAt=null;
+});
+canvas.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
+canvas.addEventListener("wheel",e=>{e.preventDefault();radius*=e.deltaY>0?1.08:.93;autoSpin=false;},{passive:false});
+const ray=new THREE.Raycaster();
+function tapAt(x,y){
+ const v=new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1);
+ ray.setFromCamera(v,camera);
+ const hits=ray.intersectObjects(plotMeshes,false);
+ if(hits.length)tapPlot(hits[0].object.userData.plot,x,y);
+}
+
+/* ---------- game UI ---------- */
 function renderShop(){
  $("shop").innerHTML=Object.entries(ITEMS).map(([k,it])=>{
   const locked=S.level<it.level;
@@ -117,25 +448,17 @@ function renderShop(){
  }).join("");
  document.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{selected=b.dataset.item;beep(520,.07);renderShop();msg("اخترت "+ITEMS[selected].name+" — دوس على أرض فاضية");});
 }
-function growth(p){const it=ITEMS[p.type];return Math.min(1,(Date.now()-p.at)/(it.grow*1000/speed()));}
 function render(){
  $("coins").textContent=S.coins;$("level").textContent=S.level;$("harvested").textContent=S.harvested;
  $("landCost").textContent=S.size>=5?"كاملة":landCost();
  $("landBtn").disabled=S.size>=5||S.coins<landCost();
  $("soundBtn").textContent=S.sound?"🔊":"🔇";
- const farm=$("farm");farm.style.gridTemplateColumns=`repeat(${S.size},1fr)`;
- farm.innerHTML=S.plots.map((p,i)=>{
-  if(!p)return `<div class="plot" data-i="${i}" title="أرض فاضية"><span class="plant" style="opacity:.35;font-size:.55em">➕</span></div>`;
-  const it=ITEMS[p.type],g=growth(p),ready=g>=1;
-  const icon=ready?it.icon:(g<.45?it.seed:"🌿");
-  const scale=.55+g*.55;
-  return `<div class="plot ${ready?"ready":""}" data-i="${i}"><span class="plant" style="transform:scale(${scale})">${icon}</span><div class="bar"><i style="width:${g*100}%"></i></div></div>`;
- }).join("");
- document.querySelectorAll(".plot").forEach(el=>el.onclick=e=>tapPlot(+el.dataset.i,e));
- renderShop();save();
+ renderShop();syncBuildings();syncPlants();save();
 }
-function tapPlot(i,e){
+function tapPlot(i,x,y){
  const p=S.plots[i],it=ITEMS[selected];
+ const pos=plotPos(i);
+ farmerTarget.set(pos.x,0,pos.z+PLOT/2+1.1);
  if(!p){
   if(S.coins<it.cost){msg("الكوين مش مكفي 😅 احصد وبيع الأول");beep(220,.15,"square");return;}
   S.coins-=it.cost;S.plots[i]={type:selected,at:Date.now()};S.planted++;S.missions.plant=(S.missions.plant||0)+1;addXP(2);
@@ -144,7 +467,7 @@ function tapPlot(i,e){
   const cur=ITEMS[p.type];
   if(growth(p)>=1){
    const price=sellPrice(cur);S.coins+=price;S.earned+=price;S.harvested++;S.missions.harvest=(S.missions.harvest||0)+1;S.missions.earn=(S.missions.earn||0)+price;addXP(cur.xp);
-   floatText("+"+price+" 🪙",innerWidth-e.clientX, e.clientY);
+   floatText("+"+price+" 🪙",x,y);
    if(cur.tree){p.at=Date.now();msg("حصدت "+cur.name+" وبعت بـ"+price+" كوين 🪙 الشجرة هتثمر تاني");}
    else{S.plots[i]=null;msg("حصدت "+cur.name+" وبعت بـ"+price+" كوين 🪙");}
    beep(920,.16,"triangle",.11);setTimeout(()=>beep(1240,.14,"triangle",.09),90);
@@ -153,12 +476,13 @@ function tapPlot(i,e){
    msg("سقيت "+cur.name+" 💧 النمو اتسرّع");beep(440,.12,"sine",.07);
   }
  }
- render();
+ syncPlants(true);render();
 }
 $("landBtn").onclick=()=>{
  const c=landCost();if(S.size>=5||S.coins<c)return;
- S.coins-=c;const old=S.plots;S.size++;S.plots=Array(S.size*S.size).fill(null);
- for(let r=0;r<S.size-1;r++)for(let col=0;col<S.size-1;col++)S.plots[r*S.size+col]=old[r*(S.size-1)+col];
+ S.coins-=c;const old=S.plots,oldSize=S.size;S.size++;S.plots=Array(S.size*S.size).fill(null);
+ for(let r=0;r<oldSize;r++)for(let col=0;col<oldSize;col++)S.plots[r*S.size+col]=old[r*oldSize+col];
+ buildPlots();
  msg("مبروك! الأرض كبرت وبقت "+S.size+"×"+S.size+" 🟩");beep(760,.2,"triangle",.11);render();
 };
 function panel(html){const p=$("panel");p.innerHTML=`<button class="close" onclick="document.getElementById('panel').style.display='none'">✖</button>`+html;p.style.display="block";}
@@ -166,7 +490,7 @@ $("buildBtn").onclick=()=>{
  panel("<h2>🏠 المباني والتطوير</h2>"+Object.entries(BUILDINGS).map(([k,b])=>{
   const owned=S.buildings[k];
   return `<div class="row"><div><b>${b.icon} ${b.name}</b><br><small>${b.desc}</small></div><button data-build="${k}" ${owned||S.coins<b.cost?"disabled":""}>${owned?"اتبنى ✅":b.cost+" 🪙"}</button></div>`;
- }).join("")+"<p><small>المباني بتقوّي المزرعة على طول، والتقدم بيتحفظ على جهازك.</small></p>");
+ }).join("")+"<p><small>المباني بتظهر في المزرعة وبتقوّيها على طول، والتقدم بيتحفظ على جهازك.</small></p>");
  document.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{const k=b.dataset.build;S.coins-=BUILDINGS[k].cost;S.buildings[k]=true;addXP(25);beep(840,.2,"triangle",.11);msg("اتبنى "+BUILDINGS[k].name+" "+BUILDINGS[k].icon);render();$("buildBtn").click();});
 };
 const MISSIONS=[
@@ -185,26 +509,90 @@ $("missionBtn").onclick=()=>{
 };
 $("rulesBtn").onclick=()=>panel(`<h2>📜 قواعد مزرعة كوين باشوشا</h2>
 <p>🪙 الكوين عملة لعب جوه اللعبة للمتعة والتقدم بس، من غير وعود ربح أو سحب.</p>
-<p>🌱 ازرع من الشريط اليمين، اسقِ بالدوس على الزرع، واحصد لما يلمع وبيع بالكوين.</p>
+<p>🌱 ازرع من الشريط اليمين، اسقِ بالدوس على الزرع، واحصد لما الحلقة الدهبي تلمع وبيع بالكوين.</p>
+<p>🔄 اسحب تلف الكاميرا حوالين المزرعة، وقرّب بإصبعين.</p>
 <p>🌳 الشجر يتزرع مرة ويثمر على طول. 🟩 اشترِ أرض عشان توسع، وابنِ بير ومخزن وسوق عشان تقوى.</p>
 <p>🎯 خلّص مهام اليوم وارفع مستواك وافتح زرع وشجر جديد. التقدم بيتحفظ على جهازك وبيكمل وانت برّه.</p>
 <p>🎖️ المزرعة دي قلب اقتصاد باشوشا: بعدها العب قيادة باشوشا وقائد باشوشا وألعاب الأطفال من صفحة ألعاب تليجرام.</p>`);
 $("shareBtn").onclick=async()=>{
  const url="https://adelssalama11-beep.github.io/ng-bashousha-games/games/bashousha-coin-farm.html";
- const text="تعالى العب مزرعة كوين باشوشا معايا 🌹🪙 ازرع واشتري أرض وشجر وكبّر مزرعتك";
+ const text="تعالى العب مزرعة كوين باشوشا 3D معايا 🌹🪙 ازرع واشتري أرض وشجر وكبّر مزرعتك";
  if(tg&&tg.openTelegramLink){tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));}
- else if(navigator.share){try{await navigator.share({title:"مزرعة كوين باشوشا",text,url});}catch(e){}}
+ else if(navigator.share){try{await navigator.share({title:"مزرعة كوين باشوشا 3D",text,url});}catch(e){}}
  else{try{await navigator.clipboard.writeText(text+" "+url);msg("اللينك اتنسخ 📣 ابعته لصحابك");}catch(e){msg(url);}}
 };
 $("soundBtn").onclick=()=>{S.sound=!S.sound;render();if(S.sound)beep(760,.12);};
-$("fullBtn").onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
- catch(e){}
+async function goFull(){
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape");}catch(e){}
+}
+$("fullBtn").onclick=async()=>{
+ if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){}}
+ else await goFull();
 };
-setInterval(render,1000);
-render();
+$("go").onclick=async()=>{
+ $("start").style.display="none";
+ await goFull();beep(760,.15,"triangle",.1);
+ msg("أهلًا بيك في مزرعة باشوشا 🌹 اختار قمح ودوس على الأرض");
+};
+
+/* ---------- animation loop ---------- */
+buildPlots();render();
 if(S.planted===0)msg("أهلًا بيك في مزرعة باشوشا 🌹 اختار قمح ودوس على الأرض");
+let last=performance.now(),secAcc=0;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ if(autoSpin)theta+=dt*.07;
+ applyCam();
+ clouds.forEach((c,i)=>{c.position.x+=dt*(.5+i*.06);if(c.position.x>85)c.position.x=-85;});
+ foam.forEach((f,i)=>{f.position.x+=dt*1.6;if(f.position.x>45)f.position.x=-45;});
+ smoke.forEach((s,i)=>{const p=((t*.35+i/6)%1);s.position.y=4.9+p*2.6;s.position.x=1.5+p*1.1;
+  const sc=.7+p*1.5;s.scale.set(sc,sc,sc);s.material.opacity=.55*(1-p);});
+ /* farmer walk */
+ const toFarmer=farmerTarget.clone().sub(farmer.position);toFarmer.y=0;
+ const dist=toFarmer.length();
+ if(dist>.25){
+  toFarmer.normalize();
+  farmer.position.addScaledVector(toFarmer,dt*3.4);
+  farmer.rotation.y=Math.atan2(toFarmer.x,toFarmer.z);
+  const sw=Math.sin(t*11)*.65;
+  fArmL.rotation.x=sw;fArmR.rotation.x=-sw;
+  fLegL.rotation.x=-sw*.8;fLegR.rotation.x=sw*.8;
+  farmer.position.y=Math.abs(Math.sin(t*11))*.07;
+ }else{
+  farmerWait+=dt;
+  fArmL.rotation.x=Math.sin(t*2)*.12;fArmR.rotation.x=-.5+Math.sin(t*2.4)*.18;
+  fLegL.rotation.x=fLegR.rotation.x=0;farmer.position.y=0;
+  farmer.rotation.y+=Math.sin(t*.7)*dt*.4;
+  if(farmerWait>5){farmerWait=0;
+   const a=rnd(0,Math.PI*2),r=rnd(6.5,9.5);
+   farmerTarget.set(Math.cos(a)*r,0,-1.2+Math.sin(a)*r*.8+2.5);}
+ }
+ chickens.forEach(ch=>{
+  ch.userData.t-=dt;
+  if(ch.userData.t<0){ch.userData.t=rnd(1.5,4);ch.userData.a=rnd(0,6.28);}
+  ch.position.x+=Math.sin(ch.userData.a)*dt*.9;
+  ch.position.z+=Math.cos(ch.userData.a)*dt*.9;
+  ch.position.x=Math.max(-14,Math.min(14,ch.position.x));
+  ch.position.z=Math.max(4.5,Math.min(12.5,ch.position.z));
+  ch.rotation.y=ch.userData.a;
+  ch.position.y=Math.abs(Math.sin(t*9+ch.userData.a*7))*.06;
+  ch.rotation.x=Math.max(0,Math.sin(t*3.2+ch.userData.a*9))*.35;
+ });
+ sheep.position.y=Math.abs(Math.sin(t*2.2))*.05;
+ butterflies.forEach(b=>{
+  const u=b.userData;u.a+=dt*u.sp;
+  b.position.set(Math.cos(u.a)*u.r,u.h+Math.sin(t*2.4+u.r)*.5,-1+Math.sin(u.a)*u.r*.75);
+  b.rotation.y=-u.a;
+  b.children.forEach(w=>{w.rotation.z=w.userData.d*Math.sin(t*16+u.r)*.75;});
+ });
+ syncPlants();
+ secAcc+=dt;
+ if(secAcc>1){secAcc=0;render();}
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
 </script>
 </body>
 </html>
