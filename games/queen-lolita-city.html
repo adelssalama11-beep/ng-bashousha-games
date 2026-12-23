@@ -1,202 +1,146 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>مدينة باشوشا — ملكة لوليتا</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#123a4d 0%,#0a1f33 45%,#06101f 100%);color:#f7ead2;min-height:100vh}
-.wrap{max-width:560px;margin:auto;padding:12px 12px 90px}
-header{text-align:center;padding:8px 0 2px}.crown{font-size:40px}
-h1{margin:2px 0;font-size:26px;color:#ffd98a}.sub{opacity:.85;font-size:13px}
-.res{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
-.res div{background:#ffffff14;border:1px solid #ffd98a44;border-radius:14px;padding:8px 4px;text-align:center}
-.res b{display:block;font-size:17px}.res span{opacity:.8;font-size:11px}
-.bar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
-.pill{background:#0e2a42;border:1px solid #ffd98a55;border-radius:999px;padding:6px 12px;font-size:13px}
-h2{font-size:17px;color:#ffd98a;margin:18px 2px 8px}
-.city{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.b{background:linear-gradient(180deg,#173d5c,#0d2742);border:1px solid #ffd98a33;border-radius:18px;padding:12px 8px;text-align:center;cursor:pointer;position:relative;overflow:hidden}
-.b.sel{border-color:#ffd98a;box-shadow:0 0 0 2px #ffd98a55}
-.b .ic{font-size:38px}.b .nm{font-weight:700;font-size:14px}.b .lv{font-size:12px;color:#ffd98a}
-.b .pr{font-size:11px;opacity:.8;min-height:26px}
-.b .timer{position:absolute;inset:auto 0 0 0;height:5px;background:#0006}
-.b .timer i{display:block;height:100%;background:#ffd98a}
-.card{background:#ffffff10;border:1px solid #ffd98a33;border-radius:18px;padding:14px;margin:10px 0}
-button{background:linear-gradient(180deg,#ffd98a,#e8a94e);color:#3a2403;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer}
-button:disabled{opacity:.45}button.ghost{background:#12314d;color:#ffd98a;border:1px solid #ffd98a66}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.clans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.clan{background:#0e2a42;border:1px solid #ffffff2a;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;font-size:13px}
-.clan.sel{border-color:#ffd98a;background:#173d5c}.clan .ic{font-size:30px}
-#log{background:#050d18;border-radius:14px;padding:10px;height:130px;overflow:auto;font-size:13px;line-height:1.9}
-.hp{height:14px;background:#0008;border-radius:99px;overflow:hidden;margin:6px 0}.hp i{display:block;height:100%;transition:.4s}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid #ffd98a55;background:#0a1f33;color:#fff;font-size:16px;margin:8px 0}
-.quest{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #ffffff22;font-size:14px}
-.done{color:#8fe3a8}
-nav{position:fixed;bottom:0;right:0;left:0;background:#081627ee;border-top:1px solid #ffd98a33;display:flex;justify-content:center;padding:8px}
-nav button{background:none;color:#f7ead2;font-size:12px}nav button.on{color:#ffd98a;background:#ffffff14}
-.toast{position:fixed;top:14px;right:50%;transform:translateX(50%);background:#ffd98a;color:#3a2403;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:9;max-width:92vw;text-align:center}
-.toast.show{opacity:1}.small{font-size:12px;opacity:.85;line-height:1.8}
-button:active,.b:active,.clan:active{transform:scale(.96)}button,.b,.clan{transition:transform .12s}
-.goal{background:linear-gradient(180deg,#2a4d2f,#173d2a);border:1px solid #8fe3a888;border-radius:16px;padding:12px 14px;margin:12px 0;text-align:center}
-.goal b{color:#b8ffc9}.goalbar{height:10px;background:#0008;border-radius:99px;overflow:hidden;margin-top:8px}
-.goalbar i{display:block;height:100%;background:linear-gradient(90deg,#57d977,#ffd98a);transition:width .5s}
-.float{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:24px;color:#ffd98a;text-shadow:0 2px 8px #000;pointer-events:none;z-index:10;animation:up 1.1s ease-out forwards}
-@keyframes up{to{transform:translate(-50%,-70px);opacity:0}}
-@keyframes pop{50%{transform:scale(1.06)}}.pop{animation:pop .3s}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<div class="toast" id="toast"></div><div class="wrap">
-<header><div class="crown">👸🐊</div><h1>مدينة باشوشا</h1>
-<div class="sub">أنا لوليتا ملكة باشوشا — طوّر مدينتك، انضم لكلان، وحارب مع حراس النهر</div></header>
-<div class="res">
-<div>🪙<b id="rGold">0</b><span>دهب</span></div><div>🪵<b id="rWood">0</b><span>خشب</span></div>
-<div>🪨<b id="rStone">0</b><span>حجر</span></div><div>⚡<b id="rEnergy">0</b><span>طاقة</span></div></div>
-<div class="bar"><span class="pill">🏆 نقاط الموسم: <b id="points">0</b></span>
-<span class="pill">🐊 الحراس: <b id="army">0</b></span><span class="pill">⭐ قوة المدينة: <b id="power">0</b></span>
-<span class="pill">📅 الموسم الأول — نهر الجوهرة</span></div>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#07182b;color:#fff}
+#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:linear-gradient(#7ed6ff 0%,#c9f2ff 34%,#ffe8b3 55%,#7ec850 56%,#3f9e4d 100%)}
+.sun{position:absolute;top:5%;left:7%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fff8c9,#ffd94d 62%,#ffb52e);box-shadow:0 0 55px #ffd94d88}
+.cloud{position:absolute;width:130px;height:38px;border-radius:40px;background:#ffffffd9;filter:blur(.2px);animation:drift 28s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:#fff}
+.cloud:before{width:58px;height:58px;top:-28px;right:22px}.cloud:after{width:42px;height:42px;top:-18px;left:18px}
+.c1{top:9%;right:-140px}.c2{top:17%;right:-260px;transform:scale(.72);animation-duration:38s}
+@keyframes drift{to{transform:translateX(-115vw)}}
+.mountains{position:absolute;left:0;right:0;top:31%;height:27%;background:linear-gradient(160deg,transparent 48%,#8a6a4a 49% 62%,transparent 63%),linear-gradient(20deg,transparent 45%,#a37c52 46% 64%,transparent 65%);opacity:.75}
+.city{position:absolute;left:0;right:0;bottom:24%;height:43%}
+.building{position:absolute;bottom:0;border:0;padding:0;background:transparent;cursor:pointer;filter:drop-shadow(0 8px 7px #0004)}
+.building .roof{margin:auto;width:0;height:0;border-left:42px solid transparent;border-right:42px solid transparent;border-bottom:34px solid #8b3f2f}
+.building .body{margin:auto;width:72px;height:82px;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,#d9b77c,#fff0c2 48%,#c69a5b);position:relative;box-shadow:inset -12px 0 18px #8a5a2b55}
+.building .body:before{content:"";position:absolute;left:27px;bottom:0;width:20px;height:38px;border-radius:12px 12px 0 0;background:#5b3423}
+.building .body:after{content:"";position:absolute;top:18px;left:11px;width:15px;height:18px;border-radius:8px 8px 2px 2px;background:#24465e;box-shadow:36px 0 #24465e}
+#palace{left:50%;transform:translateX(-50%);z-index:3}
+#palace .body{width:132px;height:142px;background:linear-gradient(90deg,#e7c98d,#fff7d6 50%,#d3aa67)}
+#palace .roof{border-left-width:78px;border-right-width:78px;border-bottom:58px solid #6d2f63}
+#palace .body:before{left:50px;width:34px;height:66px;background:#4a213f}
+#palace .body:after{left:22px;box-shadow:74px 0 #24465e}
+#palace .gem{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%) rotate(45deg);width:24px;height:24px;background:linear-gradient(135deg,#b8f7ff,#1677ff);border:3px solid #fff;box-shadow:0 0 24px #38b6ff}
+#market{right:5%}#market .roof{border-bottom-color:#0f766e}
+#tower{left:5%}#tower .body{width:56px;height:128px}#tower .roof{border-left-width:34px;border-right-width:34px;border-bottom-color:#334155}
+.palm{position:absolute;bottom:22%;font-size:82px;filter:drop-shadow(0 7px 5px #0005);animation:sway 3.4s ease-in-out infinite alternate}
+.p1{right:24%}.p2{left:24%;animation-delay:-1.5s}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.river{position:absolute;left:-5%;right:-5%;bottom:0;height:25%;background:repeating-linear-gradient(174deg,#0b76c9 0 18px,#16a7e8 19px 30px,#0b76c9 31px 48px);border-top:8px solid #f4d58a;overflow:hidden}
+.river:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff55,transparent);animation:shine 4s linear infinite}
+@keyframes shine{from{transform:translateX(60%)}to{transform:translateX(-60%)}}
+.boat{position:absolute;bottom:8%;right:-90px;font-size:58px;animation:boat 18s linear infinite}
+@keyframes boat{to{transform:translateX(-115vw) translateY(-8px)}}
+.walker{position:absolute;bottom:23.5%;font-size:44px;z-index:5;filter:drop-shadow(0 5px 4px #0006);animation:walk 16s linear infinite,bob .55s ease-in-out infinite alternate}
+.w1{right:-60px}.w2{right:-180px;animation-duration:21s,.6s;animation-delay:-7s,0s}.w3{right:-300px;animation-duration:25s,.5s;animation-delay:-13s,0s}
+@keyframes walk{to{transform:translateX(-112vw)}}
+@keyframes bob{from{margin-bottom:0}to{margin-bottom:7px}}
+.hud{position:absolute;top:10px;right:10px;left:10px;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.pill{display:flex;gap:8px;align-items:center;background:#07182baa;border:1px solid #ffffff55;border-radius:999px;padding:7px 12px;backdrop-filter:blur(7px);font-weight:800}
+.title{font-size:clamp(18px,5vw,30px);text-shadow:0 2px 8px #000}
+.iconBtn{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff77;background:#07182b99;color:#fff;font-size:24px;backdrop-filter:blur(7px)}
+#play{position:absolute;z-index:25;left:50%;bottom:8%;transform:translateX(-50%);border:3px solid #fff;border-radius:999px;padding:16px 34px;background:linear-gradient(#ffcf4d,#ff8a00);color:#3b1d00;font-size:clamp(24px,7vw,38px);font-weight:1000;box-shadow:0 12px 30px #0007,inset 0 2px #fff;cursor:pointer;animation:pulse 1.25s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
+#mission{position:absolute;inset:0;z-index:30;display:none}
+#mission.on{display:block}
+.mHud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;z-index:5}
+#timerBar{position:absolute;top:66px;right:16px;left:16px;height:12px;border-radius:99px;background:#0007;overflow:hidden;z-index:5}
+#timerFill{height:100%;width:100%;background:linear-gradient(90deg,#38e08a,#ffe14d,#ff7043);transition:width .2s linear}
+.croc{position:absolute;z-index:8;border:0;background:transparent;font-size:clamp(58px,15vw,96px);cursor:pointer;filter:drop-shadow(0 9px 7px #0007);animation:approach linear forwards}
+@keyframes approach{from{transform:translateY(0) scale(.72)}to{transform:translateY(-34dvh) scale(1.18)}}
+.croc.calmed{animation:none;transition:.45s;opacity:0;transform:translateY(-50px) scale(1.35) rotate(-8deg)}
+.rose{position:absolute;z-index:9;font-size:34px;pointer-events:none;animation:floatUp .8s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-90px) scale(1.5);opacity:0}}
+#banner{position:absolute;z-index:40;inset:0;display:none;place-items:center;background:#07182b66;backdrop-filter:blur(3px);padding:20px}
+#banner.on{display:grid}
+.card{max-width:430px;width:100%;text-align:center;background:linear-gradient(#fff8df,#ffe1a8);color:#3b2410;border:4px solid #fff;border-radius:28px;padding:26px;box-shadow:0 24px 60px #0009}
+.card h1{margin:0 0 8px;font-size:34px}.card p{font-size:19px;line-height:1.6}
+.card button{border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(#38e08a,#079669);color:#fff;font-size:22px;font-weight:1000;box-shadow:0 8px 20px #0005}
+#toast{position:absolute;z-index:35;left:50%;bottom:19%;transform:translateX(-50%);background:#07182bd9;border:1px solid #fff8;border-radius:999px;padding:9px 16px;font-weight:800;opacity:0;transition:.25s;white-space:nowrap}
+#toast.on{opacity:1}
+@media(max-width:560px){.building .body{width:56px;height:66px}.building .roof{border-left-width:34px;border-right-width:34px}#palace .body{width:104px;height:116px}#palace .roof{border-left-width:62px;border-right-width:62px}#palace .body:before{left:37px}.palm{font-size:58px}.walker{font-size:36px}.pill{padding:6px 9px}}
+</style>
+</head>
+<body>
+<main id="game" aria-label="مدينة باشوشا">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="mountains"></div>
+  <section class="city">
+    <button class="building" id="market" data-name="سوق باشوشا" data-icon="🧺"><div class="roof"></div><div class="body"></div></button>
+    <button class="building" id="palace" data-name="قصر الملكة" data-icon="👑"><div class="gem"></div><div class="roof"></div><div class="body"></div></button>
+    <button class="building" id="tower" data-name="برج الحراسة" data-icon="🗼"><div class="roof"></div><div class="body"></div></button>
+  </section>
+  <div class="palm p1">🌴</div><div class="palm p2">🌴</div>
+  <div class="walker w1">👸</div><div class="walker w2">🧕</div><div class="walker w3">👧</div>
+  <div class="river"><div class="boat">⛵</div></div>
 
-<div class="goal"><div>🎯 <b>خطوتك الجاية:</b> <span id="nextGoal">اجمع الموارد</span></div>
-<div class="goalbar"><i id="questBar" style="width:0%"></i></div>
-<div class="small" id="questCount"></div></div>
-<section id="tabCity"><h2>🏙️ خريطة المدينة — مصفوفة الأماكن 3×3</h2>
-<div class="city" id="city"></div><div class="card" id="detail"></div>
-<div class="row"><button onclick="collect()">🧺 اجمع الموارد</button>
-<button class="ghost" onclick="train()">🐊 درّب 5 حراس</button></div>
-<p class="small">الموارد بتتجمع مع الوقت حسب مستوى مبانيك. الاقتصاد الأول، الجيش بعده — قاعدة الملكة.</p></section>
+  <header class="hud">
+    <div class="pill title">👸 مدينة باشوشا</div>
+    <div class="pill"><span>🪙 <b id="coins">120</b></span><span>🌹 <b id="roses">0</b></span><button class="iconBtn" id="sound" aria-label="الصوت">🔊</button></div>
+  </header>
 
-<section id="tabClan" hidden><h2>🛡️ اختار الكلان بتاعك</h2><div class="clans" id="clans"></div>
-<div class="card"><h2 style="margin-top:0">⚔️ معركة كلان — حصار الميناء</h2>
-<p class="small">عدوك كلان «ذئاب الضفة التانية». 5 جولات: الهجوم يكسر الكمين، الكمين يصطاد الدفاع، الدفاع يصد الهجوم.</p>
-<div>🐊 حراس باشوشا <span id="myHpT"></span><div class="hp"><i id="myHp" style="background:#57d977"></i></div></div>
-<div>🐺 ذئاب الضفة <span id="foeHpT"></span><div class="hp"><i id="foeHp" style="background:#ff6b6b"></i></div></div>
-<div class="row"><button onclick="battle('atk')">⚔️ هجوم</button><button onclick="battle('def')">🛡️ دفاع</button><button onclick="battle('amb')">🌿 كمين</button></div>
-<div class="row" style="margin-top:8px"><button class="ghost" onclick="newBattle()">🔄 معركة جديدة (10⚡)</button></div></div></section>
+  <button id="play">▶️ العب حراس النهر</button>
+  <div id="toast"></div>
 
-<section id="tabDaily" hidden><h2>📜 مهام النهاردة</h2><div class="card" id="quests"></div>
-<h2>💎 لغز الجوهرة اليومي</h2><div class="card"><p id="riddleQ"></p>
-<input id="riddleA" placeholder="اكتب إجابتك هنا...">
-<button onclick="answerRiddle()" style="width:100%">✨ جاوب وخد جوهرة الملكة</button>
-<p class="small">اللغز بيتجدد كل يوم، والصح بيديك دهب ونقاط موسم.</p></div></section>
+  <section id="mission" aria-label="مهمة حراس النهر">
+    <div class="mHud">
+      <div class="pill">🐊 هدّي التماسيح بالوردة الزرقاء</div>
+      <div class="pill">💙 <b id="calmed">0</b>/8</div>
+    </div>
+    <div id="timerBar"><div id="timerFill"></div></div>
+  </section>
 
-<h2>📣 سجل الملكة</h2><div id="log"></div></div>
-<nav><button class="on" onclick="tab('City',this)">🏙️ المدينة</button>
-<button onclick="tab('Clan',this)">⚔️ الكلان والمعارك</button>
-<button onclick="tab('Daily',this)">📜 المهام واللغز</button></nav>
+  <section id="banner"><div class="card">
+    <h1 id="bannerTitle">برافو يا بطلة 🌹</h1>
+    <p id="bannerText"></p>
+    <button id="again">العب تاني ▶️</button>
+  </div></section>
+</main>
 <script>
-const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();}
 const $=id=>document.getElementById(id);
-const BUILDINGS=[
-{id:'palace',ic:'👑',nm:'قصر الملكة',pr:'قلب المدينة ويرفع الإنتاج',res:'gold',base:2},
-{id:'port',ic:'⛵',nm:'ميناء النيل',pr:'تجارة النهر تجيب دهب',res:'gold',base:3},
-{id:'market',ic:'🏺',nm:'سوق باشوشا',pr:'دهب سريع من السوق',res:'gold',base:2},
-{id:'sawmill',ic:'🌴',nm:'بستان النخيل',pr:'ينتج خشب للبناء',res:'wood',base:3},
-{id:'quarry',ic:'⛰️',nm:'محجر الحجر',pr:'حجر للأسوار',res:'stone',base:3},
-{id:'barracks',ic:'🐊',nm:'ثكنات التماسيح',pr:'تدريب حراس أرخص',res:'energy',base:1},
-{id:'tower',ic:'🗼',nm:'برج الحراسة',pr:'دفاع في المعارك',res:'energy',base:1},
-{id:'temple',ic:'💎',nm:'معبد الجوهرة',pr:'طاقة وبركة الملكة',res:'energy',base:2},
-{id:'farm',ic:'🌾',nm:'حقول القمح',pr:'أكل للمدينة والجيش',res:'wood',base:2}];
-const CLANS=[{id:'crocs',ic:'🐊',nm:'حراس النهر',ds:'دفاع أقوى'},{id:'falcons',ic:'🦅',nm:'صقور السماء',ds:'هجوم أقوى'},{id:'wolves',ic:'🐺',nm:'ذئاب الليل',ds:'كمين أقوى'}];
-const RIDDLES=[
-{q:'أنا حارس النهر، فكي قوي وصبري أطول من المية... أنا مين؟',a:['تمساح','التمساح']},
-{q:'جوهرة الملكة بتلمع فين؟ مكان ما النهر بيحضن المدينة...',a:['النيل','الميناء']},
-{q:'إيه اللي بيتبني قبل الجيش في مدينة باشوشا؟',a:['الاقتصاد','الموارد','المدينة']}];
-function def(){return{gold:120,wood:80,stone:60,energy:30,army:10,points:0,clan:'crocs',
-lv:{palace:1,port:1,market:1,sawmill:1,quarry:1,barracks:1,tower:1,temple:1,farm:1},
-pending:{},day:new Date().toDateString(),quests:{collect:0,upgrade:0,train:0,battle:0,riddle:0},
-battle:null,sel:'palace',log:[]};}
-let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('bashoushaCity')||'{}'))}catch(e){S=def()}
-if(S.day!==new Date().toDateString()){S.day=new Date().toDateString();S.quests={collect:0,upgrade:0,train:0,battle:0,riddle:0};}
-function save(){localStorage.setItem('bashoushaCity',JSON.stringify(S));}
-function buzz(k){try{if(tg&&tg.HapticFeedback){if(k==='ok')tg.HapticFeedback.notificationOccurred('success');else if(k==='bad')tg.HapticFeedback.notificationOccurred('error');else tg.HapticFeedback.impactOccurred('light');}}catch(e){}}
-function floaty(m){const d=document.createElement('div');d.className='float';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1150);}
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-function log(m){S.log.unshift('👸 '+m);S.log=S.log.slice(0,30);}
-function prod(r){let p=0;BUILDINGS.forEach(b=>{if(b.res===r)p+=b.base*S.lv[b.id]});return p;}
-function power(){let p=S.army*3;Object.values(S.lv).forEach(l=>p+=l*5);return p;}
-function cost(b){const l=S.lv[b.id];return{gold:20*l,wood:15*l,stone:10*l};}
-function canPay(c){return S.gold>=c.gold&&S.wood>=c.wood&&S.stone>=c.stone;}
-function render(){
-$('rGold').textContent=Math.floor(S.gold);$('rWood').textContent=Math.floor(S.wood);
-$('rStone').textContent=Math.floor(S.stone);$('rEnergy').textContent=Math.floor(S.energy);
-$('points').textContent=S.points;$('army').textContent=S.army;$('power').textContent=power();
-$('city').innerHTML=BUILDINGS.map(b=>{const p=S.pending[b.id];let bar='';
-if(p){const pc=Math.min(100,100*(1-(p.until-Date.now())/p.dur));bar='<div class="timer"><i style="width:'+pc+'%"></i></div>';}
-return '<div class="b'+(S.sel===b.id?' sel':'')+'" onclick="selectB(\''+b.id+'\')"><div class="ic">'+b.ic+'</div><div class="nm">'+b.nm+'</div><div class="lv">مستوى '+S.lv[b.id]+(p?' ⏳':'')+'</div><div class="pr">'+b.pr+'</div>'+bar+'</div>'}).join('');
-const b=BUILDINGS.find(x=>x.id===S.sel),c=cost(b),p=S.pending[b.id];
-$('detail').innerHTML='<b>'+b.ic+' '+b.nm+'</b> — مستوى '+S.lv[b.id]+'<p class="small">'+b.pr+'<br>الإنتاج: +'+(b.base*S.lv[b.id])+'/دقيقة</p>'+
-(p?'<button disabled style="width:100%">⏳ الترقية شغالة... '+Math.max(0,Math.ceil((p.until-Date.now())/1000))+' ثانية</button>'
-:'<button style="width:100%" '+(canPay(c)?'':'disabled')+' onclick="upgrade()">⬆️ رقّي لمستوى '+(S.lv[b.id]+1)+' — '+c.gold+'🪙 '+c.wood+'🪵 '+c.stone+'🪨</button>');
-$('clans').innerHTML=CLANS.map(c=>'<div class="clan'+(S.clan===c.id?' sel':'')+'" onclick="pickClan(\''+c.id+'\')"><div class="ic">'+c.ic+'</div><b>'+c.nm+'</b><div class="small">'+c.ds+'</div></div>').join('');
-renderBattle();renderQuests();
-$('log').innerHTML=S.log.map(x=>'<div>'+x+'</div>').join('')||'<div>أهلًا بيك في مدينة باشوشا يا بطل 🐊</div>';}
-function selectB(id){S.sel=id;buzz();render();}
-function pickClan(id){S.clan=id;const c=CLANS.find(x=>x.id===id);toast('انضميت لكلان '+c.nm);log('انضميت لكلان '+c.nm);save();render();}
-function upgrade(){const b=BUILDINGS.find(x=>x.id===S.sel),c=cost(b);
-if(S.pending[b.id]||!canPay(c))return;S.gold-=c.gold;S.wood-=c.wood;S.stone-=c.stone;
-const dur=8000*S.lv[b.id];S.pending[b.id]={until:Date.now()+dur,dur};
-log('بدأت ترقية '+b.nm);buzz();floaty('⬆️ '+b.nm);save();render();}
-function collect(){const g=prod('gold')*2,w=prod('wood')*2,st=prod('stone')*2;
-S.gold+=g;S.wood+=w;S.stone+=st;S.quests.collect++;toast('+'+g+'🪙 +'+w+'🪵 +'+st+'🪨');
-log('جمعت موارد المدينة');buzz('ok');floaty('+'+(g+w+st)+' موارد 🧺');save();render();}
-function train(){const c=Math.max(10,30-(S.lv.barracks-1)*3);
-if(S.gold<c){toast('الدهب مش كفاية 🪙');return;}
-S.gold-=c;S.army+=5;S.quests.train++;toast('+5 حراس 🐊');buzz('ok');floaty('+5 🐊');log('دربت 5 حراس، الجيش '+S.army);save();render();}
-function newBattle(){if(S.energy<10){toast('محتاج 10⚡');return;}
-S.energy-=10;const my=100+S.army*2+S.lv.tower*10;
-S.battle={round:0,my:my,foe:150,myMax:my,foeMax:150};log('بدأ حصار الميناء');save();render();}
-function renderBattle(){const b=S.battle;
-if(!b){$('myHp').style.width='100%';$('foeHp').style.width='100%';$('foeHpT').textContent='— ابدأ معركة جديدة';return;}
-$('myHp').style.width=Math.max(0,100*b.my/b.myMax)+'%';$('foeHp').style.width=Math.max(0,100*b.foe/b.foeMax)+'%';
-$('myHpT').textContent='('+Math.max(0,Math.round(b.my))+'/'+b.myMax+') جولة '+b.round+'/5';
-$('foeHpT').textContent='('+Math.max(0,Math.round(b.foe))+'/'+b.foeMax+')';}
-const BEATS={atk:'amb',amb:'def',def:'atk'},NAMES={atk:'هجوم ⚔️',def:'دفاع 🛡️',amb:'كمين 🌿'};
-function battle(move){const b=S.battle;
-if(!b||b.round>=5){toast('ابدأ معركة جديدة ⚔️');return;}
-const foeMove=['atk','def','amb'][Math.floor(Math.random()*3)];
-let myHit=12+power()/6+Math.random()*10,foeHit=14+Math.random()*12;
-if(S.clan==='falcons'&&move==='atk')myHit*=1.2;
-if(S.clan==='crocs'&&move==='def')foeHit*=.8;
-if(S.clan==='wolves'&&move==='amb')myHit*=1.2;
-let msg='اشتباك متكافئ على ضفة النهر.';
-if(BEATS[move]===foeMove){myHit*=1.6;foeHit*=.4;msg='خطتك كسرت خطة العدو!';}
-else if(BEATS[foeMove]===move){foeHit*=1.6;myHit*=.4;msg='العدو قرا خطتك!';}
-b.foe-=myHit;b.my-=foeHit;b.round++;
-log('جولة '+b.round+': '+NAMES[move]+' ضد '+NAMES[foeMove]+' — '+msg);
-if(b.foe<=0||(b.round>=5&&b.my>b.foe)){const loot=60+Math.round(Math.random()*40);
-S.gold+=loot;S.points+=25;S.quests.battle++;b.round=5;
-toast('🏆 نصر لباشوشا! +'+loot+'🪙 +25 نقطة');buzz('ok');floaty('🏆 +'+loot+'🪙');log('انتصرت في حصار الميناء +'+loot+' دهب');}
-else if(b.my<=0||b.round>=5){S.points+=5;S.quests.battle++;b.round=5;
-toast('الملكة فخورة بصمودك 🐊');log('خلصت المعركة، قوّي مدينتك وحاول تاني');}
-save();render();}
-const QUESTS=[['collect','اجمع الموارد مرة',15],['upgrade','رقّي أي مبنى',20],['train','درّب حراس جداد',15],['battle','العب معركة كلان',25],['riddle','حل لغز الجوهرة',20]];
-function renderQuests(){const done=QUESTS.filter(q=>S.quests[q[0]]>0).length;
-const nxt=QUESTS.find(q=>!S.quests[q[0]]);
-$('nextGoal').textContent=nxt?nxt[1]+' وخد '+nxt[2]+' نقطة':'خلصت مهام النهاردة كلها يا بطل 🏆 ارجع بكرة للغز جديد';
-$('questBar').style.width=(100*done/QUESTS.length)+'%';
-$('questCount').textContent='مهام النهاردة: '+done+' من '+QUESTS.length;
-$('quests').innerHTML=QUESTS.map(q=>{const d=S.quests[q[0]]>0;
-return '<div class="quest"><span class="'+(d?'done':'')+'">'+(d?'✅':'⬜')+' '+q[1]+'</span><span>'+q[2]+' نقطة</span></div>'}).join('');}
-function riddleOfDay(){const d=new Date();return RIDDLES[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%RIDDLES.length];}
-$('riddleQ').textContent=riddleOfDay().q;
-function answerRiddle(){const a=$('riddleA').value.trim();if(!a)return;
-if(S.quests.riddle>0){toast('حليت لغز النهاردة خلاص 💎');return;}
-if(riddleOfDay().a.some(x=>a.includes(x))){S.quests.riddle++;S.gold+=50;S.points+=20;
-toast('💎 صح! +50🪙 +20 نقطة');buzz('ok');floaty('💎 +50🪙');log('حليت لغز الجوهرة');}
-else toast('مش دي... فكر في النهر وحراسه 🐊');
-save();render();}
-function tab(name,btn){['City','Clan','Daily'].forEach(t=>$('tab'+t).hidden=t!==name);
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
-setInterval(()=>{if(document.hidden)return;const now=Date.now();let changed=false;
-['gold','wood','stone','energy'].forEach(r=>{S[r]=Math.min(9999,S[r]+prod(r)/60);});
-Object.keys(S.pending).forEach(id=>{if(S.pending[id].until<=now){delete S.pending[id];S.lv[id]++;
-S.quests.upgrade++;S.points+=10;changed=true;const b=BUILDINGS.find(x=>x.id===id);
-toast('⬆️ '+b.nm+' مستوى '+S.lv[id]);buzz('ok');floaty('⬆️ مستوى '+S.lv[id]);
-log(b.nm+' اترقى لمستوى '+S.lv[id]);save();}});
-// تحديث خفيف كل ثانية: أرقام وعدادات بس، من غير إعادة رسم المدينة كلها
-$('rGold').textContent=Math.floor(S.gold);$('rWood').textContent=Math.floor(S.wood);
-$('rStone').textContent=Math.floor(S.stone);$('rEnergy').textContent=Math.floor(S.energy);
-if(changed||Object.keys(S.pending).length)render();},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-render();
-</script></body></html>
+let coins=+(localStorage.bashoushaCoins||120), roses=+(localStorage.bashoushaRoses||0);
+let playing=false,calmed=0,spawned=0,timeLeft=30,timer=null,spawner=null,soundOn=true,audio=null;
+function save(){localStorage.bashoushaCoins=coins;localStorage.bashoushaRoses=roses;$('coins').textContent=coins;$('roses').textContent=roses}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function beep(f=660){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.23)}catch(e){}}
+document.querySelectorAll('.building').forEach(b=>b.onclick=()=>{if(playing)return;if(coins>=20){coins-=20;save();toast(b.dataset.icon+' '+b.dataset.name+' اتطور ⭐');beep(880)}else toast('محتاجة 20 🪙 للتطوير')});
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊':'🔇'};
+function spawnCroc(){
+  if(!playing||spawned>=12)return; spawned++;
+  const c=document.createElement('button');c.className='croc';c.textContent='🐊';c.setAttribute('aria-label','تمساح');
+  c.style.left=(4+Math.random()*78)+'vw';c.style.bottom=(2+Math.random()*7)+'%';
+  c.style.animationDuration=(5.2-Math.min(1.8,spawned*.12))+'s';
+  c.onclick=e=>{
+    if(c.classList.contains('calmed'))return;c.classList.add('calmed');calmed++;roses++;coins+=5;save();$('calmed').textContent=calmed;beep(740+calmed*35);
+    const r=document.createElement('div');r.className='rose';r.textContent='💙🌹';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';$('mission').appendChild(r);setTimeout(()=>r.remove(),850);
+    setTimeout(()=>c.remove(),480);
+    if(calmed>=8)finish(true);
+  };
+  c.onanimationend=()=>{if(!c.classList.contains('calmed')){c.remove();toast('تمساح وصل البوابة! هدّي اللي بعده 🐊');beep(220)}};
+  $('mission').appendChild(c);
+}
+function start(){
+  document.querySelectorAll('.croc,.rose').forEach(e=>e.remove());
+  playing=true;calmed=0;spawned=0;timeLeft=30;$('calmed').textContent=0;$('timerFill').style.width='100%';
+  $('banner').classList.remove('on');$('play').style.display='none';$('mission').classList.add('on');
+  toast('دوسي على التمساح عشان تهديه 💙🌹');spawnCroc();
+  spawner=setInterval(spawnCroc,1150);
+  timer=setInterval(()=>{timeLeft-=.2;$('timerFill').style.width=Math.max(0,timeLeft/30*100)+'%';if(timeLeft<=0)finish(calmed>=8)},200);
+}
+function finish(win){
+  if(!playing)return;playing=false;clearInterval(timer);clearInterval(spawner);
+  document.querySelectorAll('.croc').forEach(e=>e.remove());$('mission').classList.remove('on');$('play').style.display='block';
+  if(win){coins+=50;save();$('bannerTitle').textContent='برافو يا بطلة 🌹';$('bannerText').textContent='هديتي حراس النهر ورجعوا بيتهم بسلام. كسبتي 50 🪙 وبنحمي وبنهدي وبنبني.';beep(1040)}
+  else{$('bannerTitle').textContent='قربتي يا بطلة 💙';$('bannerText').textContent='هديتي '+calmed+' من 8 تماسيح. جربي تاني، الوردة الزرقاء معاكي.';beep(330)}
+  $('banner').classList.add('on');
+}
+$('play').onclick=start;$('again').onclick=start;save();
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+</script>
+</body>
+</html>
