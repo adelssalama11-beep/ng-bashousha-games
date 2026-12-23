@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>حرب الجيوش المعاصرة — باشوشا</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#0d1526;color:#eef3ff}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#13203c;position:sticky;top:0;z-index:5}
+  header h1{font-size:20px;margin:0}
+  .wrap{max-width:980px;margin:0 auto;padding:10px}
+  button{font-family:inherit;cursor:pointer;border:0;border-radius:14px}
+  .iconbtn{background:#22355c;color:#fff;font-size:20px;padding:8px 14px}
+  .card{background:#16263f;border:1px solid #2a4066;border-radius:16px;padding:12px;margin:10px 0}
+  h2{font-size:17px;margin:4px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .country{background:#1d3050;color:#eef3ff;padding:10px;text-align:right;border:2px solid transparent;line-height:1.5}
+  .country .nm{font-size:17px;font-weight:700}
+  .country .meta{font-size:13px;color:#b9c9e8}
+  .country.selP{border-color:#38b6ff;background:#173a5e}
+  .country.selB{border-color:#ff5a5a;background:#4a2130}
+  .big{width:100%;padding:16px;font-size:20px;font-weight:800;background:#ffb300;color:#231600;margin:8px 0}
+  .big:disabled{opacity:.45}
+  .note{font-size:14px;line-height:1.9;color:#cfdcf5}
+  .note b{color:#ffd54d}
+  a{color:#7cc7ff}
+  .vs{display:flex;gap:8px;align-items:stretch}
+  .vs>div{flex:1;background:#1d3050;border-radius:14px;padding:10px;text-align:center;line-height:1.7}
+  .vs .mid{flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background:none}
+  .diff{display:flex;gap:8px}
+  .diff button{flex:1;padding:12px;font-size:16px;background:#1d3050;color:#eef3ff;border:2px solid transparent}
+  .diff button.on{border-color:#ffb300;background:#3a2f10}
+  #game{display:none}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+  .hud div{background:#16263f;border:1px solid #2a4066;border-radius:12px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.5}
+  .hud b{font-size:18px;display:block}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0;font-size:14px}
+  .bar{height:16px;background:#0a1120;border-radius:8px;overflow:hidden;border:1px solid #2a4066}
+  .bar i{display:block;height:100%;transition:width .25s}
+  #pBar{background:#38b6ff}#bBar{background:#ff5a5a}
+  canvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #2a4066;background:#87b7e8;touch-action:manipulation}
+  .build{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .build button{background:#1e4d2e;color:#fff;padding:12px 4px;font-size:16px;font-weight:700;line-height:1.55;border:2px solid #2f7a49}
+  .build button small{display:block;font-size:13px;font-weight:400;color:#cdeeda}
+  .build button:disabled{opacity:.4}
+  .row{display:flex;gap:8px;margin-top:8px}
+  .row button{flex:1;padding:13px;font-size:16px;background:#22355c;color:#fff}
+  #msg{min-height:26px;text-align:center;font-size:16px;color:#ffd54d;padding:4px}
+  #end{display:none;text-align:center}
+  #end h2{font-size:30px}
+  .obj{background:#3a2f10;border:1px solid #ffb300;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.8}
+  @media(max-width:560px){.build{grid-template-columns:repeat(2,1fr)}.hud{grid-template-columns:repeat(2,1fr)}header h1{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🪖 حرب الجيوش المعاصرة</h1>
+  <button class="iconbtn" id="sndBtn" aria-label="الصوت">🔊</button>
+</header>
+<div class="wrap">
+
+  <!-- ===== شاشة الاختيار ===== -->
+  <section id="setup">
+    <div class="obj">🎯 <b>الهدف:</b> ابنِ جيشك، احتل المدن الثلاث في المنتصف عشان دخلك يزيد، ودمّر قاعدة دولة البوت قبل ما يدمّر قاعدتك. قاعدتك على اليمين (أزرق) وقاعدة البوت على الشمال (أحمر).</div>
+
+    <div class="card">
+      <h2>١) اختر دولتك 👇</h2>
+      <div class="grid" id="playerGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>٢) اختر دولة البوت 🤖 (أو سيبها عشوائية)</h2>
+      <div class="grid" id="botGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>٣) مستوى البوت</h2>
+      <div class="diff" id="diffRow">
+        <button data-d="0">سهل</button>
+        <button data-d="1" class="on">متوسط</button>
+        <button data-d="2">صعب</button>
+      </div>
+      <p class="note">المستوى بيغيّر دخل البوت وحجم موجاته بس (سهل ×0.75 — متوسط ×0.92 — صعب ×1.15)، وده إعداد لعبة مش بيانات حقيقية.</p>
+    </div>
+
+    <div class="vs" id="vsBox"></div>
+    <button class="big" id="startBtn">▶️ ابدأ المعركة</button>
+
+    <div class="card note">
+      <h2>📊 البيانات والمصدر والمعادلة</h2>
+      <p>الترتيب ومؤشر القوة <b>PwrIndx</b> من موقع <b>Global Firepower</b> لسنة <b>2026</b>:
+      <a href="https://www.globalfirepower.com/countries-listing.php" target="_blank" rel="noopener">globalfirepower.com/countries-listing.php</a>.
+      في المؤشر ده الرقم <b>الأصغر = الأقوى</b> (أمريكا الأولى 0.0741، ومصر 19 بـ0.3651).</p>
+      <p><b>معادلة اللعبة المعلنة:</b> معامل قوة الدولة = √(0.3651 ÷ PwrIndx) — يعني القوة النسبية مقارنة بمصر (مصر = 1.00، وأمريكا ≈ 2.22). الجذر التربيعي بيخفف الفروق عشان اللعبة تفضل قابلة للعب.</p>
+      <p>المعامل بيأثر كده: <b>صحة الوحدات وضررها × المعامل</b>، <b>دخل القاعدة × (0.7 + 0.3×المعامل)</b>، <b>صحة القاعدة × (0.75 + 0.25×المعامل)</b>. كل مدينة محتلة بتزود الدخل +6/ثانية للطرفين بالتساوي. أسعار الوحدات وإحصائياتها الأساسية أرقام لعبة موحّدة للكل، والفرق الوحيد بين الدول هو المعامل ده.</p>
+      <p>⚠️ تنبيه: مؤشر Global Firepower مؤشر <b>تقليدي</b> تقديري بيقارن العتاد والأعداد، وهو <b>لا يضمن نتيجة أي حرب حقيقية</b> — الحروب الحقيقية بتتأثر بعوامل كتير برّه المؤشر. اللعبة للترفيه والتعليم بس.</p>
+      <p>🕹️ <b>إزاي تلعب:</b> اضغط أزرار البناء تحت ساحة المعركة. الجندي رخيص وسريع، الدبابة قوية على الأرض، الطيارة بتضرب من فوق ومش بيوقعها غير الدفاع الجوي والطيارات، وبرج الدفاع الجوي بيحمي قاعدتك وبيضرب الطيارات أولًا. الوحدات الأرضية بتحتل المدينة اللي تعدي عليها لو مفيش عدو قريب. البوت بيبني وبيجمع موجات وبيهاجم وبيحتل مدن زيك بالظبط.</p>
+    </div>
+  </section>
+
+  <!-- ===== شاشة اللعب ===== -->
+  <section id="game">
+    <div class="bars">
+      <div>🏰 قاعدتك <span id="pBaseTxt"></span><div class="bar"><i id="pBar"></i></div></div>
+      <div>🏰 قاعدة البوت <span id="bBaseTxt"></span><div class="bar"><i id="bBar"></i></div></div>
+    </div>
+    <div class="hud">
+      <div>💰 مواردك<b id="hRes">0</b></div>
+      <div>📈 دخلك/ثانية<b id="hInc">0</b></div>
+      <div>🏙️ مدن معاك<b id="hCities">0 / 3</b></div>
+      <div>⏱️ الوقت<b id="hTime">0:00</b></div>
+    </div>
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div id="msg"></div>
+    <div class="build" id="buildRow"></div>
+    <div class="row">
+      <button id="pauseBtn">⏸️ إيقاف مؤقت</button>
+      <button id="restartBtn">🔄 إعادة المعركة</button>
+      <button id="backBtn">🌍 تغيير الدول</button>
+    </div>
+    <p class="note" id="srcLine"></p>
+  </section>
+
+  <section id="end" class="card">
+    <h2 id="endTitle"></h2>
+    <p class="note" id="endStats"></p>
+    <button class="big" id="againBtn">🔄 العب تاني بنفس الدول</button>
+    <button class="big" id="changeBtn" style="background:#22355c;color:#fff">🌍 غيّر الدول</button>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ===== بيانات موثقة: Global Firepower 2026 — https://www.globalfirepower.com/countries-listing.php
+   PwrIndx الأصغر = الأقوى. معامل القوة = sqrt(0.3651 / PwrIndx) نسبةً لمصر. ===== */
+var EGYPT_PWR = 0.3651;
+var COUNTRIES = [
+  {code:"US", name:"أمريكا",        flag:"🇺🇸", rank:1,  pwr:0.0741, color:"#3b6fd4"},
+  {code:"RU", name:"روسيا",         flag:"🇷🇺", rank:2,  pwr:0.0791, color:"#c0392b"},
+  {code:"CN", name:"الصين",         flag:"🇨🇳", rank:3,  pwr:0.0919, color:"#e67e22"},
+  {code:"IN", name:"الهند",         flag:"🇮🇳", rank:4,  pwr:0.1346, color:"#27ae60"},
+  {code:"KR", name:"كوريا الجنوبية",flag:"🇰🇷", rank:5,  pwr:0.1642, color:"#16a085"},
+  {code:"FR", name:"فرنسا",         flag:"🇫🇷", rank:6,  pwr:0.1798, color:"#5b5bd6"},
+  {code:"JP", name:"اليابان",       flag:"🇯🇵", rank:7,  pwr:0.1876, color:"#d6336c"},
+  {code:"GB", name:"بريطانيا",      flag:"🇬🇧", rank:8,  pwr:0.1881, color:"#7d3c98"},
+  {code:"TR", name:"تركيا",         flag:"🇹🇷", rank:9,  pwr:0.1975, color:"#b03a2e"},
+  {code:"IT", name:"إيطاليا",       flag:"🇮🇹", rank:10, pwr:0.2211, color:"#1e8449"},
+  {code:"PK", name:"باكستان",       flag:"🇵🇰", rank:14, pwr:0.2626, color:"#117a65"},
+  {code:"IR", name:"إيران",         flag:"🇮🇷", rank:16, pwr:0.3199, color:"#935116"},
+  {code:"EG", name:"مصر",           flag:"🇪🇬", rank:19, pwr:0.3651, color:"#b7950b"},
+  {code:"UA", name:"أوكرانيا",      flag:"🇺🇦", rank:20, pwr:0.3691, color:"#2e86c1"}
+];
+function factorOf(c){ return Math.sqrt(EGYPT_PWR / c.pwr); }
+function byCode(code){ for(var i=0;i<COUNTRIES.length;i++) if(COUNTRIES[i].code===code) return COUNTRIES[i]; return COUNTRIES[12]; }
+
+/* إحصائيات أساسية موحدة (أرقام لعبة) — الفرق بين الدول هو معامل القوة فقط */
+var TYPES = {
+  soldier:{name:"جندي",        icon:"🪖", cost:50,  hp:95,  dmg:13, range:52,  speed:42, cd:1.1, air:false, desc:"رخيص وسريع على الأرض"},
+  tank:   {name:"دبابة",       icon:"🛡️", cost:130, hp:360, dmg:36, range:78,  speed:26, cd:1.6, air:false, desc:"درع تقيل ومدفع قوي"},
+  plane:  {name:"طيارة",       icon:"✈️", cost:190, hp:160, dmg:32, range:95,  speed:82, cd:1.3, air:true,  desc:"تضرب من فوق — يوقعها الدفاع الجوي"},
+  tower:  {name:"برج دفاع جوي",icon:"📡", cost:160, hp:460, dmg:30, range:205, speed:0,  cd:0.9, air:false, desc:"يحمي القاعدة ويصطاد الطيارات أولًا"},
+  income: {name:"تطوير الدخل", icon:"🏭", cost:150, hp:0,   dmg:0,  range:0,   speed:0,  cd:0,   air:false, desc:"+5 موارد/ثانية (حتى 5 مرات)"},
+  repair: {name:"إصلاح القاعدة",icon:"🔧",cost:100, hp:0,   dmg:0,  range:0,   speed:0,  cd:0,   air:false, desc:"يرجع 250 من صحة قاعدتك"}
+};
+var W=960, H=540, GROUND=452;
+var PLAYER_X=872, BOT_X=88;
+var CITY_X=[330,480,630];
+var DIFF=[{inc:0.75,wave:3},{inc:0.92,wave:4},{inc:1.15,wave:5}];
+
+var selPlayer="EG", selBot="RANDOM", selDiff=1;
+var G=null, rafId=null, lastTs=0;
+
+/* ===== صوت مولّد بـ WebAudio (من غير ملفات ومن غير نطق جهاز) ===== */
+var AC=null, soundOn=true, lastSnd={};
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function tone(freq,dur,type,vol,slide){
+  if(!soundOn) return; var ac=audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.type=type||"square"; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseBurst(dur,vol){
+  if(!soundOn) return; var ac=audio(); if(!ac) return;
+  var n=Math.floor(ac.sampleRate*dur), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  var s=ac.createBufferSource(); s.buffer=buf;
+  var g=ac.createGain(); g.gain.value=vol||0.12;
+  var f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+  s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
+}
+function sfx(name){
+  var now=Date.now(); if(lastSnd[name]&&now-lastSnd[name]<90) return; lastSnd[name]=now;
+  if(name==="shoot") tone(720,0.07,"square",0.03,-420);
+  else if(name==="boom"){ noiseBurst(0.35,0.16); tone(90,0.3,"sine",0.12,-50); }
+  else if(name==="buy"){ tone(660,0.09,"triangle",0.08); setTimeout(function(){tone(990,0.12,"triangle",0.08);},70); }
+  else if(name==="city"){ tone(523,0.12,"triangle",0.09); setTimeout(function(){tone(784,0.16,"triangle",0.09);},110); }
+  else if(name==="win"){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){tone(f,0.28,"triangle",0.11);},i*160); }); }
+  else if(name==="lose"){ [392,330,262,196].forEach(function(f,i){ setTimeout(function(){tone(f,0.32,"triangle",0.11);},i*190); }); }
+  else if(name==="click") tone(880,0.05,"triangle",0.05);
+}
+
+/* ===== إعداد الواجهة ===== */
+function $(id){ return document.getElementById(id); }
+function countryBtn(c,side){
+  var f=factorOf(c);
+  return '<button class="country" data-side="'+side+'" data-code="'+c.code+'">'+
+    '<span class="nm">'+c.flag+' '+c.name+'</span><br>'+
+    '<span class="meta">الترتيب العالمي: '+c.rank+' • PwrIndx: '+c.pwr.toFixed(4)+'<br>معامل القوة: ×'+f.toFixed(2)+'</span></button>';
+}
+function renderSetup(){
+  $("playerGrid").innerHTML = COUNTRIES.map(function(c){return countryBtn(c,"p");}).join("");
+  $("botGrid").innerHTML =
+    '<button class="country" data-side="b" data-code="RANDOM"><span class="nm">🎲 عشوائي</span><br><span class="meta">البوت يختار دولة غير دولتك</span></button>'+
+    COUNTRIES.map(function(c){return countryBtn(c,"b");}).join("");
+  refreshSel();
+}
+function refreshSel(){
+  var btns=document.querySelectorAll(".country");
+  for(var i=0;i<btns.length;i++){
+    var b=btns[i];
+    b.classList.toggle("selP", b.dataset.side==="p" && b.dataset.code===selPlayer);
+    b.classList.toggle("selB", b.dataset.side==="b" && b.dataset.code===selBot);
+  }
+  var p=byCode(selPlayer);
+  var bHtml = selBot==="RANDOM"
+    ? '<div>🤖 البوت<br><b>🎲 دولة عشوائية</b><br>تتحدد عند البدء</div>'
+    : (function(){var b=byCode(selBot);return '<div>'+b.flag+' البوت<br><b>'+b.name+'</b><br>ترتيب '+b.rank+' • PwrIndx '+b.pwr.toFixed(4)+'<br>معامل ×'+factorOf(b).toFixed(2)+'</div>';})();
+  $("vsBox").innerHTML =
+    '<div>'+p.flag+' أنت<br><b>'+p.name+'</b><br>ترتيب '+p.rank+' • PwrIndx '+p.pwr.toFixed(4)+'<br>معامل ×'+factorOf(p).toFixed(2)+'</div>'+
+    '<div class="mid">ضد</div>'+bHtml;
+}
+function onCountryClick(e){
+  var t=e.target; while(t && !t.dataset) t=t.parentNode;
+  if(!t||!t.dataset||!t.dataset.code) return;
+  if(t.dataset.side==="p") selPlayer=t.dataset.code; else selBot=t.dataset.code;
+  sfx("click"); refreshSel();
+}
+
+/* ===== حالة المعركة ===== */
+function makeSide(country,isPlayer){
+  var f=factorOf(country);
+  return {
+    country:country, isPlayer:isPlayer, dir:isPlayer?-1:1,
+    baseX:isPlayer?PLAYER_X:BOT_X, factor:f,
+    res:240, incomeLvl:0,
+    baseMax:Math.round(1500*(0.75+0.25*f)),
+    baseHp:Math.round(1500*(0.75+0.25*f)),
+    towers:[], kills:0, built:0, waveTimer:0, aiTimer:0
+  };
+}
+function incomeOf(side){
+  var cities=0; for(var i=0;i<G.cities.length;i++) if(G.cities[i].owner===side) cities++;
+  var base=14*(0.7+0.3*side.factor) + side.incomeLvl*5 + cities*6;
+  if(!side.isPlayer) base*=DIFF[selDiff].inc;
+  return base;
+}
+function startGame(pCode,bCode){
+  if(bCode==="RANDOM"||bCode===pCode){
+    var pool=COUNTRIES.filter(function(c){return c.code!==pCode;});
+    bCode=pool[Math.floor(Math.random()*pool.length)].code;
+  }
+  G={
+    p:makeSide(byCode(pCode),true), b:makeSide(byCode(bCode),false),
+    units:[], shots:[], parts:[], time:0, over:false, paused:false, uid:1,
+    cities:CITY_X.map(function(x){return {x:x,owner:null,prog:0,progSide:null};})
+  };
+  $("setup").style.display="none"; $("end").style.display="none"; $("game").style.display="block";
+  $("srcLine").textContent="📊 "+G.p.country.name+" (ترتيب "+G.p.country.rank+"، PwrIndx "+G.p.country.pwr.toFixed(4)+"، معامل ×"+G.p.factor.toFixed(2)+") ضد "+
+    G.b.country.name+" (ترتيب "+G.b.country.rank+"، PwrIndx "+G.b.country.pwr.toFixed(4)+"، معامل ×"+G.b.factor.toFixed(2)+
+    ") — المصدر: Global Firepower 2026. المعامل = √(0.3651÷PwrIndx). المؤشر تقليدي ولا يضمن نتيجة حرب حقيقية.";
+  msg("🎯 احتل المدن ودمّر قاعدة "+G.b.country.name+"!");
+  buildButtons(); updateHud(); draw();
+  lastTs=0;
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(loop);
+}
+function msg(t){ $("msg").textContent=t; }
+
+function spawnUnit(side,type,hold){
+  var t=TYPES[type];
+  var u={
+    id:G.uid++, side:side, type:type, air:t.air,
+    x:side.baseX + side.dir*46,
+    y:t.air ? 105+Math.random()*75 : GROUND-14-Math.random()*46,
+    hp:t.hp*side.factor, maxHp:t.hp*side.factor,
+    dmg:t.dmg*side.factor, range:t.range, speed:t.speed, cd:0, cdMax:t.cd,
+    hold:!!hold, rallyX:side.baseX + side.dir*150, walk:Math.random()*10, flash:0
+  };
+  G.units.push(u); side.built++;
+  return u;
+}
+function buildTower(side){
+  var slots=[70,118,166];
+  for(var i=0;i<slots.length;i++){
+    var x=side.baseX + side.dir*slots[i], taken=false;
+    for(var j=0;j<side.towers.length;j++) if(Math.abs(side.towers[j].x-x)<4) taken=true;
+    if(!taken){
+      var t=TYPES.tower;
+      side.towers.push({side:side,type:"tower",x:x,y:GROUND,hp:t.hp*side.factor,maxHp:t.hp*side.factor,
+        dmg:t.dmg*side.factor,range:t.range,cd:0,cdMax:t.cd,flash:0,air:false});
+      side.built++; return true;
+    }
+  }
+  return false;
+}
+function buy(side,type){
+  var t=TYPES[type];
+  if(G.over) return false;
+  if(type==="income" && side.incomeLvl>=5) return false;
+  if(type==="tower" && side.towers.length>=3) return false;
+  if(side.res<t.cost) return false;
+  side.res-=t.cost;
+  if(type==="income") side.incomeLvl++;
+  else if(type==="repair") side.baseHp=Math.min(side.baseMax,side.baseHp+250);
+  else if(type==="tower") buildTower(side);
+  else spawnUnit(side,type,!side.isPlayer);
+  if(side.isPlayer){ sfx("buy"); updateHud(); }
+  return true;
+}
+
+/* ===== ذكاء البوت: يبني، يطوّر، يجمع موجة، يهاجم، يحتل مدن ===== */
+function botAI(dt){
+  var b=G.b; b.aiTimer-=dt; b.waveTimer+=dt;
+  var held=G.units.filter(function(u){return u.side===b&&u.hold;});
+  var waveSize=DIFF[selDiff].wave + Math.floor(G.time/75);
+  if(held.length>=waveSize || (held.length>0 && b.waveTimer>26)){
+    held.forEach(function(u){u.hold=false;});
+    b.waveTimer=0;
+    msg("⚠️ موجة من جيش "+b.country.name+" جاية عليك!");
+  }
+  if(b.aiTimer>0) return;
+  b.aiTimer=1.3;
+  var myPlanes=G.units.filter(function(u){return u.side===b&&u.air;}).length;
+  var foePlanes=G.units.filter(function(u){return u.side===G.p&&u.air;}).length;
+  var r=Math.random();
+  if(foePlanes>=2 && b.towers.length<3 && buy(b,"tower")) return;
+  if(b.baseHp<b.baseMax*0.45 && b.res>=260 && buy(b,"repair")) return;
+  if(b.incomeLvl<3 && r<0.22 && buy(b,"income")) return;
+  if(b.towers.length<1 && r<0.35 && buy(b,"tower")) return;
+  if(myPlanes<2 && r<0.45 && buy(b,"plane")) return;
+  if(r<0.72 && buy(b,"tank")) return;
+  if(buy(b,"soldier")) return;
+  if(b.res>=190) buy(b,"plane");
+}
+
+/* ===== القتال والحركة ===== */
+function enemiesOf(side){ return side===G.p?G.b:G.p; }
+function canHit(attacker,targetAir){
+  if(targetAir) return attacker.air || attacker.type==="tower";
+  return true;
+}
+function findTarget(u){
+  var foe=enemiesOf(u.side), best=null, bestD=1e9, i, d;
+  var pool=G.units.filter(function(x){return x.side===foe;}).concat(foe.towers);
+  /* برج الدفاع الجوي يصطاد الطيارات أولًا */
+  if(u.type==="tower"){
+    var planes=pool.filter(function(x){return x.air;});
+    if(planes.length) pool=planes;
+  }
+  for(i=0;i<pool.length;i++){
+    var t=pool[i];
+    if(!canHit(u,!!t.air)) continue;
+    d=Math.abs(t.x-u.x);
+    if(d<=u.range && d<bestD){ best=t; bestD=d; }
+  }
+  if(best) return best;
+  if(Math.abs(foe.baseX-u.x)<=u.range+34) return {isBase:true,side:foe,x:foe.baseX,y:GROUND-60,hp:foe.baseHp};
+  return null;
+}
+function explode(x,y,big){
+  var n=big?34:14;
+  for(var i=0;i<n;i++) G.parts.push({x:x,y:y,vx:(Math.random()-0.5)*260,vy:(Math.random()-0.7)*260,life:0.5+Math.random()*0.5,t:0,r:2+Math.random()*(big?6:4)});
+  sfx("boom");
+}
+function damage(target,amount,attackerSide){
+  if(target.isBase){
+    target.side.baseHp-=amount;
+    if(target.side.baseHp<=0){ target.side.baseHp=0; endGame(target.side!==G.p); }
+    return;
+  }
+  target.hp-=amount; target.flash=0.12;
+  if(target.hp<=0 && !target.dead){
+    target.dead=true; attackerSide.kills++;
+    explode(target.x,target.y-16,target.type==="tank"||target.type==="tower");
+  }
+}
+function nearestCityToCapture(u){
+  if(u.air) return null;
+  for(var i=0;i<G.cities.length;i++){
+    var c=G.cities[i];
+    if(c.owner!==u.side && Math.abs(c.x-u.x)<58){
+      var foeNear=G.units.some(function(x){return x.side!==u.side&&!x.air&&Math.abs(x.x-c.x)<78;});
+      if(!foeNear) return c;
+    }
+  }
+  return null;
+}
+function update(dt){
+  if(!G||G.over||G.paused) return;
+  G.time+=dt;
+  G.p.res+=incomeOf(G.p)*dt;
+  G.b.res+=incomeOf(G.b)*dt;
+  botAI(dt);
+
+  var i,u,t;
+  /* الأبراج تضرب */
+  [G.p,G.b].forEach(function(side){
+    side.towers.forEach(function(tw){
+      tw.cd-=dt; if(tw.flash>0)tw.flash-=dt;
+      var tgt=findTarget(tw);
+      if(tgt&&tw.cd<=0){
+        tw.cd=tw.cdMax;
+        var mult=tgt.air?2.2:1; /* الدفاع الجوي أقوى ضد الطيارات */
+        G.shots.push({x1:tw.x,y1:tw.y-96,x2:tgt.x,y2:(tgt.y||GROUND)-18,t:0,side:side});
+        damage(tgt,tw.dmg*mult,side); sfx("shoot");
+      }
+    });
+  });
+  /* الوحدات */
+  for(i=0;i<G.units.length;i++){
+    u=G.units[i]; if(u.dead) continue;
+    u.cd-=dt; if(u.flash>0)u.flash-=dt; u.walk+=dt*7;
+    t=findTarget(u);
+    if(t){
+      if(u.cd<=0){
+        u.cd=u.cdMax;
+        G.shots.push({x1:u.x,y1:u.y-(u.air?0:20),x2:t.x,y2:(t.y||GROUND)-(t.isBase?40:16),t:0,side:u.side});
+        damage(t,u.dmg,u.side); sfx("shoot");
+      }
+      continue;
+    }
+    if(u.hold){
+      if(Math.abs(u.rallyX-u.x)>8) u.x+=u.side.dir*u.speed*dt;
+      continue;
+    }
+    var city=nearestCityToCapture(u);
+    if(city){
+      if(city.progSide!==u.side){ city.progSide=u.side; city.prog=0; }
+      city.prog+=dt/2.5;
+      if(city.prog>=1){
+        city.owner=u.side; city.prog=0; city.progSide=null;
+        sfx("city");
+        msg(u.side.isPlayer?"🏙️ احتليت مدينة! دخلك زاد +6/ثانية":"🏙️ "+G.b.country.name+" احتلت مدينة!");
+      }
+      continue;
+    }
+    u.x+=u.side.dir*u.speed*dt;
+    u.x=Math.max(30,Math.min(W-30,u.x));
+  }
+  G.units=G.units.filter(function(x){return !x.dead;});
+  G.p.towers=G.p.towers.filter(function(x){return !x.dead;});
+  G.b.towers=G.b.towers.filter(function(x){return !x.dead;});
+  G.shots=G.shots.filter(function(s){s.t+=dt;return s.t<0.13;});
+  G.parts=G.parts.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;return p.t<p.life;});
+  updateHud();
+}
+function endGame(playerWon){
+  if(G.over) return;
+  G.over=true;
+  var loser=playerWon?G.b:G.p;
+  explode(loser.baseX,GROUND-70,true);
+  draw();
+  sfx(playerWon?"win":"lose");
+  var mins=Math.floor(G.time/60), secs=Math.floor(G.time%60);
+  $("endTitle").textContent=playerWon?"🏆 نصر! دمرت قاعدة "+G.b.country.name:"💥 هزيمة… قاعدتك وقعت قدام "+G.b.country.name;
+  $("endStats").textContent="المعركة خدت "+mins+":"+(secs<10?"0":"")+secs+" • وحدات بنيتها: "+G.p.built+" • أعداء دمرتهم: "+G.p.kills+
+    " • مدن معاك في النهاية: "+G.cities.filter(function(c){return c.owner===G.p;}).length+"/3. "+
+    "(النتيجة دي من معادلة اللعبة ومعامل Global Firepower 2026 — مش توقع لحرب حقيقية.)";
+  setTimeout(function(){ $("end").style.display="block"; $("end").scrollIntoView({behavior:"smooth"}); },700);
+}
+
+/* ===== واجهة اللعب ===== */
+function buildButtons(){
+  var order=["soldier","tank","plane","tower","income","repair"];
+  $("buildRow").innerHTML=order.map(function(k){
+    var t=TYPES[k];
+    return '<button data-buy="'+k+'">'+t.icon+" "+t.name+" — 💰"+t.cost+"<small>"+t.desc+"</small></button>";
+  }).join("");
+}
+function updateHud(){
+  if(!G) return;
+  $("hRes").textContent=Math.floor(G.p.res);
+  $("hInc").textContent="+"+incomeOf(G.p).toFixed(0);
+  $("hCities").textContent=G.cities.filter(function(c){return c.owner===G.p;}).length+" / 3";
+  var m=Math.floor(G.time/60), s=Math.floor(G.time%60);
+  $("hTime").textContent=m+":"+(s<10?"0":"")+s;
+  $("pBar").style.width=Math.max(0,G.p.baseHp/G.p.baseMax*100)+"%";
+  $("bBar").style.width=Math.max(0,G.b.baseHp/G.b.baseMax*100)+"%";
+  $("pBaseTxt").textContent="("+Math.ceil(G.p.baseHp)+"/"+G.p.baseMax+")";
+  $("bBaseTxt").textContent="("+Math.ceil(G.b.baseHp)+"/"+G.b.baseMax+")";
+  var btns=document.querySelectorAll("[data-buy]");
+  for(var i=0;i<btns.length;i++){
+    var k=btns[i].dataset.buy;
+    btns[i].disabled = G.over || G.p.res<TYPES[k].cost ||
+      (k==="income"&&G.p.incomeLvl>=5) || (k==="tower"&&G.p.towers.length>=3);
+  }
+}
+function loop(ts){
+  if(!G) return;
+  if(!lastTs) lastTs=ts;
+  var dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+  update(dt); draw();
+  if(!G.over) rafId=requestAnimationFrame(loop);
+}
+
+/* ===== الرسم بالكود: جندي، دبابة، طيارة، برج دفاع جوي، قاعدة، مدن ===== */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function hpBar(ctx,x,y,w,frac,color){
+  ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(x-w/2,y,w,5);
+  ctx.fillStyle=color; ctx.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,frac)),5);
+}
+function drawSoldier(ctx,u){
+  var d=u.side.dir, c=u.side.isPlayer?"#1f6fd6":"#c22f2f", skin="#e8b08a";
+  var step=Math.sin(u.walk)*5, y=u.y;
+  ctx.save(); ctx.translate(u.x,y); ctx.scale(d,1);
+  /* رجلين وبوت */
+  ctx.strokeStyle="#3a4632"; ctx.lineWidth=5; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(0,-16); ctx.lineTo(-4+step,-2); ctx.moveTo(0,-16); ctx.lineTo(4-step,-2); ctx.stroke();
+  ctx.fillStyle="#222"; ctx.fillRect(-8+step,-4,8,4); ctx.fillRect(1-step,-4,8,4);
+  /* جسم وسترة وشنطة */
+  ctx.fillStyle=c; rr(ctx,-7,-36,14,22,4); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.25)"; ctx.fillRect(-7,-24,14,4);
+  ctx.fillStyle="#556b2f"; rr(ctx,-12,-34,6,14,3); ctx.fill();
+  /* دراع وبندقية */
+  ctx.strokeStyle=c; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(3,-30); ctx.lineTo(12,-24); ctx.stroke();
+  ctx.strokeStyle="#2b2b2b"; ctx.lineWidth=3.4;
+  ctx.beginPath(); ctx.moveTo(6,-27); ctx.lineTo(24,-27); ctx.stroke();
+  ctx.fillStyle="#444"; ctx.fillRect(10,-31,5,5);
+  /* راس وخوذة */
+  ctx.fillStyle=skin; ctx.beginPath(); ctx.arc(1,-42,7,0,7); ctx.fill();
+  ctx.fillStyle="#4c5f36"; ctx.beginPath(); ctx.arc(1,-44,8.4,Math.PI,0); ctx.fill();
+  ctx.fillRect(-8,-45,18,3.4);
+  ctx.restore();
+  hpBar(ctx,u.x,y-58,34,u.hp/u.maxHp,c);
+}
+function drawTank(ctx,u){
+  var d=u.side.dir, c=u.side.isPlayer?"#2b5ea7":"#9c2b2b", y=u.y;
+  ctx.save(); ctx.translate(u.x,y); ctx.scale(d,1);
+  /* جنزير وعجلات */
+  ctx.fillStyle="#26262b"; rr(ctx,-30,-16,60,16,8); ctx.fill();
+  ctx.fillStyle="#4a4a52";
+  for(var i=0;i<5;i++){ ctx.beginPath(); ctx.arc(-20+i*10,-8,4.4,0,7); ctx.fill(); }
+  /* جسم مدرع */
+  ctx.fillStyle=c; ctx.beginPath();
+  ctx.moveTo(-28,-16); ctx.lineTo(-18,-30); ctx.lineTo(16,-30); ctx.lineTo(30,-18); ctx.lineTo(30,-14); ctx.lineTo(-28,-14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.18)"; ctx.fillRect(-18,-30,34,4);
+  ctx.fillStyle="rgba(0,0,0,.3)"; ctx.fillRect(-4,-27,12,8); /* فتحة/تفاصيل */
+  /* برج ومدفع */
+  ctx.fillStyle=c; rr(ctx,-14,-44,30,15,6); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.25)"; rr(ctx,-14,-44,30,5,3); ctx.fill();
+  ctx.fillStyle="#333"; ctx.fillRect(14,-39,30,5);
+  ctx.fillRect(40,-40.5,6,8); /* فوهة */
+  ctx.strokeStyle="#333"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(-10,-44); ctx.lineTo(-16,-62); ctx.stroke(); /* هوائي */
+  ctx.fillStyle="#ffd54d"; ctx.beginPath(); ctx.arc(2,-36,3,0,7); ctx.fill(); /* نجمة/علامة */
+  ctx.restore();
+  hpBar(ctx,u.x,y-56,52,u.hp/u.maxHp,c);
+}
+function drawPlane(ctx,u){
+  var d=u.side.dir, c=u.side.isPlayer?"#5aa7e8":"#e06a5a";
+  var bob=Math.sin(u.walk*0.7)*3;
+  ctx.save(); ctx.translate(u.x,u.y+bob); ctx.scale(d,1);
+  /* جناح خلفي وذيل */
+  ctx.fillStyle=c;
+  ctx.beginPath(); ctx.moveTo(-24,-2); ctx.lineTo(-38,-16); ctx.lineTo(-30,-2); ctx.lineTo(-38,10); ctx.closePath(); ctx.fill();
+  /* جسم */
+  ctx.beginPath(); ctx.moveTo(-34,-4); ctx.quadraticCurveTo(6,-11,34,-2); ctx.quadraticCurveTo(40,0,34,3);
+  ctx.quadraticCurveTo(4,9,-30,5); ctx.closePath(); ctx.fill();
+  /* جناح رئيسي */
+  ctx.fillStyle="rgba(0,0,0,.22)";
+  ctx.beginPath(); ctx.moveTo(-2,2); ctx.lineTo(-16,20); ctx.lineTo(-4,20); ctx.lineTo(10,3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=c;
+  ctx.beginPath(); ctx.moveTo(0,-3); ctx.lineTo(-12,-20); ctx.lineTo(-2,-20); ctx.lineTo(10,-4); ctx.closePath(); ctx.fill();
+  /* كابينة وصواريخ تحت الجناح */
+  ctx.fillStyle="#bfe6ff"; ctx.beginPath(); ctx.ellipse(16,-5,9,4.4,-0.15,0,7); ctx.fill();
+  ctx.fillStyle="#e8e8e8"; rr(ctx,-14,12,16,4.6,2); ctx.fill();
+  ctx.fillStyle="#c0392b"; ctx.beginPath(); ctx.moveTo(2,12); ctx.lineTo(7,14.3); ctx.lineTo(2,16.6); ctx.closePath(); ctx.fill();
+  /* لهب المحرك */
+  ctx.fillStyle="rgba(255,150,40,.85)";
+  ctx.beginPath(); ctx.moveTo(-34,-2); ctx.lineTo(-46-Math.random()*8,0); ctx.lineTo(-34,3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  hpBar(ctx,u.x,u.y-30,46,u.hp/u.maxHp,c);
+}
+function drawTower(ctx,tw){
+  var c=tw.side.isPlayer?"#2b5ea7":"#9c2b2b", d=tw.side.dir;
+  ctx.save(); ctx.translate(tw.x,tw.y);
+  /* قاعدة خرسانية وجسم البرج */
+  ctx.fillStyle="#8d99a6"; ctx.beginPath();
+  ctx.moveTo(-20,0); ctx.lineTo(-13,-58); ctx.lineTo(13,-58); ctx.lineTo(20,0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.18)"; ctx.fillRect(-15,-34,30,5); ctx.fillRect(-17,-16,34,5);
+  ctx.fillStyle=c; rr(ctx,-17,-78,34,22,5); ctx.fill();
+  /* منصات صواريخ مائلة لفوق */
+  ctx.save(); ctx.translate(0,-76); ctx.rotate(d*-0.5);
+  ctx.fillStyle="#3d4752";
+  for(var i=-1;i<=1;i++){ rr(ctx,-4+i*11,-30,8,30,3); ctx.fill(); }
+  ctx.fillStyle="#dfe6ee";
+  for(var j=-1;j<=1;j++){ ctx.beginPath(); ctx.moveTo(-4+j*11,-30); ctx.lineTo(j*11,-39); ctx.lineTo(4+j*11,-30); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  /* رادار دوّار */
+  var a=(G?G.time:0)*2.4;
+  ctx.strokeStyle="#223"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,-78); ctx.lineTo(0,-90); ctx.stroke();
+  ctx.save(); ctx.translate(0,-92); ctx.scale(Math.cos(a),1);
+  ctx.fillStyle="#ffd54d"; ctx.beginPath(); ctx.ellipse(0,0,13,4.6,0,0,7); ctx.fill(); ctx.restore();
+  ctx.restore();
+  hpBar(ctx,tw.x,tw.y-108,48,tw.hp/tw.maxHp,c);
+}
+function drawBase(ctx,side){
+  var x=side.baseX, c=side.isPlayer?"#1f6fd6":"#c22f2f", d=side.dir;
+  ctx.save(); ctx.translate(x,GROUND);
+  /* سور وأبراج حراسة */
+  ctx.fillStyle="#7c8a99"; ctx.fillRect(-52,-64,104,64);
+  ctx.fillStyle="#66727f";
+  for(var i=0;i<6;i++) ctx.fillRect(-52+i*18,-74,12,12);
+  ctx.fillStyle="#5d6b7a"; ctx.fillRect(-58,-96,20,96); ctx.fillRect(38,-96,20,96);
+  ctx.fillStyle=c;
+  ctx.beginPath(); ctx.moveTo(-62,-96); ctx.lineTo(-48,-112); ctx.lineTo(-34,-96); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(34,-96); ctx.lineTo(48,-112); ctx.lineTo(62,-96); ctx.closePath(); ctx.fill();
+  /* مبنى قيادة ونوافذ مضيئة */
+  ctx.fillStyle="#9fb2c4"; ctx.fillRect(-30,-104,60,44);
+  ctx.fillStyle="#ffe9a3";
+  for(var r=0;r<2;r++) for(var col=0;col<4;col++) ctx.fillRect(-24+col*14,-96+r*16,8,9);
+  /* بوابة */
+  ctx.fillStyle="#39434e"; rr(ctx,d>0?18:-42,-42,24,42,4); ctx.fill();
+  /* علم الدولة وكودها */
+  ctx.strokeStyle="#eee"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,-104); ctx.lineTo(0,-142); ctx.stroke();
+  ctx.fillStyle=side.country.color;
+  ctx.beginPath(); ctx.moveTo(0,-142); ctx.quadraticCurveTo(16*d,-136,30*d,-140);
+  ctx.quadraticCurveTo(16*d,-128,0,-124); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+  ctx.fillText(side.country.code,0,-112);
+  ctx.font="22px system-ui"; ctx.fillText(side.country.flag,0,26);
+  ctx.restore();
+}
+function drawCity(ctx,city){
+  var ownerColor=!city.owner?"#95a5b5":(city.owner.isPlayer?"#1f6fd6":"#c22f2f");
+  ctx.save(); ctx.translate(city.x,GROUND);
+  var hs=[64,92,52], xs=[-34,-12,14], ws=[22,26,20];
+  for(var i=0;i<3;i++){
+    ctx.fillStyle=i===1?"#aebfd0":"#93a7ba";
+    ctx.fillRect(xs[i],-hs[i],ws[i],hs[i]);
+    ctx.fillStyle="#ffe9a3";
+    for(var r=0;r<Math.floor(hs[i]/16);r++) for(var col=0;col<2;col++)
+      if((r+col+i)%2===0) ctx.fillRect(xs[i]+4+col*10,-hs[i]+6+r*16,6,7);
+  }
+  /* علم الاحتلال فوق أعلى مبنى */
+  ctx.strokeStyle="#eee"; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.moveTo(1,-92); ctx.lineTo(1,-118); ctx.stroke();
+  ctx.fillStyle=ownerColor;
+  ctx.beginPath(); ctx.moveTo(1,-118); ctx.lineTo(24,-112); ctx.lineTo(1,-105); ctx.closePath(); ctx.fill();
+  ctx.font="15px system-ui"; ctx.textAlign="center";
+  ctx.fillText(city.owner?city.owner.country.flag:"🏙️",0,24);
+  /* شريط تقدم الاحتلال */
+  if(city.progSide&&city.prog>0){
+    ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(-30,-132,60,7);
+    ctx.fillStyle=city.progSide.isPlayer?"#38b6ff":"#ff5a5a";
+    ctx.fillRect(-30,-132,60*Math.min(1,city.prog),7);
+  }
+  ctx.restore();
+}
+function draw(){
+  var cv=$("cv"); if(!cv||!G) return;
+  var ctx=cv.getContext("2d");
+  /* سما وشمس وجبال */
+  var sky=ctx.createLinearGradient(0,0,0,GROUND);
+  sky.addColorStop(0,"#6db3ec"); sky.addColorStop(1,"#cfe9fb");
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,GROUND);
+  ctx.fillStyle="#ffd54d"; ctx.beginPath(); ctx.arc(480,64,30,0,7); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  [[150,70],[700,52],[420,110]].forEach(function(p){
+    ctx.beginPath(); ctx.ellipse(p[0],p[1],46,15,0,0,7); ctx.ellipse(p[0]+30,p[1]+4,34,12,0,0,7); ctx.fill();
+  });
+  ctx.fillStyle="#8aa8c4";
+  ctx.beginPath(); ctx.moveTo(0,GROUND);
+  [[120,330],[250,404],[390,318],[540,400],[680,326],[820,402],[960,340]].forEach(function(p){ctx.lineTo(p[0],p[1]);});
+  ctx.lineTo(W,GROUND); ctx.closePath(); ctx.fill();
+  /* أرض وطريق */
+  ctx.fillStyle="#7fae56"; ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.fillStyle="#5d8a3e"; ctx.fillRect(0,GROUND,W,8);
+  ctx.fillStyle="#6b6f75"; ctx.fillRect(0,GROUND+34,W,30);
+  ctx.fillStyle="#f5f0c8";
+  for(var x=8;x<W;x+=44) ctx.fillRect(x,GROUND+47,24,4);
+  /* مدن وقواعد وأبراج */
+  G.cities.forEach(function(c){drawCity(ctx,c);});
+  drawBase(ctx,G.b); drawBase(ctx,G.p);
+  G.b.towers.forEach(function(t){drawTower(ctx,t);});
+  G.p.towers.forEach(function(t){drawTower(ctx,t);});
+  /* وحدات: الأرضي الأول وبعدين الطيارات */
+  G.units.filter(function(u){return !u.air;}).forEach(function(u){
+    if(u.flash>0){ctx.save();ctx.globalAlpha=0.55;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(u.x,u.y-20,20,0,7);ctx.fill();ctx.restore();}
+    if(u.type==="tank") drawTank(ctx,u); else drawSoldier(ctx,u);
+  });
+  G.units.filter(function(u){return u.air;}).forEach(function(u){drawPlane(ctx,u);});
+  /* طلقات وانفجارات */
+  G.shots.forEach(function(s){
+    ctx.strokeStyle=s.side.isPlayer?"#bfe6ff":"#ffc4b8"; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+    ctx.fillStyle="#fff2a8"; ctx.beginPath(); ctx.arc(s.x2,s.y2,4,0,7); ctx.fill();
+  });
+  G.parts.forEach(function(p){
+    ctx.fillStyle=p.t<0.18?"#ffd54d":"rgba(90,90,90,.75)";
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+  });
+  if(G.paused){
+    ctx.fillStyle="rgba(0,0,0,.45)"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#fff"; ctx.font="bold 42px system-ui"; ctx.textAlign="center";
+    ctx.fillText("⏸️ إيقاف مؤقت",W/2,H/2);
+  }
+}
+
+/* ===== ربط الأزرار ===== */
+function init(){
+  renderSetup();
+  $("playerGrid").addEventListener("click",onCountryClick);
+  $("botGrid").addEventListener("click",onCountryClick);
+  $("diffRow").addEventListener("click",function(e){
+    if(e.target.dataset&&e.target.dataset.d!==undefined){
+      selDiff=+e.target.dataset.d;
+      var btns=$("diffRow").querySelectorAll("button");
+      for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on",+btns[i].dataset.d===selDiff);
+      sfx("click");
+    }
+  });
+  $("startBtn").addEventListener("click",function(){ audio(); sfx("buy"); startGame(selPlayer,selBot); });
+  $("buildRow").addEventListener("click",function(e){
+    var t=e.target; while(t&&!(t.dataset&&t.dataset.buy)) t=t.parentNode;
+    if(t&&G&&buy(G.p,t.dataset.buy)) updateHud();
+    else if(t&&G) msg("💰 مواردك مش كفاية أو وصلت للحد — استنى الدخل أو احتل مدينة.");
+  });
+  $("pauseBtn").addEventListener("click",function(){
+    if(!G) return; G.paused=!G.paused;
+    $("pauseBtn").textContent=G.paused?"▶️ كمّل":"⏸️ إيقاف مؤقت"; draw();
+  });
+  $("restartBtn").addEventListener("click",function(){ if(G) startGame(G.p.country.code,G.b.country.code); });
+  $("againBtn").addEventListener("click",function(){ if(G) startGame(G.p.country.code,G.b.country.code); });
+  function back(){ if(rafId)cancelAnimationFrame(rafId); G=null;
+    $("game").style.display="none"; $("end").style.display="none"; $("setup").style.display="block"; refreshSel(); }
+  $("backBtn").addEventListener("click",back);
+  $("changeBtn").addEventListener("click",back);
+  $("sndBtn").addEventListener("click",function(){
+    soundOn=!soundOn; $("sndBtn").textContent=soundOn?"🔊":"🔇"; if(soundOn)sfx("click");
+  });
+}
+if(typeof document!=="undefined" && document.getElementById) init();
+
+/* خطافات للفحص والمحاكاة */
+if(typeof window!=="undefined"){
+  window.__MA__={COUNTRIES:COUNTRIES,factorOf:factorOf,startGame:startGame,update:update,buy:buy,
+    spawnUnit:spawnUnit,incomeOf:incomeOf,getG:function(){return G;},
+    setDiff:function(d){selDiff=d;}};
+}
+</script>
+</body>
+</html>
