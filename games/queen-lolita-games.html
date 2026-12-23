@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ألعاب ملكة لوليتا — باشوشا</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,#0b2e2a,#123f36 55%,#3a2a12);color:#fff;min-height:100vh}
+header{text-align:center;padding:14px 10px 4px}.queen{width:92px;height:92px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b8,#d4a017 60%,#8a6508);display:flex;align-items:center;justify-content:center;font-size:52px;border:4px solid #ffe9b8;box-shadow:0 6px 24px #0008}
+h1{margin:8px 0 2px;font-size:24px}.sub{opacity:.85;font-size:14px}
+#avatars{display:flex;gap:8px;justify-content:center;margin:10px}.av{font-size:30px;background:#ffffff22;border:2px solid transparent;border-radius:14px;padding:6px 10px;cursor:pointer}.av.sel{border-color:#ffd75e;background:#ffd75e33}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;max-width:640px;margin:auto}
+.card{background:#ffffff18;border:1px solid #ffffff33;border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer}.card:active{transform:scale(.97)}.card .ic{font-size:38px}.card b{display:block;margin-top:6px;font-size:15px}.card span{font-size:12px;opacity:.8}
+#play{max-width:640px;margin:auto;padding:12px;display:none}button{background:#d4a017;color:#1c1400;border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:16px;cursor:pointer;margin:4px}
+button.ghost{background:#ffffff22;color:#fff}.status{text-align:center;min-height:24px;margin:8px;font-weight:600}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,480px);margin:auto;border:4px solid #8a6508;border-radius:8px;overflow:hidden;direction:ltr}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,7vw,38px);cursor:pointer;user-select:none}
+.l{background:#f0d9b5}.d{background:#b58863}.sel{outline:3px solid #ffd75e;outline-offset:-3px}.hint{box-shadow:inset 0 0 0 4px #2e9e5b88}
+canvas{display:block;margin:auto;background:#0a4d3a;border-radius:12px;max-width:94vw;touch-action:none}
+.bar{height:26px;background:#ffffff22;border-radius:13px;overflow:hidden;margin:14px 0}.fill{height:100%;background:linear-gradient(90deg,#2e9e5b,#ffd75e);width:50%;transition:width .15s}
+.track{position:relative;height:70px;background:#ffffff14;border-radius:12px;margin:10px 0}.racer{position:absolute;font-size:36px;top:14px;transition:right .2s}
+.center{text-align:center}.big{font-size:44px}
+</style></head><body>
+<header><div class="queen">👸</div><h1>ألعاب ملكة لوليتا</h1><div class="sub">أنا لوليتا، ملكة باشوشا 👑 اختار أفاتارك والعب معايا</div></header>
+<div id="avatars"></div>
+<div class="grid" id="menu"></div>
+<div id="play"><div class="center"><button class="ghost" onclick="home()">⬅ القائمة</button></div>
+<h2 class="center" id="title"></h2><div class="status" id="status"></div><div id="stage"></div></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+let avatar='🐊';
+const AVS=['🐊','🦁','🦅','🐺','🦊','🐴'];
+const avBox=document.getElementById('avatars');
+AVS.forEach(a=>{const d=document.createElement('div');d.className='av'+(a===avatar?' sel':'');d.textContent=a;
+d.onclick=()=>{avatar=a;document.querySelectorAll('.av').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};avBox.appendChild(d);});
+const GAMES=[
+{id:'chess',ic:'♟️',t:'العب مع ملكة لوليتا',s:'شطرنج استراتيجي'},
+{id:'pong',ic:'🏓',t:'بينج بونج',s:'قصاد الملكة'},
+{id:'tug',ic:'🪢',t:'شد الحبل',s:'لعبة الجر'},
+{id:'race',ic:'🏁',t:'سباق النيل',s:'اضغط بسرعة'},
+{id:'power',ic:'💪',t:'لعبة القوة',s:'اكسر الرقم'},
+{id:'pool',ic:'🎱',t:'بلياردو',s:'صوّب واكسب'}];
+const menu=document.getElementById('menu');
+GAMES.forEach(g=>{const d=document.createElement('div');d.className='card';
+d.innerHTML='<div class="ic">'+g.ic+'</div><b>'+g.t+'</b><span>'+g.s+'</span>';
+d.onclick=()=>open(g);menu.appendChild(d);});
+let raf=null,timers=[];
+function home(){cancelAnimationFrame(raf);timers.forEach(clearInterval);timers=[];
+document.getElementById('play').style.display='none';menu.style.display='grid';}
+function open(g){menu.style.display='none';document.getElementById('play').style.display='block';
+document.getElementById('title').textContent=g.ic+' '+g.t;
+({chess,pong,tug,race,power,pool})[g.id]();}
+const stage=document.getElementById('stage'),status=document.getElementById('status');
+const setS=t=>status.textContent=t;
+let B,sel,turn,over;
+const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+function chess(){B=[['r','n','b','q','k','b','n','r'],Array(8).fill('p'),...Array(4).fill(null).map(()=>Array(8).fill('')),
+Array(8).fill('P'),['R','N','B','Q','K','B','N','R']];sel=null;turn='w';over=false;
+stage.innerHTML='<div id="board"></div><div class="center"><button onclick="chess()">لعبة جديدة</button></div>';
+setS('دورك يا بطل '+avatar+' — العب بالأبيض قصاد الملكة 👸');drawB();}
+const col=p=>p?(p===p.toUpperCase()?'w':'b'):null;
+function moves(bd,r,c,att){const p=bd[r][c];if(!p)return[];const me=col(p),t=p.toLowerCase(),out=[];
+const add=(r2,c2)=>{if(r2<0||r2>7||c2<0||c2>7)return false;const q=bd[r2][c2];
+if(!q){out.push([r2,c2]);return true;}if(col(q)!==me)out.push([r2,c2]);return false;};
+if(t==='p'){const dir=me==='w'?-1:1,start=me==='w'?6:1;
+if(!att&&bd[r+dir]&&!bd[r+dir][c]){out.push([r+dir,c]);if(r===start&&!bd[r+2*dir][c])out.push([r+2*dir,c]);}
+[-1,1].forEach(dc=>{const q=bd[r+dir]&&bd[r+dir][c+dc];if(att)out.push([r+dir,c+dc]);else if(q&&col(q)!==me)out.push([r+dir,c+dc]);});}
+else if(t==='n')[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([a,b])=>add(r+a,c+b));
+else if(t==='k'){for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b)add(r+a,c+b);}
+else{let dirs=[];if(t!=='b')dirs.push([1,0],[-1,0],[0,1],[0,-1]);if(t!=='r')dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+dirs.forEach(([a,b])=>{let r2=r+a,c2=c+b;while(add(r2,c2)){r2+=a;c2+=b;}});}
+return out;}
+function attacked(bd,r,c,by){for(let i=0;i<8;i++)for(let j=0;j<8;j++)
+if(col(bd[i][j])===by&&moves(bd,i,j,true).some(([x,y])=>x===r&&y===c))return true;return false;}
+function kingPos(bd,me){let kr,kc;bd.forEach((row,i)=>row.forEach((p,j)=>{if(p===(me==='w'?'K':'k')){kr=i;kc=j;}}));return[kr,kc];}
+function legal(bd,r,c){const me=col(bd[r][c]);return moves(bd,r,c).filter(([r2,c2])=>{
+const cp=bd.map(x=>x.slice());cp[r2][c2]=cp[r][c];cp[r][c]='';
+const [kr,kc]=kingPos(cp,me);return !attacked(cp,kr,kc,me==='w'?'b':'w');});}
+function allLegal(bd,me){const o=[];bd.forEach((row,r)=>row.forEach((p,c)=>{
+if(col(p)===me)legal(bd,r,c).forEach(([r2,c2])=>o.push([r,c,r2,c2]));}));return o;}
+function apply(bd,m){const cp=bd.map(x=>x.slice());let p=cp[m[0]][m[1]];
+if(p==='P'&&m[2]===0)p='Q';if(p==='p'&&m[2]===7)p='q';cp[m[2]][m[3]]=p;cp[m[0]][m[1]]='';return cp;}
+function score(bd){let s=0;bd.flat().forEach(p=>{if(p)s+=(col(p)==='b'?1:-1)*VAL[p.toLowerCase()];});return s;}
+function aiMove(){const ms=allLegal(B,'b');if(!ms.length)return endGame('w');
+let best=-1e9,pick=ms[0];
+ms.forEach(m=>{const b1=apply(B,m);const reply=allLegal(b1,'w');
+let worst=reply.length?Math.min(...reply.map(m2=>score(apply(b1,m2)))):1e9;
+const v=worst+Math.random()*8;if(v>best){best=v;pick=m;}});
+B=apply(B,pick);turn='w';drawB();checkState();}
+function endGame(w){over=true;setS(w==='w'?'🏆 كسبت الملكة! برافو يا بطل':'👸 الملكة لوليتا كسبت! حاول تاني');}
+function checkState(){const me=turn;const [kr,kc]=kingPos(B,me);
+const inCheck=attacked(B,kr,kc,me==='w'?'b':'w');
+if(!allLegal(B,me).length){if(inCheck)return endGame(me==='w'?'b':'w');over=true;setS('تعادل 🤝');return;}
+if(inCheck)setS(me==='w'?'⚠️ كش! ملكك في خطر':'👸 كش على الملكة!');}
+function drawB(){const el=document.getElementById('board');el.innerHTML='';
+const hints=sel?legal(B,sel[0],sel[1]):[];
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const d=document.createElement('div');
+d.className='sq '+(((r+c)%2)?'d':'l')+(sel&&sel[0]===r&&sel[1]===c?' sel':'')+
+(hints.some(([x,y])=>x===r&&y===c)?' hint':'');
+const p=B[r][c];d.textContent=p?GL[p.toLowerCase()]:'';
+d.style.color=col(p)==='w'?'#fff':'#111';d.style.textShadow=col(p)==='w'?'0 0 3px #000':'0 0 3px #fff8';
+d.onclick=()=>tap(r,c);el.appendChild(d);}}
+function tap(r,c){if(over||turn!=='w')return;
+if(sel&&legal(B,sel[0],sel[1]).some(([x,y])=>x===r&&y===c)){
+B=apply(B,[sel[0],sel[1],r,c]);sel=null;turn='b';drawB();checkState();
+if(!over){setS('الملكة بتفكر… 👸');setTimeout(aiMove,350);}return;}
+sel=col(B[r][c])==='w'?[r,c]:null;drawB();}
+function pong(){stage.innerHTML='<canvas id="cv" width="360" height="420"></canvas>';
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+let bx=180,by=210,vx=3,vy=4,me=150,qu=150,sm=0,sq=0;
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect();me=(e.clientX-r.left)*(360/r.width)-35;};
+setS('حرّك صباعك تحت — أول واحد يوصل 7 يكسب');
+function reset(){bx=180;by=210;vx=3*(Math.random()<.5?-1:1);vy=4;
+setS('انت '+sm+' — الملكة '+sq+(sm>=7?' 🏆 كسبت!':sq>=7?' 👸 الملكة كسبت':''));}
+(function loop(){x.fillStyle='#0a4d3a';x.fillRect(0,0,360,420);
+x.strokeStyle='#fff6';x.beginPath();x.moveTo(0,210);x.lineTo(360,210);x.stroke();
+qu+=Math.max(-3.4,Math.min(3.4,bx-(qu+35)));qu=Math.max(0,Math.min(290,qu));
+me=Math.max(0,Math.min(290,me));bx+=vx;by+=vy;
+if(bx<8||bx>352)vx*=-1;
+if(by<24&&by>0&&bx>qu&&bx<qu+70){vy=Math.abs(vy)*1.03;vx+=(bx-qu-35)/14;}
+if(by>396&&by<420&&bx>me&&bx<me+70){vy=-Math.abs(vy)*1.03;vx+=(bx-me-35)/14;}
+if(by<0){sm++;reset();}if(by>420){sq++;reset();}
+x.fillStyle='#ffd75e';x.fillRect(qu,12,70,10);x.fillStyle='#fff';x.fillRect(me,398,70,10);
+x.beginPath();x.arc(bx,by,8,0,7);x.fill();
+x.font='26px serif';x.fillText('👸',qu+22,44);x.fillText(avatar,me+22,392);
+if(sm<7&&sq<7)raf=requestAnimationFrame(loop);})();}
+function tug(){let pos=50;stage.innerHTML='<div class="center big">👸 🪢 '+avatar+'</div>'+
+'<div class="bar"><div class="fill" id="f"></div></div>'+
+'<div class="center"><button id="pull">شد! 💪</button></div>';
+setS('اضغط شد بسرعة قبل ما الملكة تشدك لجهتها');
+const f=document.getElementById('f');
+timers.push(setInterval(()=>{pos-=1.1;upd();},160));
+document.getElementById('pull').onclick=()=>{pos+=3.2;upd();};
+function upd(){pos=Math.max(0,Math.min(100,pos));f.style.width=pos+'%';
+if(pos>=100){timers.forEach(clearInterval);setS('🏆 شديت الحبل وكسبت الملكة!');}
+if(pos<=0){timers.forEach(clearInterval);setS('👸 الملكة شدت وكسبت!');}}}
+function race(){let me=0,qu=0;stage.innerHTML=
+'<div class="track"><div class="racer" id="rq">👸</div></div>'+
+'<div class="track"><div class="racer" id="rm">'+avatar+'</div></div>'+
+'<div class="center"><button id="go">اجري! 🏃</button></div>';
+setS('اضغط اجري بسرعة ووصل قبل الملكة');
+timers.push(setInterval(()=>{qu+=1.6+Math.random()*1.6;upd();},200));
+document.getElementById('go').onclick=()=>{me+=2.4;upd();};
+function upd(){document.getElementById('rm').style.right=Math.min(me,88)+'%';
+document.getElementById('rq').style.right=Math.min(qu,88)+'%';
+if(me>=88){timers.forEach(clearInterval);setS('🏆 وصلت الأول!');}
+else if(qu>=88){timers.forEach(clearInterval);setS('👸 الملكة وصلت الأول!');}}}
+function power(){let n=0,t=10;stage.innerHTML='<div class="center big" id="n">0</div>'+
+'<div class="center"><button id="hit">اضرب! 🥊</button></div>';
+setS('عندك 10 ثواني — اضغط على قد ما تقدر');
+timers.push(setInterval(()=>{t--;if(t<=0){timers.forEach(clearInterval);
+setS('قوتك '+n+' ضربة '+(n>=55?'🏆 قوة تمساح!':n>=40?'💪 قوي':'👸 الملكة بتقول حاول تاني'));}
+else setS('باقي '+t+' ثواني');},1000));
+document.getElementById('hit').onclick=()=>{if(t>0)document.getElementById('n').textContent=++n;};}
+function pool(){stage.innerHTML='<canvas id="cv" width="360" height="440"></canvas>'+
+'<div class="center"><button id="shoot">اضرب 🎱</button></div>';
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+let balls=[],cue,angle=-Math.PI/2,score2=0,shots=0,moving=false;
+cue={x:180,y:360,vx:0,vy:0,r:11,c:'#fff'};
+const cols=['#e33','#36c','#fc3','#3a3','#93c','#f80','#222','#e6e'];let k=0;
+for(let row=0;row<3;row++)for(let i=0;i<=row;i++)
+balls.push({x:180+(i-row/2)*24,y:110+row*22,vx:0,vy:0,r:11,c:cols[k++%8]});
+setS('صوّب بصباعك على الطاولة وبعدين اضرب — دخّل الكور في الجيوب');
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();
+angle=Math.atan2((e.clientY-r.top)*(440/r.height)-cue.y,(e.clientX-r.left)*(360/r.width)-cue.x);};
+document.getElementById('shoot').onclick=()=>{if(moving)return;shots++;
+cue.vx=Math.cos(angle)*9;cue.vy=Math.sin(angle)*9;moving=true;};
+const pockets=[[14,14],[346,14],[14,220],[346,220],[14,426],[346,426]];
+(function loop(){x.fillStyle='#14663f';x.fillRect(0,0,360,440);
+pockets.forEach(([px,py])=>{x.fillStyle='#000';x.beginPath();x.arc(px,py,16,0,7);x.fill();});
+const all=[cue,...balls];let any=false;
+all.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vx*=.985;b.vy*=.985;
+if(Math.abs(b.vx)+Math.abs(b.vy)>.15)any=true;
+if(b.x<b.r||b.x>360-b.r)b.vx*=-1;if(b.y<b.r||b.y>440-b.r)b.vy*=-1;
+b.x=Math.max(b.r,Math.min(360-b.r,b.x));b.y=Math.max(b.r,Math.min(440-b.r,b.y));});
+for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];
+const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+if(d<22&&d>0){const nx=dx/d,ny=dy/d,p=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+a.vx-=p*nx;a.vy-=p*ny;b.vx+=p*nx;b.vy+=p*ny;}}
+balls=balls.filter(b=>{const sunk=pockets.some(([px,py])=>Math.hypot(b.x-px,b.y-py)<18);
+if(sunk)score2++;return !sunk;});
+if(pockets.some(([px,py])=>Math.hypot(cue.x-px,cue.y-py)<18)){cue.x=180;cue.y=360;cue.vx=cue.vy=0;}
+if(moving&&!any){moving=false;
+setS(balls.length?'دخّلت '+score2+' كورة في '+shots+' ضربة — كمّل':'🏆 خلصت الطاولة في '+shots+' ضربة!');}
+if(!moving){x.strokeStyle='#ffd75e';x.setLineDash([6,6]);x.beginPath();
+x.moveTo(cue.x,cue.y);x.lineTo(cue.x+Math.cos(angle)*70,cue.y+Math.sin(angle)*70);x.stroke();x.setLineDash([]);}
+[...balls,cue].forEach(b=>{x.fillStyle=b.c;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();
+x.fillStyle='#fff8';x.beginPath();x.arc(b.x-3,b.y-3,3.5,0,7);x.fill();});
+raf=requestAnimationFrame(loop);})();}
+</script></body></html>
