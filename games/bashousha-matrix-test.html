@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,'Segoe UI',
 #tools button svg{width:40px;height:40px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 #tools button.sel{background:rgba(255,224,102,.72);transform:scale(1.07)}
 #msg{position:fixed;z-index:7;right:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(50%);background:rgba(23,53,31,.55);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap}
+#goal{background:rgba(255,224,102,.72);display:none}
 .float{position:fixed;z-index:9;font-weight:900;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.5);animation:up 1s ease-out forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-48px);opacity:0}}
 </style>
@@ -26,6 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,'Segoe UI',
 <div id="hud">
   <div class="pill">🪙 <span id="coins">0</span></div>
   <div class="pill">⭐ <span id="stars">0</span></div>
+  <div class="pill" id="goal" title="الهدف القريب">🎯</div>
   <div style="margin-inline-start:auto;display:flex;gap:6px">
     <button class="iconbtn" id="soundBtn" aria-label="الصوت">🔊</button>
     <button class="iconbtn" id="fullBtn" aria-label="تدوير الشاشة"><svg viewBox="0 0 48 48" width="25" height="25" aria-hidden="true"><rect x="15" y="7" width="18" height="34" rx="4" fill="rgba(255,255,255,.35)" stroke="#17351f" stroke-width="3"/><path d="M8 18a17 17 0 0 1 27-7M40 30a17 17 0 0 1-27 7" fill="none" stroke="#17351f" stroke-width="3" stroke-linecap="round"/><path d="M36 4v8h-8M12 44v-8h8" fill="none" stroke="#17351f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -44,7 +46,9 @@ import * as THREE from './three.module.min.js?v=2';
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 const $=id=>document.getElementById(id);
-let sound=true,audio=null,coins=0,stars=0,mode="paint",wave=0;
+let sound=true,audio=null,coins=0,stars=0,mode="paint",wave=0,tapped=false;
+const GOAL=50;
+function renderGoal(){const missing=Math.max(0,GOAL-coins);$("goal").style.display=tapped?"block":"none";$("goal").textContent="🎯 "+(missing>0?missing+" 🪙":"⭐✅");}
 function beep(f=660,d=.12,type="sine",g=.07){
  if(!sound)return;
  try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}
@@ -183,6 +187,7 @@ function tapAt(x,y){
  heroTile=tile;
  heroTarget.set(tile.position.x,.3+u.lift,tile.position.z);
  walking=true;autoSpin=false;
+ const firstTap=!tapped;tapped=true;
  if(mode==="paint"){
   const next=PALETTE[(PALETTE.indexOf(tile.material.color.getHex())+1)%PALETTE.length];
   tile.material.color.setHex(next);u.painted=true;u.lift=Math.min(1.1,u.lift+.22);
@@ -192,7 +197,12 @@ function tapAt(x,y){
  }else{
   beep(760,.09,"triangle");
  }
- $("msg").textContent="👣";
+ renderGoal();
+ if(firstTap){
+  const missing=Math.max(0,GOAL-coins);
+  $("msg").textContent=(mode==="paint"?"🎉 +2 🪙 ":"🎉 ")+"🎯 ناقص "+missing+" 🪙";
+  floatText("⭐",x,y-34);
+ }else $("msg").textContent="👣";
 }
 
 /* tools */
@@ -208,7 +218,7 @@ $("waveBtn").onclick=e=>{wave=1;setMode("walk",null);e.currentTarget.classList.a
 $("resetBtn").onclick=()=>{
  tiles.forEach(t=>{t.material.color.setHex(t.userData.base);t.userData.lift=0;t.userData.painted=false;
   if(t.userData.tree){scene.remove(t.userData.tree);t.userData.tree=null;}});
- scatterStars();coins=0;stars=0;$("coins").textContent=0;$("stars").textContent=0;
+ scatterStars();coins=0;stars=0;tapped=false;renderGoal();$("coins").textContent=0;$("stars").textContent=0;
  hero.position.set(0,.3,0);heroTarget.copy(hero.position);
  beep(500,.15,"triangle");$("msg").textContent="دوس على بلاطة 👆";
 };
@@ -258,7 +268,7 @@ function animate(now){
   if(walking){walking=false;beep(880,.12,"triangle",.08);
    if(heroTile&&heroTile.userData.star){
     scene.remove(heroTile.userData.star);heroTile.userData.star=null;
-    stars++;coins+=15;$("stars").textContent=stars;$("coins").textContent=coins;
+    stars++;coins+=15;$("stars").textContent=stars;$("coins").textContent=coins;renderGoal();
     $("msg").textContent="⭐ +15 🪙";beep(1180,.2,"triangle",.11);
     if(stars%8===0)scatterStars();
    }else $("msg").textContent="👣⭐";
