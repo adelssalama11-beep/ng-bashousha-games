@@ -99,34 +99,26 @@
   .bigBtn{display:block;width:100%;padding:16px;font-size:21px;font-weight:900;border-radius:16px;margin-top:10px;
     background:linear-gradient(180deg,#ffcf4d,#e89b12);color:#4a2a00;box-shadow:0 5px 0 #9a6200}
   .bigBtn.ghost{background:rgba(255,247,230,.12);color:#ffe9a8;box-shadow:none;border:2px solid #c9973f}
+
+  /* بداية خفيفة: أيقونات شفافة شاشة كاملة */
+  #startScreen{position:fixed;inset:0;max-width:none;margin:0;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#3a2410 0%,#17100a 65%)}
+  #startScreen h1{font-size:clamp(34px,9vw,54px);margin:0}
+  #civGrid{display:grid;grid-template-columns:repeat(4,minmax(64px,110px));gap:14px;justify-content:center;width:100%}
+  @media(max-width:520px){#civGrid{grid-template-columns:repeat(2,minmax(84px,120px))}}
+  .civCard{min-height:0;padding:14px 6px 10px;background:rgba(255,247,230,.08)!important;border:1px solid rgba(255,235,190,.35);border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(3px)}
+  .civCard .sym{font-size:46px}
+  .civCard .cname{font-size:14px;margin-top:2px}
+  .civCard .cbase,.civCard .cunits{display:none}
+  #startBtn{width:76px;height:76px;margin:0;padding:0;border-radius:50%;font-size:34px;background:rgba(255,207,77,.88);box-shadow:0 6px 20px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
 
 <!-- ============ شاشة البداية ============ -->
 <section id="startScreen">
-  <h1>⚔️ حرب الحضارات 🏺</h1>
-  <p class="subtitle">ابنِ جيش حضارتك… واحتل الواحات… ودمّر قاعدة العدو!</p>
-
-  <div class="goalBox">🎯 الهدف: <b>دمّر قاعدة العدو</b> قبل ما يدمّر قاعدتك.<br>
-  الواحات ومدينة الذهب في النص بتديك ذهب زيادة لو احتلتها!</div>
-
-  <div class="steps">
-    <h2>📜 إزاي تلعب؟ خطوة خطوة</h2>
-    <ol>
-      <li>اختار <b>حضارتك</b> من الكروت اللي تحت، ودوس <b>ابدأ المعركة</b>.</li>
-      <li>درّب جنود من <b>الأزرار الكبيرة</b> تحت الشاشة — كل جندي له تكلفة ذهب 🪙 وقمح 🌾.</li>
-      <li>دوس <b>«حدّد الجيش»</b> عشان تختار جنودك كلهم، أو دوس على جندي واحد بعينه.</li>
-      <li>دوس على <b>أي مكان في الخريطة</b> عشان الجيش يتحرك له، أو دوس <b>«هجوم!»</b> عشان يهاجم قاعدة العدو على طول.</li>
-      <li>قف بجيشك عند <b>الواحة 🌴</b> شوية عشان تحتلها ويزيد ذهبك.</li>
-      <li>خلي بالك: العدو بيبني جيش وبيهاجمك <b>موجات</b> أكبر كل مرة! سيب جنود يدافعوا عن قاعدتك.</li>
-    </ol>
-  </div>
-
-  <p class="chooseTitle">👑 اختار حضارتك</p>
+  <h1>⚔️🏺</h1>
   <div id="civGrid"></div>
-  <button id="startBtn" disabled>اختار حضارة الأول 👆</button>
-  <p class="hint">العدو هيكون حضارة تانية غير اللي اخترتها، وكل حضارة لها جنودها وألوانها ورموزها التاريخية.</p>
+  <button id="startBtn" disabled aria-label="ابدأ">▶</button>
 </section>
 
 <!-- ============ شاشة اللعب ============ -->
@@ -1309,7 +1301,7 @@ if (typeof document !== "undefined") {
       b.classList.add("picked");
       const sb = $("startBtn");
       sb.disabled = false;
-      sb.textContent = "⚔️ ابدأ المعركة بحضارة " + civ.name + "!";
+      sb.textContent = "▶"; sb.title = civ.name;
     });
     grid.appendChild(b);
   });
