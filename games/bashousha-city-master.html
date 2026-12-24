@@ -80,11 +80,38 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 #startCard{max-height:92vh;overflow:auto}
 @media(max-width:700px){#livePanel,#accountPanel,#botPanel{width:calc(100vw - 176px)}#chatBar{bottom:158px;width:calc(100vw - 24px)}#avatarChoices{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:620px){#accountBtn{top:430px}}
+
+/* تنضيف الشاشة: زرار قائمة واحد والأزرار جوه */
+#mapBtn,#storyBtn,#econBtn,#liveBtn,#accountBtn{display:none!important}
+#minimap{width:104px;height:104px;top:96px;opacity:.88}
+#msg{top:56px;font-size:14px;padding:0 70px}
+.pill{padding:6px 11px;font-size:13px;background:rgba(20,30,60,.42)}
+#chatBar{display:none}
+#chatBar.open{display:flex}
+#menuBtn{position:fixed;top:96px;left:10px;width:104px;padding:9px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(20,30,60,.55);color:#fff;font-weight:900;z-index:8;backdrop-filter:blur(5px)}
+#menuPanel{position:fixed;top:140px;left:10px;width:190px;z-index:19;display:none;background:linear-gradient(160deg,rgba(7,20,46,.95),rgba(58,28,92,.95));border:2px solid #7dd3fc;border-radius:20px;color:#fff;padding:12px;box-shadow:0 12px 42px #000b}
+#menuPanel h3{margin:2px 0 9px;color:#bae6fd}
+#menuPanel button{display:block;width:100%;margin:7px 0;padding:11px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-weight:900;text-align:right}
+#menuClose{float:left;width:36px!important;height:36px;border-radius:50%!important;background:#d63b3b!important;text-align:center!important;padding:0!important}
+.btn{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);backdrop-filter:blur(4px)}
+.btn svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #0009)}
+#act{background:rgba(255,120,180,.28)}
+#econClose,#storyClose,#liveClose,#accountClose,#botClose,#closeMap{position:sticky;top:0;z-index:30;width:40px;height:40px;font-size:20px;cursor:pointer}
+#bigMap #closeMap{position:sticky;float:left}
+@media(max-width:700px){#minimap{width:88px;height:88px}#menuBtn{width:88px;top:188px}#menuPanel{top:232px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pill">🌹 BASHOSHA CITY 205×205 — ARCH-001</div><div class="pill" id="score">💙 0 / 8</div></div>
 <div id="msg">ميدان باشوشا وبرج ARCH-001 في النص 💎 — الأحياء مرقمة على الخريطة، ادخل الأماكن بـ✋ واركب العربية واجمع الوردات — العصاية على آخرها = جري 🏃</div>
-<canvas id="minimap" width="296" height="296"></canvas><button id="mapBtn">🗺️ خريطة المدينة</button>
+<canvas id="minimap" width="296" height="296"></canvas><button id="mapBtn">خريطة المدينة</button>
+<button id="menuBtn" aria-label="القائمة">☰ القائمة</button>
+<div id="menuPanel" aria-live="polite"><button id="menuClose" aria-label="إغلاق القائمة">×</button><h3>مدينة باشوشا</h3>
+<button data-open="mapBtn">خريطة المدينة</button>
+<button data-open="storyBtn">الحلقة 1 — الفيلم</button>
+<button data-open="econBtn">لوب العسل</button>
+<button data-open="liveBtn">الخزنة والتبادل</button>
+<button data-open="accountBtn">حسابي</button>
+<button id="chatToggle">الشات</button></div>
 <div id="bigMap"><button id="closeMap">×</button><h2>🗺️ ماستر بلان مدينة باشوشا</h2><canvas id="bigMapCanvas" width="640" height="640"></canvas>
 <div class="places">
 <div>01 🚪 بوابة الشمال — برجين وقوس</div><div>02 🏠 الحي السكني — بيت انجي وشهد ومريم بقباب</div><div>03 📚 حي المدرسة — مدرسة الحكاية وبرج ساعة</div>
@@ -126,7 +153,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <button id="startGame">ادخل المدينة ▶</button>
 </div></div>
 <div id="joy"><div id="knob"></div></div>
-<button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
+<button class="btn" id="jump" aria-label="قفز"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg></button><button class="btn" id="act" aria-label="فعل"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -235,6 +262,14 @@ function person(shirt,hijab,hijabColor=0xc9a7eb){
     const cheek=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0xf2a0a0));cheek.position.set(ex*1.9,1.96,.31);cheek.scale.z=.45;g.add(cheek)}
   const smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,8,16,Math.PI),mat(0x9a4a3a));
   smile.position.set(0,1.97,.35);smile.rotation.z=Math.PI;g.add(smile);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0xe0a878));nose.position.set(0,2.02,.38);g.add(nose);
+  for(const bx of[-.13,.13]){const brow=new THREE.Mesh(new THREE.BoxGeometry(.13,.03,.03),mat(0x3a2a1c));
+    brow.position.set(bx,2.22,.35);brow.rotation.z=bx<0?.18:-.18;g.add(brow);
+    const glint=new THREE.Mesh(new THREE.SphereGeometry(.016,6,6),mat(0xffffff));glint.position.set(bx+.018,2.12,.395);g.add(glint)}
+  const sash=new THREE.Mesh(new THREE.TorusGeometry(.44,.09,8,20),mat(0xf7d154));
+  sash.position.y=1.02;sash.rotation.x=Math.PI/2;sash.scale.z=.8;g.add(sash);
+  const skirt=new THREE.Mesh(new THREE.ConeGeometry(.62,.85,18),mat(shirt));
+  skirt.position.y=.82;skirt.castShadow=true;skirt.userData.part='shirt';g.add(skirt);g.userData.skirt=skirt;
   const cover=new THREE.Group();
   const h=new THREE.Mesh(new THREE.SphereGeometry(.46,18,14),mat(hijabColor));h.position.set(0,2.14,-.17);h.scale.set(1,1.12,.92);h.castShadow=true;h.userData.part='cover';cover.add(h);
   const drape=new THREE.Mesh(new THREE.ConeGeometry(.58,.95,16),mat(hijabColor));drape.position.y=1.62;drape.userData.part='cover';cover.add(drape);
@@ -244,9 +279,11 @@ function person(shirt,hijab,hijabColor=0xc9a7eb){
   const limbs={};
   for(const[side,sx]of[['L',-1],['R',1]]){
     const arm=new THREE.Group();arm.position.set(sx*.5,1.55,0);
-    const am=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,10),mat(shirt));am.position.y=-.38;am.castShadow=true;am.userData.part='shirt';arm.add(am);g.add(arm);limbs['arm'+side]=arm;
+    const am=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,10),mat(shirt));am.position.y=-.38;am.castShadow=true;am.userData.part='shirt';arm.add(am);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0xf2c49b));hand.position.y=-.82;arm.add(hand);g.add(arm);limbs['arm'+side]=arm;
     const leg=new THREE.Group();leg.position.set(sx*.2,.72,0);
-    const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,4,10),mat(0x3a4a6b));lm.position.y=-.36;lm.castShadow=true;leg.add(lm);g.add(leg);limbs['leg'+side]=leg;
+    const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,4,10),mat(0x3a4a6b));lm.position.y=-.36;lm.castShadow=true;leg.add(lm);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.42),mat(0xffffff));shoe.position.set(0,-.72,.07);shoe.castShadow=true;leg.add(shoe);g.add(leg);limbs['leg'+side]=leg;
   }
   g.userData.limbs=limbs;return g;
 }
@@ -1410,6 +1447,62 @@ function act(){
 document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='e'&&!e.repeat)act()});
 
+
+// ===== إغناء البيوت والمباني 3D: كورنيش وشبابيك مضيئة وأبواب وحدائق وأسوار (ستايل كروت تيتو وخامات مريم) =====
+function enrich(x,z,w,d,h,accent,opts={}){
+  const front=z+d/2;
+  dBox(w+.7,.45,d+.7,accent,x,h+.1,z);                       // كورنيش
+  dBox(w+.35,.3,d+.35,0xf5efe0,x,.32,z);                    // قاعدة حجر
+  for(const px of[-w/2+.35,w/2-.35])dBox(.45,h,.45,0xf5efe0,x+px,h/2,front+.05); // أعمدة زاوية
+  const cols=Math.max(2,Math.round(w/2.6)),rows=Math.max(1,Math.round(h/2.6));
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const wx=x-w/2+(c+.5)*(w/cols),wy=1.9+r*2.5;if(wy>h-.7)continue;
+    if(r===0&&Math.abs(wx-x)<1.1)continue;                  // مكان الباب
+    const lit=(r+c)%3!==0;
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.95,1.25,.1),
+      new THREE.MeshStandardMaterial({color:lit?0xffe9a3:0xbfe3ff,emissive:lit?0xffc95e:0x5a9fd6,emissiveIntensity:lit?.85:.35}));
+    win.position.set(wx,wy,front+.06);scene.add(win);
+    dBox(1.15,.14,.16,0xffffff,wx,wy+.72,front+.08);        // إطار علوي
+    dBox(.08,1.25,.12,0xffffff,wx,wy,front+.1);             // قاطع شباك
+  }
+  if(!opts.noDoor){
+    const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.7,.16),M(0x5a3a22));
+    door.position.set(x,1.35,front+.08);scene.add(door);
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(.82,.13,8,18,Math.PI),M(accent));
+    arch.position.set(x,2.72,front+.1);scene.add(arch);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),M(0xf7d154));
+    knob.position.set(x+.48,1.35,front+.2);scene.add(knob);
+    const aw=dBox(2.6,.16,1.1,accent,x,3.25,front+.55);aw.rotation.x=.32; // مظلة باب
+    dBox(2.6,.22,1.3,0xd9c7a7,x,.11,front+.65);             // عتبة
+  }
+  if(opts.garden){
+    for(let i=0;i<=8;i++){const fx=x-w/2-1+i*((w+2)/8);if(Math.abs(fx-x)>1.3)dBox(.12,.85,.12,0xffffff,fx,.42,front+2.2)}
+    dBox(w+2,.12,.1,0xffffff,x,.72,front+2.2);
+    const cols2=[0xe05a5a,0xf0a03c,0xe07ab0,0x2f6bff,0xffd166,0xffffff];
+    for(let i=0;i<10;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),M(cols2[i%6]));
+      f.position.set(x-w/2+.4+i*((w-.8)/9),.42,front+1.55);scene.add(f);
+      const st=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.5,6),M(0x2e7d32));
+      st.position.set(f.position.x,.2,front+1.55);scene.add(st)}
+    tree(x-w/2-1.8,front+1.2,.85);tree(x+w/2+1.8,front+1.2,.85);
+  }
+  if(opts.spire){const sp=new THREE.Mesh(new THREE.ConeGeometry(.5,2.6,10),
+    new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.35,metalness:.4,roughness:.3}));
+    sp.position.set(x,h+2.6,z);sp.castShadow=true;scene.add(sp)}
+}
+// بيوت الحي السكني
+enrich(-34,-30,8,7,5,0x7a5fd0,{garden:true,spire:true});
+enrich(-22,-34,9,8,6,0xe07ab0,{garden:true});
+enrich(-40,-40,8,7,5.5,0x3f9e6e,{garden:true});
+enrich(-19,-43,7,7,5,0xf0a03c,{garden:true});
+// مباني الأحياء
+enrich(-12,-30,12,9,7,0x3a5a8a,{noDoor:true});
+enrich(29,-34,13,9,7,0x2e7d32,{});
+enrich(-42,-8,10,9,7,0xdb2777,{});
+enrich(40,-14,13,9,7,0xd97706,{noDoor:true});
+enrich(-18,43,11,9,7,0xd97706,{garden:true});
+enrich(14,-43,11,8,6,0x8a5a33,{garden:true});
+enrich(37,37,15,11,8,0x4338ca,{noDoor:true});
+
 const clock=new THREE.Clock();let walkPh=0;
 function animate(){
   requestAnimationFrame(animate);
@@ -1477,9 +1570,13 @@ function animate(){
     vy-=22*dt;hero.position.y+=vy*dt;
     if(hero.position.y<=floorY&&vy<=0){hero.position.y=floorY;vy=0;grounded=true}else if(hero.position.y>floorY+.05)grounded=false;
   }
-  const L=hero.userData.limbs,sw=mag>.12?Math.sin(walkPh)*.75:0;
-  L.armL.rotation.x=sw;L.armR.rotation.x=wave>0?-2.6+Math.sin(t*14)*.5:-sw;
-  L.legL.rotation.x=-sw;L.legR.rotation.x=sw;if(wave>0)wave-=dt;
+  const L=hero.userData.limbs,sw=mag>.12&&grounded?Math.sin(walkPh)*.75:0;
+  if(!grounded&&!driving){L.armL.rotation.x=-2.4;L.armR.rotation.x=wave>0?-2.6+Math.sin(t*14)*.5:-2.4;L.legL.rotation.x=-.55;L.legR.rotation.x=.45}
+  else{L.armL.rotation.x=sw;L.armR.rotation.x=wave>0?-2.6+Math.sin(t*14)*.5:-sw;
+  L.legL.rotation.x=-sw;L.legR.rotation.x=sw}
+  hero.children.forEach(()=>{});
+  if(hero.userData.skirt)hero.userData.skirt.rotation.y=mag>.12?Math.sin(walkPh)*.16:0;
+  if(wave>0)wave-=dt;
   // الناس بتتمشى حوالين مكانها بس، وما تعديش في مبنى ولا في بعض ولا في البطلة/العربية
   for(const n of npcs){
     const dx=n.tx-n.g.position.x,dz=n.tz-n.g.position.z,d=Math.hypot(dx,dz);
@@ -1539,5 +1636,39 @@ function animate(){
   if((t*5|0)!==drawMap._l){drawMap._l=t*5|0;drawMap(miniCv)}
   renderer.render(scene,camera);
 }
+
+// ===== مدير اللوحات: لوحة واحدة بس، قفل واضح وEsc وضغط بره =====
+const PANEL_IDS=['menuPanel','bigMap','econPanel','storyPanel','livePanel','accountPanel','botPanel'];
+const panelEls=PANEL_IDS.map(id=>document.getElementById(id)).filter(Boolean);
+let closingPanels=false;
+function closePanels(except=null){closingPanels=true;
+  for(const el of panelEls)if(el!==except)el.style.display='none';
+  closingPanels=false}
+const panelObserver=new MutationObserver(muts=>{if(closingPanels)return;
+  for(const m of muts){const el=m.target;
+    if(el.style.display&&el.style.display!=='none'){closePanels(el);break}}});
+for(const el of panelEls)panelObserver.observe(el,{attributes:true,attributeFilter:['style']});
+document.getElementById('menuBtn').addEventListener('click',()=>{
+  const mp=document.getElementById('menuPanel');
+  const open=mp.style.display==='block';closePanels();mp.style.display=open?'none':'block'});
+document.getElementById('menuClose').addEventListener('click',()=>closePanels());
+document.querySelectorAll('#menuPanel [data-open]').forEach(b=>b.addEventListener('click',()=>{
+  closePanels();document.getElementById(b.dataset.open).click()}));
+document.getElementById('chatToggle').addEventListener('click',()=>{
+  closePanels();document.getElementById('chatBar').classList.toggle('open');
+  const inp=document.getElementById('chatInput');if(document.getElementById('chatBar').classList.contains('open'))inp.focus()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();
+  document.getElementById('chatBar').classList.remove('open')}});
+let downX=0,downY=0;
+addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY},true);
+addEventListener('pointerup',e=>{
+  if(Math.hypot(e.clientX-downX,e.clientY-downY)>8)return;      // سحب كاميرا مش ضغطة
+  const open=panelEls.find(el=>el.style.display&&el.style.display!=='none');
+  if(!open)return;
+  if(open.contains(e.target))return;
+  if(e.target.closest('#menuBtn,#chatBar,#joy,#jump,#act,#minimap'))return;
+  closePanels();
+},true);
+
 animate();
 </script></body></html>
