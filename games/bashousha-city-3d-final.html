@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:sy
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pill">🌹 مدينة باشوشا 3D</div><div class="pill" id="score">💙 0 / 8</div></div>
-<div id="msg">اجمع 8 وردات زرقا حوالين النافورة</div>
+<div id="msg">اجمع 8 وردات زرقا 🌹 وانط فوق المبنى القصير واركب العربية الحمرا بزر ✋</div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
@@ -110,7 +110,7 @@ function person(shirt,hijab){
 const hero=person(0x7a5fd0,true);hero.position.set(0,0,16);scene.add(hero);
 const npcs=[];
 [[0xe05a5a,9,9],[0x3f9e6e,-9,8],[0xf0a03c,8,-10],[0x4a90d9,-10,-9],[0xe07ab0,14,0],[0x50b8b0,-14,1]].forEach(([c,x,z],i)=>{
-  const n=person(c,i%2===0);n.position.set(x,0,z);scene.add(n);npcs.push({g:n,a:Math.atan2(z,x),r:Math.hypot(x,z),sp:.12+Math.random()*.1,ph:Math.random()*6});
+  const n=person(c,i%2===0);n.position.set(x,0,z);scene.add(n);npcs.push({g:n,a:Math.atan2(z,x),r:Math.hypot(x,z),sp:.12+Math.random()*.1,ph:Math.random()*6,ox:0,oz:0});
 });
 
 // الوردات الزرقاء للجمع
@@ -121,6 +121,28 @@ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,r=9+(i%3)*5;
   const bl=new THREE.Mesh(new THREE.SphereGeometry(.42,14,12),new THREE.MeshStandardMaterial({color:0x2f6bff,emissive:0x2f6bff,emissiveIntensity:.65}));bl.position.y=1.1;bl.scale.y=.75;g.add(bl);
   g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);roses.push(g);
 }
+
+// مبنى قصير بسطح منخفض تقدر البطلة تنط فوقه
+const platform={x:11,z:17,w:7,d:7,top:1.6};
+const plat=new THREE.Mesh(new THREE.BoxGeometry(platform.w,platform.top,platform.d),new THREE.MeshStandardMaterial({map:buildingTex('#f2d492')}));
+plat.position.set(platform.x,platform.top/2,platform.z);plat.castShadow=plat.receiveShadow=true;scene.add(plat);
+const platRoof=new THREE.Mesh(new THREE.BoxGeometry(platform.w+.5,.25,platform.d+.5),new THREE.MeshStandardMaterial({color:0x8a4b3a}));
+platRoof.position.set(platform.x,platform.top+.12,platform.z);platRoof.castShadow=true;scene.add(platRoof);
+
+// عربية واحدة تركبها البطلة
+const car=new THREE.Group();
+const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.1,.75,4.2),new THREE.MeshStandardMaterial({color:0xd63b3b,metalness:.35,roughness:.35}));
+carBody.position.y=.72;carBody.castShadow=true;car.add(carBody);
+const carTop=new THREE.Mesh(new THREE.BoxGeometry(1.85,.75,2.1),new THREE.MeshStandardMaterial({color:0xbfe3ff,metalness:.2,roughness:.2}));
+carTop.position.set(0,1.42,-.15);carTop.castShadow=true;car.add(carTop);
+const wheels=[];
+for(const[wx,wz]of[[-1.02,1.35],[1.02,1.35],[-1.02,-1.35],[1.02,-1.35]]){
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,18),new THREE.MeshStandardMaterial({color:0x1c1c22}));
+  wh.rotation.z=Math.PI/2;wh.position.set(wx,.42,wz);wh.castShadow=true;car.add(wh);wheels.push(wh);
+}
+for(const hx of[-.65,.65]){const hl=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshStandardMaterial({color:0xfff3b0,emissive:0xffd95e,emissiveIntensity:.9}));hl.position.set(hx,.78,2.12);car.add(hl)}
+car.position.set(5,0,21);scene.add(car);
+let driving=false,carAngle=0,carSpeed=0;
 
 // الصوت المضمّن
 let AC;function beep(f,d=.15,type='sine',v=.16){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(v,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -139,9 +161,18 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId===dragId){camYaw-=(e.cl
 canvas.addEventListener('pointerup',()=>dragId=null);
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')jump()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function jump(){if(grounded){vy=7.5;grounded=false;beep(520,.18,'triangle')}}
+function jump(){if(grounded){vy=10.8;grounded=false;beep(520,.18,'triangle')}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefault();wave=1;beep(880,.22,'sine');setTimeout(()=>beep(1174,.25),120)});
+function act(){
+  const dc=Math.hypot(hero.position.x-car.position.x,hero.position.z-car.position.z);
+  if(driving){driving=false;hero.visible=true;hero.position.set(car.position.x+2.2,0,car.position.z);carSpeed=0;
+    document.getElementById('msg').textContent='نزلت من العربية 🚗 كمّل جمع الوردات';beep(660,.18);return}
+  if(dc<3.4){driving=true;hero.visible=false;carSpeed=0;
+    document.getElementById('msg').textContent='🚗 سوق بالعصاية: لفوق تمشي، لتحت ترجع، يمين وشمال تلف — ✋ تنزل';beep(440,.2,'triangle');setTimeout(()=>beep(660,.2,'triangle'),130);return}
+  wave=1;beep(880,.22,'sine');setTimeout(()=>beep(1174,.25),120);
+}
+document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')act()});
 
 const clock=new THREE.Clock();let walkPh=0;
 function animate(){
@@ -151,24 +182,57 @@ function animate(){
   if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
   if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
   const mag=Math.hypot(ix,iz);
-  if(mag>.12){
+  if(driving){
+    const throttle=-iz; // العصاية لفوق = قدام
+    carSpeed+=throttle*14*dt;carSpeed*=Math.pow(.35,dt);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,16);
+    if(Math.abs(carSpeed)>.25)carAngle+=ix*1.7*dt*Math.sign(carSpeed);
+    car.position.x+=Math.sin(carAngle)*carSpeed*dt;car.position.z+=Math.cos(carAngle)*carSpeed*dt;
+    car.position.x=THREE.MathUtils.clamp(car.position.x,-52,52);car.position.z=THREE.MathUtils.clamp(car.position.z,-52,52);
+    car.rotation.y=carAngle;
+    for(const wh of wheels)wh.rotation.x+=carSpeed*dt*2.2;
+    for(const c of colliders){const dx=car.position.x-c.x,dz=car.position.z-c.z,d=Math.hypot(dx,dz),rr=c.r+1.6;
+      if(d<rr&&d>.001){car.position.x=c.x+dx/d*rr;car.position.z=c.z+dz/d*rr;carSpeed*=.35}}
+    hero.position.copy(car.position);
+  }else if(mag>.12){
     const ang=Math.atan2(ix,-iz)+camYaw+Math.PI;
     const sp=7*Math.min(mag,1);
     hero.position.x+=Math.sin(ang)*sp*dt;hero.position.z+=Math.cos(ang)*sp*dt;
     hero.rotation.y=ang;walkPh+=dt*11;
   }
-  hero.position.x=THREE.MathUtils.clamp(hero.position.x,-52,52);
-  hero.position.z=THREE.MathUtils.clamp(hero.position.z,-52,52);
-  for(const c of colliders){const dx=hero.position.x-c.x,dz=hero.position.z-c.z,d=Math.hypot(dx,dz);
-    if(d<c.r&&d>.001){hero.position.x=c.x+dx/d*c.r;hero.position.z=c.z+dz/d*c.r}}
-  vy-=22*dt;hero.position.y+=vy*dt;
-  if(hero.position.y<=0){hero.position.y=0;vy=0;grounded=true}
+  if(!driving){
+    hero.position.x=THREE.MathUtils.clamp(hero.position.x,-52,52);
+    hero.position.z=THREE.MathUtils.clamp(hero.position.z,-52,52);
+    for(const c of colliders){const dx=hero.position.x-c.x,dz=hero.position.z-c.z,d=Math.hypot(dx,dz);
+      if(d<c.r&&d>.001){hero.position.x=c.x+dx/d*c.r;hero.position.z=c.z+dz/d*c.r}}
+    // تصادم البطلة مع العربية وهي واقفة
+    {const dx=hero.position.x-car.position.x,dz=hero.position.z-car.position.z,d=Math.hypot(dx,dz);
+     if(d<2.1&&d>.001){hero.position.x=car.position.x+dx/d*2.1;hero.position.z=car.position.z+dz/d*2.1}}
+    // أرضية: سطح المبنى القصير أو الأرض
+    const onPlat=Math.abs(hero.position.x-platform.x)<platform.w/2&&Math.abs(hero.position.z-platform.z)<platform.d/2;
+    const floorY=onPlat?platform.top+.25:0;
+    vy-=22*dt;hero.position.y+=vy*dt;
+    if(hero.position.y<=floorY&&vy<=0){hero.position.y=floorY;vy=0;grounded=true}else if(hero.position.y>floorY+.05)grounded=false;
+  }
   const L=hero.userData.limbs,sw=mag>.12?Math.sin(walkPh)*.75:0;
   L.armL.rotation.x=sw;L.armR.rotation.x=wave>0?-2.6+Math.sin(t*14)*.5:-sw;
   L.legL.rotation.x=-sw;L.legR.rotation.x=sw;if(wave>0)wave-=dt;
-  for(const n of npcs){n.a+=n.sp*dt;n.g.position.set(Math.cos(n.a)*n.r,Math.abs(Math.sin(t*6+n.ph))*.06,Math.sin(n.a)*n.r);
+  for(const n of npcs){n.a+=n.sp*dt;n.ox*=Math.pow(.12,dt);n.oz*=Math.pow(.12,dt);
+    n.g.position.set(Math.cos(n.a)*n.r+n.ox,Math.abs(Math.sin(t*6+n.ph))*.06,Math.sin(n.a)*n.r+n.oz);
     n.g.rotation.y=-n.a;const s=Math.sin(t*7+n.ph)*.6,ln=n.g.userData.limbs;
     ln.armL.rotation.x=s;ln.armR.rotation.x=-s;ln.legL.rotation.x=-s;ln.legR.rotation.x=s}
+  // تصادم الناس مع بعض ومع البطلة/العربية: ما يعدوش على بعض
+  const bodies=npcs.map(n=>({x:n.g.position.x,z:n.g.position.z,n}));
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    const A=bodies[i],B=bodies[j];let dx=B.x-A.x,dz=B.z-A.z;let d=Math.hypot(dx,dz);
+    if(d<1.15){if(d<.001){dx=.01;dz=0;d=.01}const push=(1.15-d)/2;
+      A.n.ox-=dx/d*push;A.n.oz-=dz/d*push;B.n.ox+=dx/d*push;B.n.oz+=dz/d*push}}
+  for(const n of npcs){
+    const px=driving?car.position.x:hero.position.x,pz=driving?car.position.z:hero.position.z,rr=driving?2.9:1.05;
+    let dx=n.g.position.x-px,dz=n.g.position.z-pz;let d=Math.hypot(dx,dz);
+    if(d<rr){if(d<.001){dx=.01;dz=0;d=.01}n.ox+=dx/d*(rr-d);n.oz+=dz/d*(rr-d);
+      if(!driving){hero.position.x-=dx/d*(rr-d)*.45;hero.position.z-=dz/d*(rr-d)*.45}}
+    n.g.position.x+=n.ox*.35;n.g.position.z+=n.oz*.35;
+  }
   rose.rotation.y+=dt*.8;rose.position.y=3.9+Math.sin(t*2)*.15;
   water.material.opacity=.75+Math.sin(t*3)*.12;
   for(const cl of clouds){cl.position.x+=dt*1.1;if(cl.position.x>85)cl.position.x=-85}
