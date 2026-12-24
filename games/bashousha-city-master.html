@@ -19,6 +19,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 #bigMap .places{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;font-weight:800}
 #bigMap .places div{background:#ffffff22;border-radius:14px;padding:10px}
 #closeMap{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#d63b3b;color:#fff;font-size:22px;font-weight:900}
+#storyBtn{position:fixed;top:304px;left:10px;width:148px;padding:10px 8px;border-radius:999px;border:2px solid #ffe27a;background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(219,39,119,.88));color:#fff;font-weight:900;z-index:7;box-shadow:0 4px 18px #0007}
+#storyPanel{position:fixed;left:50%;bottom:168px;transform:translateX(-50%);width:min(92vw,580px);max-height:46vh;overflow:auto;z-index:15;display:none;background:linear-gradient(160deg,rgba(7,20,46,.94),rgba(58,28,92,.94));border:2px solid #7dd3fc;border-radius:22px;color:#fff;padding:14px 16px;box-shadow:0 12px 42px #000b;backdrop-filter:blur(6px)}
+#storyPanel.go{bottom:auto;top:104px;width:min(92vw,520px);padding:10px 14px}
+#storyTop{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:900;color:#bae6fd}
+#storyClose{border:2px solid #fff;background:#d63b3b;color:#fff;width:34px;height:34px;border-radius:50%;font-weight:900;flex:0 0 auto}
+#storyTitle{font-size:20px;font-weight:1000;margin:6px 0 2px;color:#fff7e8}
+#storySpeaker{font-weight:1000;color:#fde68a;margin-top:8px}
+#storyText{font-size:18px;line-height:1.65;font-weight:750;margin:4px 0 10px}
+#storyChoices{display:grid;gap:8px;margin-top:8px}
+.storyChoice,.storyNext{width:100%;padding:12px;border-radius:15px;border:2px solid #bae6fd;background:rgba(255,255,255,.13);color:#fff;font-size:16px;font-weight:900;text-align:right}
+.storyChoice:active,.storyNext:active{transform:scale(.99)}
+.storyChoice:disabled{opacity:.42;text-decoration:line-through}
+.storyNext{text-align:center;background:linear-gradient(135deg,#0284c7,#7c3aed);border-color:#ffe27a;margin-top:8px}
+#storyHint{color:#e0f2fe;font-weight:800;line-height:1.55}
+@media(max-height:620px){#storyPanel{bottom:150px;max-height:52vh}#storyText{font-size:16px}#storyBtn{top:300px}}
+@media(max-width:700px){#storyPanel.go{left:auto;right:8px;transform:none;width:calc(100vw - 176px);top:104px}
+#storyPanel.go #storyText{font-size:15px;line-height:1.45}#storyPanel.go #storyTitle{font-size:16px}
+#storyPanel.go #storyHint{font-size:13px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pill">🌹 BASHOSHA CITY 205×205 — ARCH-001</div><div class="pill" id="score">💙 0 / 8</div></div>
@@ -32,6 +50,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <div>09 🧒 BSH-LOC-CHD01 حديقة الأطفال — زحليقة ومراجيح</div><div>10 📖 BSH-LOC-LIB01 مكتبة الحكاية</div>
 <div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف الكريستال</div>
 <div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس — ادخلها بـ✋</div><div>🌿 BSH-LOC-MER01 شرفة التراث — ادخلها بـ✋</div><div>🚪 كل الأماكن بتتفتح بـ✋: مدرسة ومكتبة واستوديو وعمدة وأطفال وأرشيف</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
+<button id="storyBtn">🎬 الحلقة 1 — الفيلم</button>
+<div id="storyPanel" aria-live="polite">
+  <div id="storyTop"><span id="storyProgress">🎬 الحلقة 1</span><span id="storyStars">⭐ 0</span><button id="storyClose" aria-label="إغلاق القصة">×</button></div>
+  <div id="storyTitle"></div>
+  <div id="storySpeaker"></div>
+  <div id="storyText"></div>
+  <div id="storyHint"></div>
+  <div id="storyChoices"></div>
+  <button id="storyNext" class="storyNext">التالي ▶</button>
+</div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
@@ -486,6 +514,9 @@ function drawMap(cv,big=false){
   for(const p of places){g.fillStyle=p.c;g.beginPath();g.arc(mx(p.x),mz(p.z),big?17:10,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle='#fff';
     g.fillText(big?p.icon+' '+p.n:p.icon+' '+p.n.split(' ')[0],mx(p.x),mz(p.z)-(big?24:15))}
+  if(typeof story!=='undefined'&&story.active&&story.phase==='go'){const tg=storyScenes[story.scene].target;
+    g.strokeStyle='#ff4fd8';g.lineWidth=big?8:5;g.beginPath();g.arc(mx(tg.x),mz(tg.z),big?30:19,0,7);g.stroke();
+    g.font=`900 ${big?34:22}px Tahoma`;g.fillText('🎯',mx(tg.x),mz(tg.z)+(big?12:8))}
   if(insidePlace){g.fillStyle='#fff';g.font=`900 ${big?30:19}px Tahoma`;g.fillText(insidePlace.name,W/2,H-14);return}
   if(inside||inside2||insideMall||insideMarket){g.fillStyle='#fff';g.font=`900 ${big?30:19}px Tahoma`;
     g.fillText(insideMall?'🏬 انت جوه المول':insideMarket?'🛒 انت جوه السوبر ماركت':'🏠 انت جوه البيت',W/2,H-14);return}
@@ -645,6 +676,118 @@ let missionIdx=0;
 // الصوت المضمّن
 let AC;function beep(f,d=.15,type='sine',v=.16){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(v,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
+// ===== 🎬 وضع الفيلم جوه اللعبة — الحلقة 1: الوردة اللي نسيت مكانها =====
+// نفس فكرة حلقات الفيلم: مشهد وحوار، وبعدين الشخصية تتحرك في المدينة وتخلص بالذكاء.
+const storyScenes=[
+ {title:'المشهد 1 — نور خافت في الميدان',place:'ميدان باشوشا وبرج ARCH-001',target:{x:0,z:11,r:3.8},
+  dialogue:[['رمشة','يا انجي، نور برج ARCH-001 خفت فجأة… والوردة الزرقاء مش باينة!'],
+            ['انجي 🌹','ما نخافش. الوردة بتسيب أثر نور، وهنمشي ورا الدليل خطوة خطوة.'],
+            ['شهد ⭐','أنا شفت لمعة زرقا ناحية الميدان! تعالوا نشوف آخر مكان نورت فيه.']],
+  mission:'روحي لعلامة 🎯 عند ميدان ARCH-001 ودوّري على أثر النور.',
+  question:'أول خطوة ذكية نعملها إيه؟',
+  choices:[['ندور على آخر مكان الوردة نورت فيه ونمشي ورا الأثر',true,'صح! الأثر عامل زي خيط نور صغير… وبيودينا ناحية مكتبة الحكاية.'],
+           ['نطفي البرج كله عشان النور يرجع لوحده',false,'لأ، كده هنضيّع الأثر. فكري في الدليل اللي قدامنا.'],
+           ['نستنى الوردة ترجع لوحدها',false,'الانتظار مش هيحل المشكلة. الوردة محتاجة اللي يدور عليها بذكاء.']]},
+ {title:'المشهد 2 — صفحة طايرة في المكتبة',place:'مكتبة الحكاية',target:{x:0,z:35.6,r:3.6,insideId:'library'},
+  dialogue:[['مريم','الأثر دخل المكتبة! بس كتاب الحكاية صفحاته اتلخبطت: ٣، ٧، ٥.'],
+            ['انجي 🌹','لو رتبنا الصفحات، الحكاية هتقولنا الوردة راحت فين.'],
+            ['لوليتا','أنا بحب الأرقام… الصغير الأول دايمًا بيفتح الباب.']],
+  mission:'روحي مكتبة الحكاية وادخليها بـ✋ عند الباب.',
+  question:'نرتب صفحات الكتاب إزاي؟',
+  choices:[['٣ ثم ٥ ثم ٧',true,'برافو! الصفحة الأخيرة بتقول: «الوردة سمعت صوت الجرس في المدرسة».'],
+           ['٧ ثم ٥ ثم ٣',false,'ده ترتيب من الكبير للصغير، والحكاية هتتقرأ بالمقلوب.'],
+           ['٥ ثم ٣ ثم ٧',false,'قريبة، بس أول صفحة لازم تكون أصغر رقم.']]},
+ {title:'المشهد 3 — جرس المدرسة',place:'مدرسة الحكاية',target:{x:29,z:-28.4,r:3.6,insideId:'school'},
+  dialogue:[['لوليتا','وصلنا المدرسة! على السبورة نمط: أزرق، دهبي، أزرق، دهبي…'],
+            ['شهد ⭐','الوردة بتحب تكمل النمط قبل ما تتحرك.'],
+            ['انجي 🌹','ركزوا: اللي بييجي بعد الدهبي في النمط هو مفتاح الباب.']],
+  mission:'روحي مدرسة الحكاية وادخليها بـ✋ عند الباب.',
+  question:'إيه اللون اللي يكمل النمط؟',
+  choices:[['أزرق',true,'صح! الباب فتح، ولقينا ريشة زرقا مكتوب عليها: «احفظوا الذكرى في الأرشيف».'],
+           ['دهبي',false,'الدهبي لسه جاي بعد الأزرق. بصي على النمط تاني.'],
+           ['أحمر',false,'الأحمر مش موجود في النمط أصلًا.']]},
+ {title:'المشهد 4 — ذكرى في الأرشيف',place:'الأرشيف ARCH-001',target:{x:41.2,z:7,r:3.6,insideId:'archive'},
+  dialogue:[['رمشة','الأرشيف بيحفظ ذكريات المدينة. لو الوردة نسيت مكانها، الذكرى هتفكرها.'],
+            ['مريم','عندنا الريشة الزرقا وصفحات الكتاب والنمط… دي أدلة كاملة.'],
+            ['انجي 🌹','نحفظ الحكاية زي ما حصلت، عشان النور يرجع لصاحبته.']],
+  mission:'روحي الأرشيف ARCH-001 وادخليه بـ✋ عند الباب.',
+  question:'نعمل إيه بالأدلة في الأرشيف؟',
+  choices:[['نحفظ الحكاية والأدلة بترتيبها في ARCH-001',true,'تمام! الكريستالة نورت، وظهر طريق نور راجع للميدان.'],
+           ['نمسح الذكريات القديمة كلها',false,'لأ، الذكريات هي اللي هتفكر الوردة بمكانها.'],
+           ['نخبي الريشة ومحدش يعرف',false,'السر مش هيرجع النور. الحكاية لازم تتحفظ وتتقال.']]},
+ {title:'المشهد 5 — رجوع الوردة',place:'ميدان باشوشا وبرج ARCH-001',target:{x:0,z:11,r:3.8},
+  dialogue:[['شهد ⭐','النور رجع! الوردة الزرقاء طالعة فوق النافورة!'],
+            ['لوليتا','خلصنا بالذكاء: أثر، وصفحة، ونمط، وذكرى.'],
+            ['انجي 🌹','دي حكايتنا: كل واحدة فينا عندها مفتاح، ولما بنجمعهم المدينة بتنور.']],
+  mission:'ارجعي لعلامة 🎯 في ميدان ARCH-001 عشان نهاية الحلقة.',
+  question:'آخر اختيار: نحتفل إزاي؟',
+  choices:[['نزرع وردة زرقا جديدة ونحكي الحلقة لكل المدينة',true,'أجمل نهاية! الوردة رجعت، والحكاية بقت ذكرى جديدة في ARCH-001.'],
+           ['نقفل الميدان ومحدش يشوف النور',false,'النور بيكبر لما نشاركه، مش لما نخبيه.'],
+           ['ننسى اللي حصل بسرعة',false,'لأ، احنا حفظنا الحكاية عشان نفتكر ونتعلم.']]}
+];
+const story={active:false,scene:0,line:0,phase:'idle',stars:0,sceneStar:true};
+const storyPanel=document.getElementById('storyPanel'),storyProgress=document.getElementById('storyProgress'),
+ storyStars=document.getElementById('storyStars'),storyTitle=document.getElementById('storyTitle'),
+ storySpeaker=document.getElementById('storySpeaker'),storyText=document.getElementById('storyText'),
+ storyHint=document.getElementById('storyHint'),storyChoices=document.getElementById('storyChoices'),
+ storyNext=document.getElementById('storyNext');
+const storyBeacon=new THREE.Group();
+const beaconRing=new THREE.Mesh(new THREE.RingGeometry(1.7,2.15,40),new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+beaconRing.rotation.x=-Math.PI/2;beaconRing.position.y=.12;storyBeacon.add(beaconRing);
+const beaconBeam=new THREE.Mesh(new THREE.CylinderGeometry(.32,.55,9,14,1,true),new THREE.MeshBasicMaterial({color:0xff8ae2,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}));
+beaconBeam.position.y=4.5;storyBeacon.add(beaconBeam);
+const beaconSign=signSprite('🎯 هنا','#ff4fd8');beaconSign.scale.set(4.2,.92,1);beaconSign.position.y=5.6;storyBeacon.add(beaconSign);
+storyBeacon.visible=false;scene.add(storyBeacon);
+function storyHeader(){const s=storyScenes[story.scene];
+ storyProgress.textContent=`🎬 الحلقة 1 — مشهد ${story.scene+1} / ${storyScenes.length}`;
+ storyStars.textContent=`⭐ ${story.stars} / ${storyScenes.length}`;
+ storyTitle.textContent=s?s.title:'نهاية الحلقة';}
+function showStoryDialogue(){const s=storyScenes[story.scene];story.phase='dialogue';storyPanel.className='';storyPanel.style.display='block';
+ storyHeader();storySpeaker.textContent=s.dialogue[story.line][0];storyText.textContent=s.dialogue[story.line][1];
+ storyHint.textContent='📍 '+s.place;storyChoices.innerHTML='';storyNext.style.display='block';
+ storyNext.textContent=story.line<s.dialogue.length-1?'التالي ▶':'يلا نتحرك 🎯';}
+function showStoryMission(){const s=storyScenes[story.scene];story.phase='go';storyPanel.className='go';storyPanel.style.display='block';
+ storyHeader();storySpeaker.textContent='🎯 مهمة المشهد';storyText.textContent=s.mission;
+ storyHint.textContent='امشي ورا علامة 🎯 الوردي، وهي باينة كمان على الخريطة الصغيرة.';storyChoices.innerHTML='';
+ storyNext.style.display='none';storyBeacon.position.set(s.target.x,0,s.target.z);storyBeacon.visible=true;
+ document.getElementById('msg').textContent='🎬 '+s.mission;}
+function showStoryChoice(){const s=storyScenes[story.scene];story.phase='choice';storyPanel.className='';storyPanel.style.display='block';
+ storyBeacon.visible=false;storyHeader();storySpeaker.textContent='🧠 اختيار ذكي';storyText.textContent=s.question;
+ storyHint.textContent='اختاري إجابة واحدة. الصح من أول مرة عليها نجمة ⭐';storyChoices.innerHTML='';storyNext.style.display='none';
+ s.choices.forEach(([txt,ok,fb])=>{const b=document.createElement('button');b.className='storyChoice';b.textContent=txt;
+  b.addEventListener('click',()=>{if(ok){if(story.sceneStar)story.stars++;storyHeader();storySpeaker.textContent='✅ صح يا بطلة';
+    storyText.textContent=fb;storyHint.textContent=story.sceneStar?'خدتي نجمة المشهد ⭐':'وصلتي للصح، كملي المشهد الجاي.';
+    storyChoices.innerHTML='';storyNext.style.display='block';
+    storyNext.textContent=story.scene>=storyScenes.length-1?'نهاية الحلقة 🎉':'المشهد اللي بعده ▶';
+    beep(784,.18,'triangle');setTimeout(()=>beep(1046,.24,'triangle'),130);}
+   else{story.sceneStar=false;b.disabled=true;storySpeaker.textContent='💡 فكري تاني';storyHint.textContent=fb;beep(330,.2,'sine',.12)}});
+  storyChoices.appendChild(b)});}
+function showStoryEnd(){story.phase='done';storyPanel.className='';storyPanel.style.display='block';storyBeacon.visible=false;
+ storyProgress.textContent='🎬 الحلقة 1 — خلصت';storyStars.textContent=`⭐ ${story.stars} / ${storyScenes.length}`;
+ storyTitle.textContent='🎉 نهاية الحلقة: الوردة اللي نسيت مكانها';storySpeaker.textContent='انجي 🌹 ومريم ورمشة ولوليتا وشهد ⭐';
+ storyText.textContent=`الوردة رجعت لميدان ARCH-001، وخلصتي الحلقة بـ ${story.stars} من ${storyScenes.length} نجوم. المدينة كلها نورت عشان اشتغلنا مع بعض وبالذكاء.`;
+ storyHint.textContent='تقدري تلعبي حر في المدينة، أو تعيدي الحلقة وتجمعي النجوم كلها.';
+ storyChoices.innerHTML='';storyNext.style.display='block';storyNext.textContent='العب حر في المدينة 🌹';
+ document.getElementById('msg').textContent='🎉 خلصت الحلقة الأولى! الوردة رجعت ونور ARCH-001 رجع 💎';
+ beep(659,.2,'triangle');setTimeout(()=>beep(880,.22,'triangle'),150);setTimeout(()=>beep(1174,.3,'triangle'),300);}
+function startStory(){story.active=true;story.scene=0;story.line=0;story.stars=0;story.sceneStar=true;
+ document.getElementById('bigMap').style.display='none';showStoryDialogue();beep(587,.2,'triangle');}
+function stopStory(){story.active=false;story.phase='idle';storyPanel.style.display='none';storyBeacon.visible=false;}
+document.getElementById('storyBtn').addEventListener('click',startStory);
+document.getElementById('storyClose').addEventListener('click',stopStory);
+storyNext.addEventListener('click',()=>{if(!story.active)return;
+ if(story.phase==='dialogue'){if(story.line<storyScenes[story.scene].dialogue.length-1){story.line++;showStoryDialogue()}else showStoryMission()}
+ else if(story.phase==='choice'){if(story.scene>=storyScenes.length-1)showStoryEnd();
+  else{story.scene++;story.line=0;story.sceneStar=true;showStoryDialogue()}}
+ else if(story.phase==='done')stopStory();});
+function storyTick(t){if(!story.active)return;
+ if(story.phase==='go'){const s=storyScenes[story.scene];
+  storyBeacon.position.y=Math.sin(t*3)*.18;beaconRing.scale.setScalar(1+Math.sin(t*4)*.12);
+  beaconSign.position.y=5.6+Math.sin(t*3)*.25;
+  const arrived=s.target.insideId?(insidePlace&&insidePlace.id===s.target.insideId):
+   (!insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&Math.hypot(hero.position.x-s.target.x,hero.position.z-s.target.z)<s.target.r);
+  if(arrived){beep(880,.2,'triangle');showStoryChoice()}}}
+
 // التحكم: عصاية لمس + كيبورد + سحب كاميرا
 let joyX=0,joyY=0,camYaw=Math.PI,vy=0,grounded=true,score=0,wave=0;
 const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
@@ -778,6 +921,7 @@ function animate(){
   const target=new THREE.Vector3(hero.position.x-Math.sin(camYaw)*camDist,camH,hero.position.z-Math.cos(camYaw)*camDist);
   camera.position.lerp(target,1-Math.pow(.001,dt));
   camera.lookAt(hero.position.x,2.2,hero.position.z);
+  storyTick(t);
   if((t*5|0)!==drawMap._l){drawMap._l=t*5|0;drawMap(miniCv)}
   renderer.render(scene,camera);
 }
