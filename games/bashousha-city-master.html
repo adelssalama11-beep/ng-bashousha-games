@@ -99,6 +99,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 #econClose,#storyClose,#liveClose,#accountClose,#botClose,#closeMap{position:sticky;top:0;z-index:30;width:40px;height:40px;font-size:20px;cursor:pointer}
 #bigMap #closeMap{position:sticky;float:left}
 @media(max-width:700px){#minimap{width:88px;height:88px}#menuBtn{width:88px;top:188px}#menuPanel{top:232px}}
+
+/* مكتبة الخامات */
+#assetsPanel{position:fixed;inset:14px;z-index:21;display:none;background:linear-gradient(160deg,rgba(7,20,46,.97),rgba(58,28,92,.97));border:2px solid #f7d154;border-radius:24px;color:#fff;padding:14px;overflow:auto;box-shadow:0 14px 48px #000c}
+#assetsPanel h2{margin:2px 0 4px;color:#fde68a}#assetsPanel p{margin:0 0 10px;font-weight:800;color:#e0f2fe;line-height:1.6}
+#assetsClose{float:left;border:2px solid #fff;background:#d63b3b;color:#fff;width:42px;height:42px;border-radius:50%;font-size:21px;font-weight:900;position:sticky;top:0;z-index:2}
+.assetCat{margin:16px 0 8px;color:#7dd3fc;font-size:19px}
+.assetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.assetCard{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28);border-radius:17px;padding:10px;text-align:center}
+.assetCard .ic{height:54px;display:flex;align-items:center;justify-content:center;background:transparent}
+.assetCard .ic svg{width:50px;height:50px;fill:none;stroke:#fde68a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 5px #000a)}
+.assetCard b{display:block;margin:4px 0 2px}.assetCard code{color:#7dd3fc;font-weight:900;direction:ltr;display:block}
+.assetCard small{display:block;color:#e0f2fe;line-height:1.45;margin-top:4px}
+.accRow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.accRow button{border:2px solid #f7d154;background:rgba(255,255,255,.13);color:#fff;border-radius:999px;padding:10px 14px;font-weight:900}
+.accRow button.sel{background:rgba(247,209,84,.4)}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pill">🌹 BASHOSHA CITY 205×205 — ARCH-001</div><div class="pill" id="score">💙 0 / 8</div></div>
@@ -111,6 +126,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <button data-open="econBtn">لوب العسل</button>
 <button data-open="liveBtn">الخزنة والتبادل</button>
 <button data-open="accountBtn">حسابي</button>
+<button id="assetsBtn">مكتبة الخامات</button>
 <button id="chatToggle">الشات</button></div>
 <div id="bigMap"><button id="closeMap">×</button><h2>🗺️ ماستر بلان مدينة باشوشا</h2><canvas id="bigMapCanvas" width="640" height="640"></canvas>
 <div class="places">
@@ -144,6 +160,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <div id="accountPanel" aria-live="polite"><button id="accountClose">×</button><h3>👤 حساب اللاعب</h3><div id="accountBody"></div></div>
 <div id="botPanel" aria-live="polite"><button id="botClose">×</button><div id="botBody"></div></div>
 <div id="livePanel" aria-live="polite"><button id="liveClose">×</button><h3>🎒 شنطتك وخزنتك</h3><div id="liveBody"></div></div>
+<div id="assetsPanel" aria-live="polite"><button id="assetsClose" aria-label="إغلاق مكتبة الخامات">×</button><div id="assetsBody"></div></div>
 <div id="chatBar"><input id="chatInput" maxlength="60" placeholder="💬 اكتب كلامك… هيطلع بلونة فوقك"><button id="chatSend">ابعت</button></div>
 <div id="startScreen"><div id="startCard">
 <h1>🌹 مدينة باشوشا الحية</h1>
@@ -1637,8 +1654,297 @@ function animate(){
   renderer.render(scene,camera);
 }
 
+
+// ===== 🎨 مكتبة خامات باشوشا — كل خامة بكود فريد ومركبة في المدينة =====
+const ASSET_CATALOG=[
+ // بيوت
+ ['BSH-HSE-001','بيت القبة الدهبي','بيوت','house','حي البيوت 02 — قبة وشبابيك مضيئة وحديقة'],
+ ['BSH-HSE-002','بيت السقف المائل','بيوت','house','ركن المدينة الشمالي الغربي — سقف أحمر ومدخنة'],
+ ['BSH-HSE-003','فيلا الوردة الزرقاء','بيوت','house','ركن المدينة الشمالي الشرقي — دورين وبلكونة'],
+ ['BSH-HSE-004','كوخ الحديقة','بيوت','house','جنب حديقة الأطفال — خشب وسور ورد'],
+ ['BSH-HSE-005','بيت البرج الصغير','بيوت','house','جنب الاستوديو — برج وسبير دهبي'],
+ ['BSH-HSE-006','بيت انجي اللافندر','بيوت','house','الحي السكني — يدخل بـ✋ وأثاث جوه'],
+ ['BSH-HSE-007','بيت شهد الوردي','بيوت','house','الحي السكني — يدخل بـ✋'],
+ ['BSH-HSE-008','بيت مريم','بيوت','house','الحي السكني — حديقة وقبة وردي'],
+ // مباني مدينة
+ ['BSH-BLD-001','بوابة الشمال','مباني مدينة','gate','01 — برجين وقوس وسبيرز نيون'],
+ ['BSH-BLD-002','مدرسة الحكاية','مباني مدينة','school','03 — برج ساعة وعلم وساحة'],
+ ['BSH-BLD-003','مكتبة الحكاية','مباني مدينة','book','10 — مبنى دائري وكتابين عملاقين'],
+ ['BSH-BLD-004','استوديو الأنيميشن','مباني مدينة','camera','11 — هنجر وكاميرا وكشافات'],
+ ['BSH-BLD-005','مول باشوشا','مباني مدينة','mall','08 — ازاز ومحلات جوه'],
+ ['BSH-BLD-006','سوبر ماركت باشوشا','مباني مدينة','cart','04 — أرفف وكاشير جوه'],
+ ['BSH-BLD-007','مكتب العمدة رمشة','مباني مدينة','building','07 — أعمدة وسلالم وقبة'],
+ ['BSH-BLD-008','أرشيف ARCH-001','مباني مدينة','crystal','12 — كريستال وباب خزنة دهبي'],
+ ['BSH-BLD-009','قاعة الفوانيس','مباني مدينة','lantern','BSH-LOC-MAJ01 — مجلس وفوانيس معلقة'],
+ ['BSH-BLD-010','شرفة التراث','مباني مدينة','arch','BSH-LOC-MER01 — أقواس وفاترينات'],
+ ['BSH-BLD-011','مسرح الحفلة','مباني مدينة','stage','ستارة حمرا وكراسي وكونفيتي'],
+ ['BSH-BLD-012','مزرعة الفراخ','مباني مدينة','farm','كوخ وسور وأعشاش بيض'],
+ ['BSH-BLD-013','مصنع العسل','مباني مدينة','factory','مدخنة وبرطمانات تصنيع'],
+ ['BSH-BLD-014','خزنة باشوشا','مباني مدينة','vault','باب دهبي وليمت تخزين'],
+ ['BSH-BLD-015','مكاتب ذكريات البوتات','مباني مدينة','bot','8 مكاتب ألعاب تحت المدينة'],
+ ['BSH-BLD-016','برج كريستال الميدان','مباني مدينة','crystal','قلب الميدان — حلقات نيون دوّارة'],
+ // طبيعة وشارع
+ ['BSH-NAT-001','شجرة باشوشا','طبيعة وشارع','tree','حوالين الميدان والأحياء — تصادم'],
+ ['BSH-NAT-002','نخلة المدينة','طبيعة وشارع','palm','صف نخيل حوالين الطريق الدائري'],
+ ['BSH-NAT-003','الوردة الزرقاء','طبيعة وشارع','rose','نافورة الميدان ووردات الجمع'],
+ ['BSH-NAT-004','حوض ورد ملون','طبيعة وشارع','flower','أحواض حوالين الميدان والبيوت'],
+ ['BSH-NAT-005','كلوب نيون','طبيعة وشارع','lamp','كلوبات سماوي ودهبي حوالين الميدان'],
+ ['BSH-NAT-006','بنش الحكاية','طبيعة وشارع','bench','بنشات حوالين النافورة والحديقة'],
+ ['BSH-NAT-007','نافورة الوردة','طبيعة وشارع','fountain','قلب الميدان — مية ووردة زرقا'],
+ ['BSH-NAT-008','قناة وجسر الحديقة','طبيعة وشارع','bridge','06 الحديقة النباتية والمائية'],
+ ['BSH-NAT-009','صوبة زجاج','طبيعة وشارع','dome','الحديقة النباتية'],
+ ['BSH-NAT-010','لافتة اتجاهات','طبيعة وشارع','sign','أسهم الميدان للأحياء'],
+ // عربيات ومواصلات
+ ['BSH-VEH-001','عربية انجي الحمرا','عربيات','car','تتركب وتتساق — تصادم كامل'],
+ ['BSH-VEH-002','تاكسي باشوشا الأصفر','عربيات','car','واقف عند السوق بلافتة تاكسي'],
+ ['BSH-VEH-003','عربية زرقا','عربيات','car','واقفة عند المدرسة'],
+ ['BSH-VEH-004','أوتوبيس المدينة','عربيات','bus','عند بوابة الشمال — شبابيك وعجل'],
+ ['BSH-VEH-005','مكوك الفضاء','عربيات','rocket','محطة المكوك — طابور ورحلة موارد'],
+ ['BSH-VEH-006','عجلة المدينة','عربيات','bike','عند حديقة الأطفال'],
+ // شخصيات
+ ['BSH-CHR-001','انجي — حجاب لافندر','شخصيات','person','بطلة المدينة ووردتها الزرقاء'],
+ ['BSH-CHR-002','مريم — وردي','شخصيات','person','رئيسة أطفال وكتابها'],
+ ['BSH-CHR-003','رمشة — أزرق','شخصيات','person','مهندسة التنسيق ونظارتها'],
+ ['BSH-CHR-004','لوليتا — أحمر','شخصيات','person','قصة ومهام وشنطتها'],
+ ['BSH-CHR-005','شهد — دهبي','شخصيات','person','نجمة المدينة وتاجها'],
+ ['BSH-CHR-006','اللاعب — 30 وش','شخصيات','person','تسجيل باسم وكود فريد ولبس'],
+ ['BSH-CHR-007','عم حسن البياع','شخصيات','person','كشك بيع وشراء وقبعته'],
+ ['BSH-CHR-008','تيتو — تبادل','شخصيات','person','عند السوبر ماركت ونظارته'],
+ ['BSH-CHR-009','ناس المدينة','شخصيات','person','أسماء وبلونات كلام ومشي'],
+ // إكسسوارات
+ ['BSH-ACC-001','شنطة ضهر','إكسسوارات','bag','على ضهر اللاعب ولوليتا — اختارها من المكتبة'],
+ ['BSH-ACC-002','وردة زرقا في الإيد','إكسسوارات','rose','في إيد اللاعب وانجي'],
+ ['BSH-ACC-003','كتاب حكاية','إكسسوارات','book','في إيد اللاعب ومريم'],
+ ['BSH-ACC-004','تاج دهبي','إكسسوارات','crown','على راس اللاعب وشهد'],
+ ['BSH-ACC-005','نظارة','إكسسوارات','glasses','على وش اللاعب ورمشة وتيتو'],
+ ['BSH-ACC-006','قبعة بياع','إكسسوارات','hat','على راس عم حسن'],
+ ['BSH-ACC-007','حزام دهبي','إكسسوارات','belt','في لبس البنات واللاعب'],
+ // أيقونات شفافة
+ ['BSH-ICO-001','أيقونة قفز','أيقونات شفافة','jump','زرار القفز SVG شفاف'],
+ ['BSH-ICO-002','أيقونة فعل','أيقونات شفافة','action','زرار الفعل SVG شفاف'],
+ ['BSH-ICO-003','أيقونة خريطة','أيقونات شفافة','map','في القائمة والخريطة الصغيرة'],
+ ['BSH-ICO-004','أيقونة كوين حماس','أيقونات شفافة','coin','لوحات اللوب والحساب'],
+ ['BSH-ICO-005','أيقونة بيضة','أيقونات شفافة','egg','المزرعة والشنطة'],
+ ['BSH-ICO-006','أيقونة عسل','أيقونات شفافة','honey','خلايا العسل والمصنع'],
+ ['BSH-ICO-007','أيقونة هدية','أيقونات شفافة','gift','حفلة المسرح'],
+ ['BSH-ICO-008','أيقونة خزنة','أيقونات شفافة','vault','الخزنة والتبادل'],
+ ['BSH-ICO-009','أيقونة فيلم','أيقونات شفافة','film','الحلقة 1 جوه المدينة'],
+ ['BSH-ICO-010','أيقونة شات','أيقونات شفافة','chat','بلونات الكلام'],
+ // أثاث داخلي
+ ['BSH-FUR-001','كنبة','أثاث داخلي','sofa','بيت انجي وشهد — تصادم أثاث'],
+ ['BSH-FUR-002','ترابيزة وكراسي','أثاث داخلي','table','المدرسة والمكتبة وقاعة الفوانيس'],
+ ['BSH-FUR-003','رف كتب ملون','أثاث داخلي','shelf','المكتبة والبيوت'],
+ ['BSH-FUR-004','مكتب وشاشة','أثاث داخلي','desk','الاستوديو ومكتب العمدة'],
+ ['BSH-FUR-005','سرير','أثاث داخلي','bed','بيت انجي وشهد'],
+ ['BSH-FUR-006','تلفزيون','أثاث داخلي','tv','بيت انجي'],
+ ['BSH-FUR-007','أباجورة','أثاث داخلي','lamp','إضاءة دافية جوه الأماكن'],
+ ['BSH-FUR-008','سجادة','أثاث داخلي','rug','بيوت ومجلس الفوانيس'],
+ ['BSH-FUR-009','سبورة حكاية','أثاث داخلي','board','مدرسة الحكاية'],
+ ['BSH-FUR-010','كاشير','أثاث داخلي','cart','السوبر ماركت — بيع البرطمانات'],
+ // خاصة
+ ['BSH-SPC-001','خلية عسل','خامات خاصة','hive','الحديقة النباتية — 3 خلايا'],
+ ['BSH-SPC-002','نحلة','خامات خاصة','bee','نحل بيلف حوالين الخلايا'],
+ ['BSH-SPC-003','فرخة','خامات خاصة','chicken','6 فراخ بتتحرك في المزرعة'],
+ ['BSH-SPC-004','بيضة في عش','خامات خاصة','egg','3 أعشاش تتجمع بـ✋'],
+ ['BSH-SPC-005','ستارة مسرح','خامات خاصة','stage','مسرح حفلة الهدايا'],
+ ['BSH-SPC-006','كونفيتي الحفلة','خامات خاصة','gift','بيطير وقت الحفلة'],
+ ['BSH-SPC-007','كريستالة أرشيف','خامات خاصة','crystal','برج الميدان والأرشيف'],
+ ['BSH-SPC-008','برطمان عسل','خامات خاصة','honey','مصنع العسل والبيع'],
+];
+const ASSET_ICONS={
+ house:'<path d="M4 11 12 4l8 7M6 10v10h12V10M10 20v-6h4v6"/>',
+ building:'<path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h2M8 12h2M8 16h2M12 8h0M12 12h0"/>',
+ gate:'<path d="M4 21V8M20 21V8M4 8a8 6 0 0 1 16 0M2 21h20"/>',
+ school:'<path d="M3 10 12 4l9 6M5 10v10M19 10v10M9 20v-6h6v6M12 4v4"/>',
+ book:'<path d="M5 4h13v16H5zM5 4v16M9 8h6M9 12h6"/>',
+ camera:'<rect x="3" y="8" width="13" height="10" rx="2"/><path d="m16 12 5-3v8l-5-3M8 8l2-3h4l2 3"/>',
+ mall:'<path d="M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0"/>',
+ cart:'<path d="M3 4h3l2 12h10l2-8H7M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>',
+ crystal:'<path d="M12 3 19 10 12 21 5 10zM5 10h14M12 3v18"/>',
+ lantern:'<path d="M9 3h6M12 3v3M7 8a5 6 0 1 0 10 0zM9 21h6M12 15v6"/>',
+ arch:'<path d="M4 21V11a8 8 0 0 1 16 0v10M2 21h20M9 21v-7a3 3 0 0 1 6 0v7"/>',
+ stage:'<path d="M4 3v18M20 3v18M4 3c3 3 13 3 16 0M4 15c2-2 4-2 5 0M15 15c1-2 3-2 5 0M2 21h20"/>',
+ farm:'<path d="M4 21V10l8-6 8 6v11M9 21v-7h6v7M9 10h6"/>',
+ factory:'<path d="M3 21V11l6 4v-4l6 4V6h6v15zM3 21h18"/>',
+ vault:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M12 8v2M12 14v2M8 12h2M14 12h2"/>',
+ bot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8M9 13h0M15 13h0M9 17h6"/>',
+ tree:'<path d="M12 21v-7M12 14a5 5 0 1 1 5-5M12 14a5 5 0 1 0-5-5M12 4v10"/>',
+ palm:'<path d="M12 21c0-6 1-10 3-14M15 7C12 4 7 4 4 7M15 7c1-4 5-6 7-5M15 7c-4-1-7 1-8 4M15 7c3-2 6-1 7 2"/>',
+ rose:'<circle cx="12" cy="8" r="4"/><path d="M12 12v9M12 16c-3 0-5-2-5-4 3 0 5 1 5 4ZM12 18c3 0 5-2 5-4-3 0-5 1-5 4Z"/>',
+ flower:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="6" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6" cy="12" r="3"/>',
+ lamp:'<path d="M12 21V10M8 10a4 4 0 1 1 8 0zM8 21h8M12 2v2M5 5l2 2M19 5l-2 2"/>',
+ bench:'<path d="M4 10h16M4 14h16M6 10v8M18 10v8M4 18h16"/>',
+ fountain:'<path d="M12 3v8M7 8c2 2 8 2 10 0M4 16h16l-2 5H6zM8 13c1-2 7-2 8 0"/>',
+ bridge:'<path d="M3 17c6-7 12-7 18 0M3 21h18M7 14v7M12 12v9M17 14v7"/>',
+ dome:'<path d="M4 20a8 8 0 0 1 16 0M2 20h20M12 4v16M6 10c4 2 8 2 12 0"/>',
+ sign:'<path d="M12 21V8M5 4h13l-3 4 3 4H5"/>',
+ car:'<path d="M4 16l2-6h12l2 6M3 16h18v4H3zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',
+ bus:'<rect x="4" y="4" width="16" height="14" rx="2"/><path d="M4 11h16M8 21a2 2 0 1 0 0-4M16 21a2 2 0 1 0 0-4"/>',
+ rocket:'<path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3ZM9 16l-3 5 4-2M15 16l3 5-4-2"/><circle cx="12" cy="10" r="2"/>',
+ bike:'<circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="m6 17 4-8h5l3 8M10 9H7M15 9l-2 8"/>',
+ person:'<circle cx="12" cy="7" r="4"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7"/>',
+ bag:'<path d="M6 8h12l1 13H5zM9 8a3 3 0 0 1 6 0M9 13h6v4H9z"/>',
+ crown:'<path d="m4 18-1-9 6 4 3-7 3 7 6-4-1 9zM4 21h16"/>',
+ glasses:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13 2 9M20.5 13 22 9"/>',
+ hat:'<path d="M5 16a7 7 0 0 1 14 0M2 19h20M5 16h14"/>',
+ belt:'<path d="M3 10h18v5H3zM10 10h5v5h-5z"/>',
+ jump:'<path d="M12 20V6M6 11l6-6 6 6"/>',
+ action:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>',
+ map:'<path d="m4 6 5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.7-1-5.3-1-5.3 1.2 0 2.5 5.6 1.3 5.6 3.8 0 2.2-4.9 2.2-5.6 1"/>',
+ egg:'<path d="M12 3c4 4 6 8 6 12a6 6 0 1 1-12 0c0-4 2-8 6-12Z"/>',
+ honey:'<path d="M8 5h8M9 5v3l-2 3v9h10v-9l-2-3V5M7 15h10"/>',
+ gift:'<rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3ZM12 10a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/>',
+ film:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4zM8 10h8M8 13h5"/>',
+ sofa:'<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 14a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4H3zM6 21v-3M18 21v-3"/>',
+ table:'<path d="M3 9h18M6 9v11M18 9v11M6 15h12"/>',
+ shelf:'<path d="M5 3v18M19 3v18M5 9h14M5 15h14M8 9V5M12 9V5M16 15v-4M9 15v-4"/>',
+ desk:'<rect x="6" y="4" width="12" height="9"/><path d="M12 13v3M4 20h16M7 20v-4M17 20v-4M4 16h16"/>',
+ bed:'<path d="M3 18V8M3 14h18v4M3 16h18M6 14v-2h6v2"/>',
+ tv:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 21h6M12 18v3"/>',
+ rug:'<ellipse cx="12" cy="12" rx="9" ry="5"/><ellipse cx="12" cy="12" rx="5" ry="2.5"/>',
+ board:'<rect x="3" y="4" width="18" height="13"/><path d="M7 9h7M7 13h10M9 21l3-4 3 4"/>',
+ hive:'<path d="M8 5h8l2 4H6zM6 9h12l1 5H5zM5 14h14l-1 6H6z"/>',
+ bee:'<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M8 11h8M7.5 15h9M9 8C7 5 4 5 3 7c2 2 5 2 6 1ZM15 8c2-3 5-3 6-1-2 2-5 2-6 1Z"/>',
+ chicken:'<circle cx="10" cy="14" r="6"/><circle cx="16" cy="8" r="3"/><path d="M19 8l3 1-3 2M8 20v2M13 20v2M14 5c1-2 4-1 3 1"/>',
+};
+function assetSvg(kind){return `<svg viewBox="0 0 24 24" aria-hidden="true">${ASSET_ICONS[kind]||ASSET_ICONS.building}</svg>`}
+// مجسمات خامات جديدة مركبة في المدينة
+function assetHouse(x,z,wall,roofC,kind,label){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(7,4.6,6),new THREE.MeshStandardMaterial({map:buildingTex(wall)}));
+ base.position.y=2.3;base.castShadow=base.receiveShadow=true;g.add(base);
+ if(kind==='dome'){const d=new THREE.Mesh(new THREE.SphereGeometry(3.9,22,13,0,Math.PI*2,0,Math.PI/2),M(roofC));d.position.y=4.6;d.castShadow=true;g.add(d);
+  const sp=new THREE.Mesh(new THREE.ConeGeometry(.45,2.2,10),M(0xf7d154));sp.position.y=9.2;g.add(sp)}
+ else if(kind==='tower'){const t=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2,8.5,14),new THREE.MeshStandardMaterial({map:buildingTex(wall)}));t.position.set(2.6,4.25,0);t.castShadow=true;g.add(t);
+  const tc=new THREE.Mesh(new THREE.ConeGeometry(2.3,2.6,14),M(roofC));tc.position.set(2.6,9.8,0);g.add(tc);
+  const rf=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.4,4),M(roofC));rf.position.y=5.8;rf.rotation.y=Math.PI/4;g.add(rf)}
+ else{const rf=new THREE.Mesh(new THREE.ConeGeometry(5.4,kind==='villa'?3:2.5,4),M(roofC));rf.position.y=kind==='villa'?6.1:5.85;rf.rotation.y=Math.PI/4;rf.castShadow=true;g.add(rf);
+  if(kind==='villa'){const bal=new THREE.Mesh(new THREE.BoxGeometry(5,.25,1.6),M(0xf5efe0));bal.position.set(0,3.4,3.7);g.add(bal);
+   for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.12,.9,.12),M(0xffffff));r.position.set(-2.4+i*.96,3.95,4.4);g.add(r)}}}
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.6,.18),M(0x5a3a22));door.position.set(0,1.3,3.08);g.add(door);
+ for(const wx of[-2.2,2.2]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.3,.14),
+  new THREE.MeshStandardMaterial({color:0xffe9a3,emissive:0xffc95e,emissiveIntensity:.8}));win.position.set(wx,2.7,3.08);g.add(win)}
+ if(kind==='cottage'||kind==='slope'){const ch=new THREE.Mesh(new THREE.BoxGeometry(.8,2,.8),M(0x9a3412));ch.position.set(-2.4,6.4,-1);g.add(ch)}
+ for(let i=0;i<=6;i++){const fx=-4.2+i*1.4;if(Math.abs(fx)>1){const f=new THREE.Mesh(new THREE.BoxGeometry(.13,.9,.13),M(0xffffff));f.position.set(fx,.45,5);g.add(f)}}
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(8.6,.13,.12),M(0xffffff));rail.position.set(0,.78,5);g.add(rail);
+ const sg=signSprite(label,'#fde68a');sg.scale.set(7,1.53,1);sg.position.set(x,9.8,z);scene.add(sg);
+ colliders.push({x,z,r:4.4});return g;
+}
+assetHouse(-47,-45,'#fde8d7',0xb91c1c,'slope','BSH-HSE-002 بيت السقف المائل');
+assetHouse(47,-45,'#dbeafe',0x2563eb,'villa','BSH-HSE-003 فيلا الوردة الزرقاء');
+assetHouse(-47,48,'#fef3c7',0x92400e,'cottage','BSH-HSE-004 كوخ الحديقة');
+assetHouse(47,48,'#ede9fe',0x7c3aed,'tower','BSH-HSE-005 بيت البرج');
+// نخيل وبنشات وأحواض ورد حوالين الطريق الدائري
+function palm(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,4.6,9),M(0x8a5a33));tr.position.y=2.3;tr.rotation.z=.12;tr.castShadow=true;g.add(tr);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42,3.6,7),M(0x2e9e5b));
+  leaf.position.set(Math.cos(a)*1.45,5.15,Math.sin(a)*1.45);leaf.rotation.set(Math.sin(a)*1.15,0,-Math.cos(a)*1.15);leaf.castShadow=true;g.add(leaf)}
+ colliders.push({x,z,r:.75})}
+function bench(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ for(const dy of[.55,1.05]){const s=new THREE.Mesh(new THREE.BoxGeometry(2.7,.16,.65),M(0x8a5a33));s.position.set(0,dy,dy>.8?-.32:0);s.castShadow=true;g.add(s)}
+ for(const sx of[-1.1,1.1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.55,.6),M(0x444a52));l.position.set(sx,.28,0);g.add(l)}
+ colliders.push({x,z,r:1.15})}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.26,x=Math.cos(a)*20,z=Math.sin(a)*20;
+ if(i%3===0)palm(x,z);else if(i%3===1)bench(x,z,-a+Math.PI/2);
+ else{const bed=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.7,.45,18),M(0x7c4a21));bed.position.set(x,.22,z);bed.castShadow=true;scene.add(bed);
+  for(let k=0;k<8;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),M([0xe05a5a,0x2f6bff,0xf0a03c,0xe07ab0][k%4]));
+   f.position.set(x+Math.cos(k)*.85,.72,z+Math.sin(k)*.85);scene.add(f)}
+  colliders.push({x,z,r:1.55})}}
+// عربيات واقفة بأنواعها + أوتوبيس + عجلة
+function parkedCar(x,z,color,ry,label,bus=false){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ const L=bus?7.5:4.2,W=bus?2.5:2.1;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(W,bus?2.2:.78,L),new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.35}));
+ body.position.y=bus?1.55:.74;body.castShadow=true;g.add(body);
+ if(!bus){const top=new THREE.Mesh(new THREE.BoxGeometry(1.8,.72,2),new THREE.MeshStandardMaterial({color:0xbfe3ff,roughness:.2}));
+  top.position.set(0,1.42,-.15);g.add(top)}
+ else for(let i=0;i<5;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(.1,.85,1),
+   new THREE.MeshStandardMaterial({color:0xbfe3ff,emissive:0x5a9fd6,emissiveIntensity:.4}));
+  win.position.set(W/2+.03,1.95,-2.8+i*1.4);g.add(win)}
+ for(const[wx,wz]of[[-W/2,L/2-1],[W/2,L/2-1],[-W/2,-L/2+1],[W/2,-L/2+1]]){
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.3,16),M(0x1c1c22));
+  wh.rotation.z=Math.PI/2;wh.position.set(wx,.44,wz);g.add(wh)}
+ const sg=signSprite(label,'#fde68a');sg.scale.set(5.4,1.18,1);sg.position.set(x,bus?4.2:3.1,z);scene.add(sg);
+ colliders.push({x,z,r:bus?3.6:2.2});return g;
+}
+parkedCar(24,10,0xf7d154,Math.PI/2,'BSH-VEH-002 تاكسي باشوشا');
+parkedCar(21,-24,0x2563eb,0,'BSH-VEH-003 عربية زرقا');
+parkedCar(-13,-46,0x059669,Math.PI/2,'BSH-VEH-004 أوتوبيس المدينة',true);
+{const bike=new THREE.Group();bike.position.set(-29,0,28);bike.rotation.y=.7;scene.add(bike);
+ for(const bx of[-.85,.85]){const wh=new THREE.Mesh(new THREE.TorusGeometry(.62,.07,8,24),M(0x22222c));wh.position.set(bx,.62,0);bike.add(wh)}
+ const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.8,8),M(0xdb2777));bar.rotation.z=Math.PI/2.25;bar.position.y=1.05;bike.add(bar);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.35),M(0x5a3a22));seat.position.set(-.45,1.45,0);bike.add(seat);
+ const sg=signSprite('BSH-VEH-006 عجلة المدينة','#f9a8d4');sg.scale.set(4.8,1.05,1);sg.position.set(-29,3,28);scene.add(sg);
+ colliders.push({x:-29,z:28,r:1.1})}
+// إكسسوارات مركبة على الشخصيات
+function makeAccessory(kind){
+ const g=new THREE.Group();
+ if(kind==='bag'){const b=new THREE.Mesh(new THREE.BoxGeometry(.72,.95,.38),M(0xdb2777));b.position.set(0,1.25,-.52);b.castShadow=true;g.add(b);
+  const flap=new THREE.Mesh(new THREE.BoxGeometry(.76,.34,.42),M(0xf7d154));flap.position.set(0,1.62,-.52);g.add(flap);
+  const rose=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M(0x2f6bff));rose.position.set(0,1.25,-.76);g.add(rose)}
+ if(kind==='rose'){const st=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.75,7),M(0x2e7d32));st.position.set(.62,.95,.28);st.rotation.z=-.35;g.add(st);
+  for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),
+   new THREE.MeshStandardMaterial({color:0x2f6bff,emissive:0x2f6bff,emissiveIntensity:.55}));
+   p.position.set(.76+Math.cos(i)*.16,1.38,.3+Math.sin(i)*.16);g.add(p)}}
+ if(kind==='book'){const b=new THREE.Mesh(new THREE.BoxGeometry(.62,.82,.16),M(0x7c3aed));b.position.set(-.62,1.05,.32);b.rotation.set(-.25,.25,.15);g.add(b);
+  const pg=new THREE.Mesh(new THREE.BoxGeometry(.54,.72,.18),M(0xfff7e8));pg.position.copy(b.position);pg.rotation.copy(b.rotation);pg.position.z+=.015;g.add(pg)}
+ if(kind==='crown'){const band=new THREE.Mesh(new THREE.CylinderGeometry(.4,.44,.28,14,1,true),new THREE.MeshStandardMaterial({color:0xf7d154,metalness:.65,roughness:.25,side:THREE.DoubleSide}));
+  band.position.y=2.52;g.add(band);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const tip=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,8),M(0xf7d154));
+   tip.position.set(Math.cos(a)*.4,2.84,Math.sin(a)*.4);g.add(tip)}
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),M(0x2f6bff));gem.position.set(0,2.56,.43);g.add(gem)}
+ if(kind==='glasses'){for(const ex of[-.16,.16]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.028,8,22),M(0x172554));
+   ring.position.set(ex,2.1,.39);g.add(ring)}
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.04),M(0x172554));bridge.position.set(0,2.12,.39);g.add(bridge)}
+ if(kind==='hat'){const brim=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.09,18),M(0xf59e0b));brim.position.y=2.42;g.add(brim);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.36,.42,.42,16),M(0xd97706));top.position.y=2.66;g.add(top)}
+ g.userData.accessory=kind;return g;
+}
+const girlAccessories=['rose','book','glasses','bag','crown'];
+npcs.slice(6,11).forEach((n,i)=>{if(girlAccessories[i])n.g.add(makeAccessory(girlAccessories[i]))});
+seller.g.add(makeAccessory('hat'));friend.g.add(makeAccessory('glasses'));
+let heroAccessory=null;
+function setHeroAccessory(kind){
+ if(heroAccessory){hero.remove(heroAccessory);heroAccessory=null}
+ if(kind){heroAccessory=makeAccessory(kind);hero.add(heroAccessory)}
+ try{localStorage.setItem('bashoushaAccessory',kind||'')}catch(e){}
+ renderAssets();
+}
+try{const savedAcc=localStorage.getItem('bashoushaAccessory');if(savedAcc)heroAccessory=makeAccessory(savedAcc),hero.add(heroAccessory)}catch(e){}
+// أثاث إضافي باين جوه بيت انجي والمكتبة
+{const sofa=new THREE.Group();sofa.position.set(-3.6,0,121);scene.add(sofa);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(3.2,.75,1.3),M(0x7a5fd0));seat.position.y=.55;seat.castShadow=true;sofa.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.15,.35),M(0x6d4fc2));back.position.set(0,1.25,-.55);sofa.add(back);
+ for(const sx of[-1.65,1.65]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.4,1,1.3),M(0x6d4fc2));arm.position.set(sx,.8,0);sofa.add(arm)}
+ const tv=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.7,.16),new THREE.MeshStandardMaterial({color:0x172554,emissive:0x2563eb,emissiveIntensity:.55}));
+ tv.position.set(-3.6,1.8,117.2);scene.add(tv);
+ const sg=signSprite('BSH-FUR-001 كنبة · BSH-FUR-006 تلفزيون','#c4b5fd');sg.scale.set(5.6,1.22,1);sg.position.set(-3.6,3.6,119);scene.add(sg)}
+// لوحة مكتبة الخامات
+function renderAssets(){
+ const body=document.getElementById('assetsBody');if(!body)return;
+ const cats=[...new Set(ASSET_CATALOG.map(a=>a[2]))];
+ const current=heroAccessory?heroAccessory.userData.accessory:'';
+ body.innerHTML=`<h2>🎨 مكتبة خامات باشوشا — ${ASSET_CATALOG.length} خامة</h2>
+ <p>كل خامة بكود فريد ما يتنسخش ومركبة في المدينة فعلًا. اختار إكسسوار لبطلك:</p>
+ <div class="accRow">${[['bag','🎒 شنطة BSH-ACC-001'],['rose','🌹 وردة BSH-ACC-002'],['book','📚 كتاب BSH-ACC-003'],['crown','👑 تاج BSH-ACC-004'],['glasses','👓 نظارة BSH-ACC-005'],['','من غير إكسسوار']].map(([k,label])=>`<button data-acc="${k}" class="${current===k?'sel':''}">${label}</button>`).join('')}</div>`+
+ cats.map(cat=>`<h3 class="assetCat">${cat} — ${ASSET_CATALOG.filter(a=>a[2]===cat).length}</h3>
+ <div class="assetGrid">${ASSET_CATALOG.filter(a=>a[2]===cat).map(([code,name,,icon,desc])=>
+  `<div class="assetCard"><div class="ic">${assetSvg(icon)}</div><b>${name}</b><code>${code}</code><small>${desc}</small></div>`).join('')}</div>`).join('');
+ body.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',()=>{
+  setHeroAccessory(b.dataset.acc||null);
+  liveMsg(b.dataset.acc?'🎨 ركّبت الإكسسوار على بطلك':'🎨 شلت الإكسسوار');beep(880,.14,'triangle')}));
+}
+renderAssets();
+document.getElementById('assetsBtn').addEventListener('click',()=>{
+ renderAssets();document.getElementById('assetsPanel').style.display='block';beep(760,.14,'triangle')});
+document.getElementById('assetsClose').addEventListener('click',()=>{
+ document.getElementById('assetsPanel').style.display='none'});
+places.push({n:'🎨 مكتبة الخامات',icon:'🎨',x:0,z:20,c:'#f7d154'});
+
 // ===== مدير اللوحات: لوحة واحدة بس، قفل واضح وEsc وضغط بره =====
-const PANEL_IDS=['menuPanel','bigMap','econPanel','storyPanel','livePanel','accountPanel','botPanel'];
+const PANEL_IDS=['menuPanel','bigMap','econPanel','storyPanel','livePanel','accountPanel','botPanel','assetsPanel'];
 const panelEls=PANEL_IDS.map(id=>document.getElementById(id)).filter(Boolean);
 let closingPanels=false;
 function closePanels(except=null){closingPanels=true;
