@@ -19,6 +19,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 #bigMap .places{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;font-weight:800}
 #bigMap .places div{background:#ffffff22;border-radius:14px;padding:10px}
 #closeMap{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#d63b3b;color:#fff;font-size:22px;font-weight:900}
+#econBtn{position:fixed;top:350px;left:10px;width:148px;padding:10px 8px;border-radius:999px;border:2px solid #ffe27a;background:linear-gradient(135deg,rgba(217,119,6,.92),rgba(22,163,74,.92));color:#fff;font-weight:900;z-index:7;box-shadow:0 4px 18px #0007}
+#econPanel{position:fixed;top:104px;right:10px;width:min(52vw,330px);z-index:14;display:none;background:linear-gradient(160deg,rgba(46,26,7,.94),rgba(7,46,32,.94));border:2px solid #f7d154;border-radius:20px;color:#fff;padding:12px 14px;box-shadow:0 12px 42px #000b;backdrop-filter:blur(6px)}
+#econTop{display:flex;justify-content:space-between;gap:8px;font-weight:1000;color:#fde68a}
+#econClose{border:2px solid #fff;background:#d63b3b;color:#fff;width:30px;height:30px;border-radius:50%;font-weight:900}
+#econTitle{font-size:18px;font-weight:1000;margin:5px 0}
+#econText{font-size:15px;line-height:1.55;font-weight:750}
+#econInv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#econInv span{background:#ffffff22;border-radius:999px;padding:5px 9px;font-weight:900;font-size:13px}
+#econBarWrap{height:12px;background:#ffffff2b;border-radius:999px;overflow:hidden;margin-top:9px}
+#econBar{height:100%;width:0;background:linear-gradient(90deg,#f7d154,#4ade80);border-radius:999px;transition:width .25s}
+#econSteps{margin-top:8px;font-size:13px;line-height:1.7;font-weight:800;color:#fef3c7}
+@media(max-width:700px){#econPanel{width:calc(100vw - 176px)}#econText{font-size:14px}}
 #storyBtn{position:fixed;top:304px;left:10px;width:148px;padding:10px 8px;border-radius:999px;border:2px solid #ffe27a;background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(219,39,119,.88));color:#fff;font-weight:900;z-index:7;box-shadow:0 4px 18px #0007}
 #storyPanel{position:fixed;left:50%;bottom:168px;transform:translateX(-50%);width:min(92vw,580px);max-height:46vh;overflow:auto;z-index:15;display:none;background:linear-gradient(160deg,rgba(7,20,46,.94),rgba(58,28,92,.94));border:2px solid #7dd3fc;border-radius:22px;color:#fff;padding:14px 16px;box-shadow:0 12px 42px #000b;backdrop-filter:blur(6px)}
 #storyPanel.go{bottom:auto;top:104px;width:min(92vw,520px);padding:10px 14px}
@@ -51,6 +63,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف الكريستال</div>
 <div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس — ادخلها بـ✋</div><div>🌿 BSH-LOC-MER01 شرفة التراث — ادخلها بـ✋</div><div>🚪 كل الأماكن بتتفتح بـ✋: مدرسة ومكتبة واستوديو وعمدة وأطفال وأرشيف</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
 <button id="storyBtn">🎬 الحلقة 1 — الفيلم</button>
+<button id="econBtn">🚀🍯 لوب العسل</button>
+<div id="econPanel" aria-live="polite">
+  <div id="econTop"><span id="econCoins">🪙 0 كوين حماس</span><button id="econClose" aria-label="إغلاق">×</button></div>
+  <div id="econTitle"></div><div id="econText"></div>
+  <div id="econInv"></div>
+  <div id="econBarWrap"><div id="econBar"></div></div>
+  <div id="econSteps"></div>
+</div>
 <div id="storyPanel" aria-live="polite">
   <div id="storyTop"><span id="storyProgress">🎬 الحلقة 1</span><span id="storyStars">⭐ 0</span><button id="storyClose" aria-label="إغلاق القصة">×</button></div>
   <div id="storyTitle"></div>
@@ -518,6 +538,9 @@ function drawMap(cv,big=false){
   for(const p of places){g.fillStyle=p.c;g.beginPath();g.arc(mx(p.x),mz(p.z),big?17:10,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle='#fff';
     g.fillText(big?p.icon+' '+p.n:p.icon+' '+p.n.split(' ')[0],mx(p.x),mz(p.z)-(big?24:15))}
+  if(typeof econ!=='undefined'&&econ.active&&econ.target){const tg=econ.target;
+    g.strokeStyle='#f7d154';g.lineWidth=big?8:5;g.beginPath();g.arc(mx(tg.x),mz(tg.z),big?30:19,0,7);g.stroke();
+    g.font=`900 ${big?32:20}px Tahoma`;g.fillText('🍯',mx(tg.x),mz(tg.z)+(big?11:7))}
   if(typeof story!=='undefined'&&story.active&&story.phase==='go'){const tg=storyScenes[story.scene].target;
     g.strokeStyle='#ff4fd8';g.lineWidth=big?8:5;g.beginPath();g.arc(mx(tg.x),mz(tg.z),big?30:19,0,7);g.stroke();
     g.font=`900 ${big?34:22}px Tahoma`;g.fillText('🎯',mx(tg.x),mz(tg.z)+(big?12:8))}
@@ -811,6 +834,144 @@ function storyTick(t){if(!story.active)return;
    (!insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&Math.hypot(hero.position.x-s.target.x,hero.position.z-s.target.z)<s.target.r);
   if(arrived){beep(880,.2,'triangle');showStoryChoice()}}}
 
+
+// ===== 🚀🍯 لوب اقتصاد المدينة — مكوك وعسل وتصنيع وبيع =====
+// فكرة بوت العسل القديم من غير وعد عملات: الكوين للحماس والتشجيع بس، مش عملة ولا ربح.
+const shuttlePad={x:16,z:-46},hivePoint={x:-18,z:12.5},factoryPoint={x:16,z:28},cashierPoint={x:-45.5,z:126};
+places.push({n:'🚀 محطة المكوك',icon:'🚀',x:shuttlePad.x,z:shuttlePad.z,c:'#f7d154'},
+ {n:'🏭 مصنع العسل',icon:'🏭',x:factoryPoint.x,z:factoryPoint.z,c:'#fb923c'});
+// محطة المكوك: منصة ومكوك وطابور انتظار
+const shuttle=new THREE.Group();
+{const pad=dCyl(4.4,4.8,.35,0x334155,shuttlePad.x,.18,shuttlePad.z,28);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,3.9,36),new THREE.MeshBasicMaterial({color:0xf7d154,side:THREE.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(shuttlePad.x,.38,shuttlePad.z);scene.add(ring);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.45,5.2,20),new THREE.MeshStandardMaterial({color:0xf8fafc,metalness:.35,roughness:.3}));
+ body.position.y=3.4;body.castShadow=true;shuttle.add(body);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(1.15,2.1,20),new THREE.MeshStandardMaterial({color:0xd63b3b,metalness:.3,roughness:.35}));
+ nose.position.y=7.05;nose.castShadow=true;shuttle.add(nose);
+ const win=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:.7}));
+ win.position.set(0,5.1,1.05);shuttle.add(win);
+ for(const sx of[-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(.28,2.4,1.7),new THREE.MeshStandardMaterial({color:0x2f6bff}));
+  wing.position.set(sx*1.55,1.7,0);wing.rotation.z=sx*.35;wing.castShadow=true;shuttle.add(wing)}
+ const stripe=new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.48,.7,20),new THREE.MeshStandardMaterial({color:0xf7d154}));
+ stripe.position.y=2.1;shuttle.add(stripe);
+ shuttle.position.set(shuttlePad.x,.35,shuttlePad.z);scene.add(shuttle);
+ dSign('🚀 محطة المكوك — استنى دورك',shuttlePad.x,10.6,shuttlePad.z,'#f7d154',10);
+ colliders.push({x:shuttlePad.x,z:shuttlePad.z,r:2.2});
+ // طابور: أعمدة وحبل وناس واقفة بالدور
+ for(let i=0;i<4;i++)dCyl(.09,.09,1.1,0xf7d154,shuttlePad.x-5.5,0.55,shuttlePad.z-4.5+i*2.6,8);
+ dBox(.12,.12,8.2,0xd63b3b,shuttlePad.x-5.5,1.05,shuttlePad.z-.6);
+ [['لوليتا',0xe05a5a,0xffb3a7],['مريم',0xe07ab0,0xf4a7c3],['شهد ⭐',0xf0a03c,0xffe0a3]].forEach(([nm,shirt,hc],i)=>{
+  const g=person(shirt,true,hc);g.position.set(shuttlePad.x-4.2,0,shuttlePad.z-3.4+i*2.6);g.rotation.y=Math.PI/2;scene.add(g);
+  const sg=signSprite(nm);sg.scale.set(2.6,.57,1);sg.position.set(shuttlePad.x-4.2,3.1,shuttlePad.z-3.4+i*2.6);scene.add(sg);
+  colliders.push({x:shuttlePad.x-4.2,z:shuttlePad.z-3.4+i*2.6,r:.7})});}
+const shuttleFlame=new THREE.Mesh(new THREE.ConeGeometry(.95,3.4,16),new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:.9}));
+shuttleFlame.rotation.x=Math.PI;shuttleFlame.position.y=-.9;shuttleFlame.visible=false;shuttle.add(shuttleFlame);
+// خلايا العسل في الحديقة النباتية + نحل بيلف
+const bees=[];
+{for(let i=0;i<3;i++){const hx=hivePoint.x-2.4+i*2.4;
+  for(let lv=0;lv<3;lv++)dBox(1.7-lv*.22,.62,1.7-lv*.22,lv%2?0xf7d154:0xd97706,hx,.45+lv*.64,hivePoint.z);
+  dDome(.85,0x92400e,hx,2.35,hivePoint.z);colliders.push({x:hx,z:hivePoint.z,r:1.25})}
+ dSign('🍯 خلايا العسل — الحديقة النباتية',hivePoint.x,5.2,hivePoint.z,'#f7d154',10);
+ for(let i=0;i<9;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xd97706,emissiveIntensity:.5}));
+  scene.add(b);bees.push({m:b,ph:i*.7,r:2.6+(i%3)*.8,h:2.6+(i%4)*.45})}}
+// مصنع العسل: مبنى ومدخنة وبرطمانات
+{ dBox(10,6,8,'#fde68a',factoryPoint.x,3,factoryPoint.z+3);dBox(11,.7,9,0xd97706,factoryPoint.x,6.3,factoryPoint.z+3);
+  dCyl(.8,1,5.5,0x9a3412,factoryPoint.x+3.4,8.6,factoryPoint.z+4.5,14);
+  dBox(3,3.8,.3,0x7c2d12,factoryPoint.x,1.9,factoryPoint.z-.85);
+  for(let i=0;i<4;i++){dCyl(.42,.42,1,0xffb300,factoryPoint.x-3.6+i*1.15,.5,factoryPoint.z-1.8,12);
+   dCyl(.46,.46,.22,0x92400e,factoryPoint.x-3.6+i*1.15,1.1,factoryPoint.z-1.8,12)}
+  dSign('🏭 مصنع العسل — تصنيع وبرطمانات',factoryPoint.x,9.4,factoryPoint.z+3,'#fb923c',10);
+  colliders.push({x:factoryPoint.x,z:factoryPoint.z+3,r:5.6});}
+// علامة الهدف الدهبي للوب
+const econBeacon=new THREE.Group();
+{const r=new THREE.Mesh(new THREE.RingGeometry(1.7,2.15,40),new THREE.MeshBasicMaterial({color:0xf7d154,transparent:true,opacity:.95,side:THREE.DoubleSide}));
+ r.rotation.x=-Math.PI/2;r.position.y=.12;econBeacon.add(r);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.55,9,14,1,true),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false}));
+ beam.position.y=4.5;econBeacon.add(beam);
+ const sg=signSprite('🍯 هنا','#f7d154');sg.scale.set(4.2,.92,1);sg.position.y=5.6;econBeacon.add(sg);
+ econBeacon.visible=false;scene.add(econBeacon);}
+const econ={active:false,phase:'idle',coins:0,loops:0,crystals:0,honey:0,jars:0,wait:0,waitTotal:1,target:null};
+try{econ.coins=+localStorage.getItem('bashoushaCoins')||0;econ.loops=+localStorage.getItem('bashoushaLoops')||0}catch(e){}
+const econPanel=document.getElementById('econPanel'),econCoins=document.getElementById('econCoins'),
+ econTitle=document.getElementById('econTitle'),econText=document.getElementById('econText'),
+ econInv=document.getElementById('econInv'),econBar=document.getElementById('econBar'),econSteps=document.getElementById('econSteps');
+const econStepNames=['🚀 استنى دورك في محطة المكوك','🛰️ اركب المكوك وهات موارد الفضاء','🍯 خد العسل من الحديقة النباتية','🏭 وديه يتصنع واستنى','🛒 بيع البرطمانات في السوبر ماركت'];
+function econStepIdx(){return{queue:0,board:0,space:1,honey:2,factory:3,processing:3,pickup:3,sell:4,done:5}[econ.phase]??0}
+function econSave(){try{localStorage.setItem('bashoushaCoins',econ.coins);localStorage.setItem('bashoushaLoops',econ.loops)}catch(e){}}
+function econShow(title,text,frac){
+ econPanel.style.display='block';
+ econCoins.textContent=`🪙 ${econ.coins} كوين حماس`;
+ econTitle.textContent=title;econText.textContent=text;
+ econInv.innerHTML=`<span>💎 موارد فضاء ${econ.crystals}</span><span>🍯 عسل ${econ.honey}</span><span>🫙 برطمانات ${econ.jars}</span><span>🔁 لوبات خلصت ${econ.loops}</span>`;
+ econBar.style.width=Math.round(THREE.MathUtils.clamp(frac,0,1)*100)+'%';
+ const cur=econStepIdx();
+ econSteps.innerHTML=econStepNames.map((n,i)=>`${i<cur?'✅':i===cur?'👉':'⬜'} ${n}`).join('<br>')+
+  '<br><span style="opacity:.85">الكوين للحماس والتشجيع بس — مش عملة ولا وعد ربح 🌹</span>';}
+function econSetTarget(p){econ.target=p;if(p){econBeacon.position.set(p.x,0,p.z);econBeacon.visible=true}else econBeacon.visible=false}
+function econNear(p,r=4.2){return !insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&!driving&&Math.hypot(hero.position.x-p.x,hero.position.z-p.z)<r}
+function startEcon(){econ.active=true;econ.phase='queue';econ.crystals=0;econ.honey=0;econ.jars=0;econ.wait=6;econ.waitTotal=6;
+ econSetTarget(shuttlePad);
+ econShow('🚀 لوب العسل — استنى دورك','روحي محطة المكوك عند بوابة الشمال واقفي في الطابور ورا البنات لحد ما ييجي دورك. العلامة الدهبي 🍯 على الخريطة.',0);
+ document.getElementById('msg').textContent='🚀 روحي محطة المكوك واستني دورك في الطابور';
+ beep(587,.2,'triangle');}
+function econAct(){
+ if(!econ.active)return false;
+ if(econ.phase==='board'&&econNear(shuttlePad,5)){econ.phase='space';econ.wait=8;econ.waitTotal=8;econSetTarget(null);
+  hero.visible=false;shuttleFlame.visible=true;
+  econShow('🛰️ المكوك طار!','طايرين نجيب موارد من الفضاء… استني الرحلة تخلص ونرجع بالكريستال 💎',0);
+  document.getElementById('msg').textContent='🛰️ المكوك في الفضاء… بيجمع موارد';
+  beep(392,.3,'triangle');setTimeout(()=>beep(784,.35,'triangle'),250);return true}
+ if(econ.phase==='honey'&&econNear(hivePoint,5)){econ.honey=3;econ.phase='factory';econSetTarget(factoryPoint);
+  econShow('🍯 خدتي العسل!','معاكي 3 عسل من خلايا الحديقة وموارد الفضاء. وديهم مصنع العسل يتصنعوا برطمانات، وقربي واضغطي ✋ عند المصنع.',1);
+  document.getElementById('msg').textContent='🍯 ودي العسل مصنع العسل 🏭';beep(880,.2,'triangle');return true}
+ if(econ.phase==='factory'&&econNear(factoryPoint,5.2)){econ.phase='processing';econ.wait=9;econ.waitTotal=9;
+  econShow('🏭 العسل بيتصنع…','المصنع بيعبّي البرطمانات. استني شوية لحد ما يخلص، وبعدين خديهم بـ✋.',0);
+  document.getElementById('msg').textContent='🏭 استني التصنيع يخلص…';beep(523,.2,'triangle');return true}
+ if(econ.phase==='pickup'&&econNear(factoryPoint,5.2)){econ.jars=3;econ.honey=0;econ.crystals=0;econ.phase='sell';econSetTarget(marketDoor);
+  econShow('🫙 البرطمانات جاهزة!','معاكي 3 برطمانات عسل. روحي السوبر ماركت، ادخلي بـ✋، وروحي الكاشير واضغطي ✋ تبيعيهم.',1);
+  document.getElementById('msg').textContent='🛒 بيعي البرطمانات في السوبر ماركت عند الكاشير';beep(880,.2,'triangle');return true}
+ if(econ.phase==='sell'&&insideMarket&&Math.hypot(hero.position.x-cashierPoint.x,hero.position.z-cashierPoint.z)<3.6){
+  const gain=30+econ.loops*5;econ.coins+=gain;econ.loops++;econ.jars=0;econ.phase='done';econSetTarget(null);econSave();
+  econShow('🎉 بعتي البرطمانات!',`خدتي +${gain} كوين حماس 🪙 وخلصتي لوب كامل. اضغطي زرار «لوب العسل» تلعبي لوب جديد والمكافأة تكبر.`,1);
+  document.getElementById('msg').textContent=`🎉 +${gain} كوين حماس! لوب العسل خلص 🍯`;
+  beep(784,.18,'triangle');setTimeout(()=>beep(1046,.22,'triangle'),130);setTimeout(()=>beep(1318,.3,'triangle'),260);return true}
+ return false}
+function econTick(dt,t){
+ for(const b of bees){const a=t*1.7+b.ph;b.m.position.set(hivePoint.x+Math.cos(a)*b.r,b.h+Math.sin(t*5+b.ph)*.25,hivePoint.z+Math.sin(a)*b.r)}
+ if(!econ.active)return;
+ econBeacon.position.y=Math.sin(t*3)*.18;
+ if(econ.phase==='queue'){
+  if(econNear(shuttlePad,6)){econ.wait-=dt;
+   const num=Math.max(1,Math.ceil(econ.wait/2));
+   econShow('🚀 واقفة في الطابور',`دورك رقم ${num}… استني مكانك لحد ما المكوك يفضى.`,1-econ.wait/econ.waitTotal);
+   if(econ.wait<=0){econ.phase='board';
+    econShow('🎟️ جه دورك!','قربي من المكوك واضغطي ✋ تركبي وتطيري تجيبي موارد من الفضاء.',1);
+    document.getElementById('msg').textContent='🎟️ جه دورك! اضغطي ✋ عند المكوك تركبي';beep(1046,.25,'triangle')}}
+  else econShow('🚀 لوب العسل — استنى دورك','روحي محطة المكوك عند بوابة الشمال واقفي في الطابور. العلامة الدهبي 🍯 باينة في اللعبة وعلى الخريطة.',1-econ.wait/econ.waitTotal);}
+ else if(econ.phase==='space'){
+  econ.wait-=dt;const k=1-econ.wait/econ.waitTotal;
+  hero.position.set(shuttlePad.x,0,shuttlePad.z);vy=0;
+  const up=Math.sin(Math.min(k,1)*Math.PI);
+  shuttle.position.y=.35+up*26;shuttle.position.x=shuttlePad.x+Math.sin(k*Math.PI*2)*6;
+  shuttle.rotation.z=Math.sin(k*Math.PI*2)*.35;shuttleFlame.scale.y=1+Math.sin(t*22)*.35;
+  econShow('🛰️ رحلة الفضاء',k<.5?'طالعين… بنجمع كريستال وموارد من الفضاء 💎':'راجعين المدينة بالموارد… استعدي للهبوط 🚀',k);
+  if(econ.wait<=0){shuttle.position.set(shuttlePad.x,.35,shuttlePad.z);shuttle.rotation.z=0;shuttleFlame.visible=false;
+   hero.visible=true;hero.position.set(shuttlePad.x-4.2,0,shuttlePad.z+3.4);econ.crystals=3;econ.phase='honey';econSetTarget(hivePoint);
+   econShow('💎 رجعنا بالموارد!','معاكي 3 موارد فضاء. دلوقتي روحي خلايا العسل في الحديقة النباتية وقربي واضغطي ✋ تاخدي العسل.',1);
+   document.getElementById('msg').textContent='🍯 روحي خلايا العسل في الحديقة النباتية';beep(880,.25,'triangle')}}
+ else if(econ.phase==='processing'){
+  econ.wait-=dt;
+  econShow('🏭 العسل بيتصنع…',`البرطمانات بتتعبّى… فاضل ${Math.ceil(Math.max(econ.wait,0))} ثواني.`,1-econ.wait/econ.waitTotal);
+  if(econ.wait<=0){econ.phase='pickup';
+   econShow('🫙 التصنيع خلص!','قربي من مصنع العسل واضغطي ✋ تاخدي 3 برطمانات جاهزة للبيع.',1);
+   document.getElementById('msg').textContent='🫙 خدي البرطمانات من المصنع بـ✋';beep(1046,.25,'triangle')}}
+ else if(econ.phase==='sell'&&insideMarket){econBeacon.visible=false;
+  econShow('🛒 جوه السوبر ماركت','روحي الكاشير على الشمال واضغطي ✋ تبيعي 3 برطمانات وتاخدي كوين الحماس 🪙',.85)}
+}
+document.getElementById('econBtn').addEventListener('click',()=>{if(!econ.active||econ.phase==='done')startEcon();else econPanel.style.display='block'});
+document.getElementById('econClose').addEventListener('click',()=>{econPanel.style.display='none'});
+
 // التحكم: عصاية لمس + كيبورد + سحب كاميرا
 let joyX=0,joyY=0,camYaw=Math.PI,vy=0,grounded=true,score=0,wave=0;
 const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
@@ -828,6 +989,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function jump(){if(grounded&&!driving){vy=10.8;grounded=false;beep(520,.18,'triangle')}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 function act(){
+  if(econAct())return;
   if(insidePlace&&Math.hypot(hero.position.x-insidePlace.cx,hero.position.z-(insidePlace.cz+insidePlace.d/2-1))<3.6){
     const dp=insidePlace;insidePlace=null;hero.position.set(dp.door.x+dp.out.x,0,dp.door.z+dp.out.z);vy=0;
     document.getElementById('msg').textContent='طلعت من '+dp.name;beep(660,.18);return}
@@ -995,7 +1157,7 @@ function animate(){
   else if(colliders.some(c=>Math.hypot(target.x-c.x,target.z-c.z)<c.r))target.y=13;
   camera.position.lerp(target,1-Math.pow(.001,dt));
   camera.lookAt(hero.position.x,2.2,hero.position.z);
-  storyTick(t);
+  storyTick(t);econTick(dt,t);
   if((t*5|0)!==drawMap._l){drawMap._l=t*5|0;drawMap(miniCv)}
   renderer.render(scene,camera);
 }
