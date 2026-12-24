@@ -62,13 +62,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 #startScreen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 25%,rgba(56,189,248,.45),transparent 45%),linear-gradient(160deg,rgba(7,20,46,.96),rgba(76,29,149,.94));color:#fff;padding:18px}
 #startCard{width:min(94vw,560px);background:rgba(255,255,255,.12);border:2px solid #f7d154;border-radius:26px;padding:20px;box-shadow:0 18px 60px #000a;text-align:center;backdrop-filter:blur(8px)}
 #startCard h1{margin:0 0 6px;font-size:30px}#startCard p{font-weight:800;line-height:1.6;color:#e0f2fe}
-#avatarChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+#avatarChoices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0;max-height:46vh;overflow:auto;padding:2px}
 .avatarChoice{border:3px solid #ffffff66;background:rgba(255,255,255,.13);color:#fff;border-radius:18px;padding:12px 6px;font-weight:1000;font-size:16px}
 .avatarChoice.sel{border-color:#f7d154;background:rgba(247,209,84,.25);transform:scale(1.03)}
-.avatarChoice .face{display:block;font-size:34px;margin-bottom:4px}
+.avatarChoice .face{display:block;font-size:30px;margin-bottom:3px}.avatarChoice small{display:block;font-size:10px;opacity:.9}
 #playerName{width:calc(100% - 34px);border:2px solid #fff;border-radius:999px;padding:12px 16px;font-size:18px;font-weight:900;text-align:center;color:#172554;outline:none}
 #startGame{margin-top:14px;width:100%;border:2px solid #ffe27a;border-radius:999px;padding:14px;background:linear-gradient(135deg,#db2777,#7c3aed);color:#fff;font-size:20px;font-weight:1000}
-@media(max-width:700px){#livePanel{width:calc(100vw - 176px)}#chatBar{bottom:158px;width:calc(100vw - 24px)}#avatarChoices{grid-template-columns:repeat(2,1fr)}}
+#accountBtn{position:fixed;top:442px;left:10px;width:148px;padding:10px 8px;border-radius:999px;border:2px solid #fde68a;background:linear-gradient(135deg,rgba(217,119,6,.94),rgba(124,58,237,.94));color:#fff;font-weight:900;z-index:7;box-shadow:0 4px 18px #0007}
+#accountPanel,#botPanel{position:fixed;top:104px;right:10px;width:min(58vw,380px);max-height:74vh;overflow:auto;z-index:18;display:none;background:linear-gradient(160deg,rgba(30,27,75,.97),rgba(6,40,32,.97));border:2px solid #fde68a;border-radius:20px;color:#fff;padding:12px 14px;box-shadow:0 12px 42px #000b}
+#accountPanel h3,#botPanel h3{margin:5px 0 8px;color:#fde68a}#accountPanel .row,#botPanel .row{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+#accountPanel .chip,#botPanel .chip{background:#ffffff22;border-radius:999px;padding:5px 9px;font-weight:900;font-size:13px}
+#accountPanel button,#botPanel button{border:2px solid #fde68a;background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:9px 10px;font-weight:900}
+#accountClose,#botClose{float:left;border-color:#fff!important;background:#d63b3b!important;width:32px;height:32px;border-radius:50%!important;padding:0!important}
+.miniAvatar{width:52px;height:52px;font-size:24px!important;padding:4px!important}.miniAvatar.sel{background:rgba(247,209,84,.4)!important;border-color:#f7d154!important}
+#botAction{width:100%;font-size:22px;padding:16px!important;background:linear-gradient(135deg,#db2777,#7c3aed)!important}
+#botBarWrap{height:14px;background:#ffffff2b;border-radius:999px;overflow:hidden;margin:10px 0}#botBar{height:100%;width:0;background:linear-gradient(90deg,#f7d154,#4ade80);transition:width .2s}
+#startCard{max-height:92vh;overflow:auto}
+@media(max-width:700px){#livePanel,#accountPanel,#botPanel{width:calc(100vw - 176px)}#chatBar{bottom:158px;width:calc(100vw - 24px)}#avatarChoices{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:620px){#accountBtn{top:430px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pill">🌹 BASHOSHA CITY 205×205 — ARCH-001</div><div class="pill" id="score">💙 0 / 8</div></div>
@@ -81,7 +92,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <div>06 🌳 الحديقة النباتية — قناة مية وجسر وصوبة</div><div>07 🏢 مكتب العمدة — رمشة وأعمدة وقبة</div><div>08 🏬 السوق — مول باشوشا وأكشاك</div>
 <div>09 🧒 BSH-LOC-CHD01 حديقة الأطفال — زحليقة ومراجيح</div><div>10 📖 BSH-LOC-LIB01 مكتبة الحكاية</div>
 <div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف الكريستال</div>
-<div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس — ادخلها بـ✋</div><div>🌿 BSH-LOC-MER01 شرفة التراث — ادخلها بـ✋</div><div>🚪 كل الأماكن بتتفتح بـ✋: مدرسة ومكتبة واستوديو وعمدة وأطفال وأرشيف</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
+<div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس — ادخلها بـ✋</div><div>🌿 BSH-LOC-MER01 شرفة التراث — ادخلها بـ✋</div><div>🚪 كل الأماكن بتتفتح بـ✋: مدرسة ومكتبة واستوديو وعمدة وأطفال وأرشيف</div><div>🤖 مكاتب ذكريات البوتات تحت: W-Coin ⚔️ ألفا 🥊 الطائر 🐦 Notcoin 🪙 Hamster 🐹 Catizen 🐱 DOGS 🐶 CATS 🐈</div><div>👤 حسابك وكودك الفريد وأرضك واستوديوك من زرار حسابي</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
 <button id="storyBtn">🎬 الحلقة 1 — الفيلم</button>
 <button id="econBtn">🚀🍯 لوب العسل</button>
 <div id="econPanel" aria-live="polite">
@@ -102,13 +113,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 </div>
 
 <button id="liveBtn">🎒 الخزنة والتبادل</button>
+<button id="accountBtn">👤 حسابي</button>
+<div id="accountPanel" aria-live="polite"><button id="accountClose">×</button><h3>👤 حساب اللاعب</h3><div id="accountBody"></div></div>
+<div id="botPanel" aria-live="polite"><button id="botClose">×</button><div id="botBody"></div></div>
 <div id="livePanel" aria-live="polite"><button id="liveClose">×</button><h3>🎒 شنطتك وخزنتك</h3><div id="liveBody"></div></div>
 <div id="chatBar"><input id="chatInput" maxlength="60" placeholder="💬 اكتب كلامك… هيطلع بلونة فوقك"><button id="chatSend">ابعت</button></div>
 <div id="startScreen"><div id="startCard">
 <h1>🌹 مدينة باشوشا الحية</h1>
-<p>اختار أفاتار حلو واسمك، وادخل قابل صحابك في أماكن معروفة. الكوين هنا للحماس والتشجيع بس 🪙</p>
-<div id="avatarChoices"></div>
+<p>سجّل اسمك الأول، وبعدين اختار وشّك من 30 أفاتار بلبسهم. كل شخصية ليها كود فريد ما يتنسخش. الكوين هنا للحماس والتشجيع بس 🪙</p>
 <input id="playerName" maxlength="18" placeholder="اسمك في المدينة">
+<div id="avatarChoices"></div>
 <button id="startGame">ادخل المدينة ▶</button>
 </div></div>
 <div id="joy"><div id="knob"></div></div>
@@ -215,19 +229,22 @@ for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=new 
 function person(shirt,hijab,hijabColor=0xc9a7eb){
   const g=new THREE.Group();
   const mat=c=>new THREE.MeshStandardMaterial({color:c});
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,6,14),mat(shirt));body.position.y=1.15;body.castShadow=true;g.add(body);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,6,14),mat(shirt));body.position.y=1.15;body.castShadow=true;body.userData.part='shirt';g.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.38,18,14),mat(0xf2c49b));head.position.y=2.05;head.castShadow=true;g.add(head);
   for(const ex of[-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),mat(0x2a1c14));eye.position.set(ex,2.1,.35);g.add(eye);
     const cheek=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0xf2a0a0));cheek.position.set(ex*1.9,1.96,.31);cheek.scale.z=.45;g.add(cheek)}
   const smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,8,16,Math.PI),mat(0x9a4a3a));
   smile.position.set(0,1.97,.35);smile.rotation.z=Math.PI;g.add(smile);
-  if(hijab){const h=new THREE.Mesh(new THREE.SphereGeometry(.46,18,14),mat(hijabColor));h.position.set(0,2.14,-.17);h.scale.set(1,1.12,.92);h.castShadow=true;g.add(h);
-    const drape=new THREE.Mesh(new THREE.ConeGeometry(.58,.95,16),mat(hijabColor));drape.position.y=1.62;g.add(drape)}
-  else{const hair=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12,0,Math.PI*2,0,Math.PI*.55),mat(0x3a2a1c));hair.position.y=2.1;g.add(hair)}
+  const cover=new THREE.Group();
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.46,18,14),mat(hijabColor));h.position.set(0,2.14,-.17);h.scale.set(1,1.12,.92);h.castShadow=true;h.userData.part='cover';cover.add(h);
+  const drape=new THREE.Mesh(new THREE.ConeGeometry(.58,.95,16),mat(hijabColor));drape.position.y=1.62;drape.userData.part='cover';cover.add(drape);
+  cover.visible=!!hijab;g.add(cover);g.userData.cover=cover;
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12,0,Math.PI*2,0,Math.PI*.55),mat(hijab?0x3a2a1c:hijabColor));
+  hair.position.y=2.1;hair.userData.part='hair';hair.visible=!hijab;g.add(hair);g.userData.hair=hair;
   const limbs={};
   for(const[side,sx]of[['L',-1],['R',1]]){
     const arm=new THREE.Group();arm.position.set(sx*.5,1.55,0);
-    const am=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,10),mat(shirt));am.position.y=-.38;am.castShadow=true;arm.add(am);g.add(arm);limbs['arm'+side]=arm;
+    const am=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,10),mat(shirt));am.position.y=-.38;am.castShadow=true;am.userData.part='shirt';arm.add(am);g.add(arm);limbs['arm'+side]=arm;
     const leg=new THREE.Group();leg.position.set(sx*.2,.72,0);
     const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,4,10),mat(0x3a4a6b));lm.position.y=-.36;lm.castShadow=true;leg.add(lm);g.add(leg);limbs['leg'+side]=leg;
   }
@@ -1097,11 +1114,15 @@ const friend=stationaryPerson('تيتو ⭐',0x2563eb,0x93c5fd,friendPoint.x,fri
   colliders.push({x:vaultPoint.x,z:vaultPoint.z,r:5.6});}
 // مخزون وخزنة بليمت
 const ITEMS={egg:['🥚','بيض'],wood:['🪵','خشب'],gift:['🎁','هدية'],jar:['🫙','برطمان عسل']};
-const live={name:'انجي 🌹',avatar:0,bag:{egg:0,wood:0,gift:0,jar:0},vault:{egg:0,wood:0,gift:0,jar:0},bagLimit:6,vaultLimit:8};
+const live={name:'انجي 🌹',avatar:0,code:'',clothes:0,land:false,studio:false,missions:{},bots:{},bag:{egg:0,wood:0,gift:0,jar:0},vault:{egg:0,wood:0,gift:0,jar:0},bagLimit:6,vaultLimit:8};
 try{const saved=JSON.parse(localStorage.getItem('bashoushaLive')||'null');if(saved){live.name=saved.name||live.name;live.avatar=saved.avatar||0;
+ live.code=saved.code||'';live.clothes=saved.clothes||0;live.land=!!saved.land;live.studio=!!saved.studio;
+ live.missions=saved.missions||{};live.bots=saved.bots||{};live.registered=!!saved.registered;
  Object.assign(live.bag,saved.bag||{});Object.assign(live.vault,saved.vault||{})}}catch(e){}
+function makeCode(){const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='BSH-';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
+if(!live.code)live.code=makeCode();
 const total=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
-function liveSave(){try{localStorage.setItem('bashoushaLive',JSON.stringify({name:live.name,avatar:live.avatar,bag:live.bag,vault:live.vault}))}catch(e){}}
+function liveSave(){try{localStorage.setItem('bashoushaLive',JSON.stringify({name:live.name,avatar:live.avatar,code:live.code,clothes:live.clothes,land:live.land,studio:live.studio,missions:live.missions,bots:live.bots,registered:!!live.registered,bag:live.bag,vault:live.vault}))}catch(e){}}
 function liveMsg(t){document.getElementById('msg').textContent=t}
 function addItem(kind,n=1){const space=live.bagLimit-total(live.bag);const add=Math.max(0,Math.min(n,space));
  live.bag[kind]+=add;liveSave();renderLive();
@@ -1138,30 +1159,143 @@ document.getElementById('livePanel').addEventListener('click',e=>{
 });
 document.getElementById('liveBtn').addEventListener('click',()=>{renderLive();document.getElementById('livePanel').style.display='block';beep(660,.14)});
 document.getElementById('liveClose').addEventListener('click',()=>document.getElementById('livePanel').style.display='none');
-// شاشة بداية: اختيار أفاتار واسم
-const avatarDefs=[
- ['انجي 🌹','👧🏽',0x7a5fd0,0xc9a7eb],['مريم','👧🏻',0xe07ab0,0xf4a7c3],['رمشة','👩🏽',0x3a5a8a,0x8fb8e8],
- ['لوليتا','👧🏼',0xe05a5a,0xffb3a7],['شهد ⭐','🧒🏽',0xf0a03c,0xffe0a3],['بطل المدينة','🦸🏽',0x059669,0xa7f3d0]];
+// شاشة بداية: تسجيل غريب — اسم ثم 30 وش بلبسهم وكود فريد
+const avatarFaces=['👧🏽','👧🏻','👩🏽','👧🏼','🧒🏽','🦸🏽','👦🏽','👦🏻','🧑🏽','👩🏻','👨🏽','👱‍♀️','🧕🏽','🧕🏻','👩‍🦱','👨‍🦱','👩‍🦰','👨‍🦰','🧑‍🎨','🧑‍🚀','👸🏽','🤴🏽','🧑‍🌾','🧑‍🍳','🧑‍🎤','🦸‍♀️','🦹🏽','🧙🏽','🧚🏽','🐊'];
+const avatarNames=['انجي 🌹','مريم','رمشة','لوليتا','شهد ⭐','بطل المدينة','يوسف','عمر','نور','سارة','كريم','ليلى','حجاب لافندر','حجاب وردي','شعر كيرلي','بطل كيرلي','شعر أحمر','فنان','رسامة','رائد فضاء','أميرة','أمير','فلاحة','طباخ','مغني','بطلة خارقة','نينجا','ساحر الحكاية','جنية الوردة','باشوشا 🐊'];
+const shirtPalette=[0x7a5fd0,0xe07ab0,0x3a5a8a,0xe05a5a,0xf0a03c,0x059669,0x2563eb,0xdb2777,0x0ea5e9,0x84cc16];
+const coverPalette=[0xc9a7eb,0xf4a7c3,0x8fb8e8,0xffb3a7,0xffe0a3,0xa7f3d0,0x93c5fd,0xfda4af,0x7dd3fc,0xbef264];
+const avatarDefs=avatarFaces.map((face,i)=>[avatarNames[i],face,shirtPalette[i%10],coverPalette[(i*3)%10],i%3!==2]);
 let selectedAvatar=Math.min(live.avatar,avatarDefs.length-1);
 const choicesEl=document.getElementById('avatarChoices');
-avatarDefs.forEach(([label,face],i)=>{const b=document.createElement('button');b.className='avatarChoice'+(i===selectedAvatar?' sel':'');
- b.innerHTML=`<span class="face">${face}</span>${label}`;b.addEventListener('click',()=>{selectedAvatar=i;
+avatarDefs.forEach(([label,face,shirt,cover,hijab],i)=>{const b=document.createElement('button');b.className='avatarChoice'+(i===selectedAvatar?' sel':'');
+ const hex=n=>'#'+n.toString(16).padStart(6,'0');
+ b.innerHTML=`<span class="face">${face}</span>${label}<small>${hijab?'🧕 حجاب':'💇 شعر'} · <span style="color:${hex(shirt)}">⬤</span><span style="color:${hex(cover)}">⬤</span></small>`;
+ b.addEventListener('click',()=>{selectedAvatar=i;
   choicesEl.querySelectorAll('.avatarChoice').forEach((x,j)=>x.classList.toggle('sel',j===i));beep(880,.12)});choicesEl.appendChild(b)});
 document.getElementById('playerName').value=live.name.replace(/ 🌹| ⭐/g,'');
 const heroSign=nameSprite(live.name);const heroBubble=bubbleSprite('');let heroBubbleUntil=0;
-hero.userData.shirt=0x7a5fd0;hero.userData.hijab=0xc9a7eb;
-function applyAvatar(i){const def=avatarDefs[i];const oldShirt=hero.userData.shirt,oldHijab=hero.userData.hijab;
- hero.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){const hex=o.material.color.getHex();
-  if(hex===oldShirt)o.material.color.setHex(def[2]);else if(hex===oldHijab)o.material.color.setHex(def[3])}});
- hero.userData.shirt=def[2];hero.userData.hijab=def[3];live.avatar=i}
+const clothesPalette=[null,0xdb2777,0x059669,0xf59e0b,0x2563eb,0x7c3aed,0xdc2626,0x0ea5e9];
+function applyAvatar(i){const def=avatarDefs[i];live.avatar=i;selectedAvatar=i;
+ const shirt=clothesPalette[live.clothes]||def[2];
+ hero.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){
+  if(o.userData.part==='shirt')o.material.color.setHex(shirt);
+  if(o.userData.part==='cover'||o.userData.part==='hair')o.material.color.setHex(def[3])}});
+ if(hero.userData.cover)hero.userData.cover.visible=def[4];
+ if(hero.userData.hair)hero.userData.hair.visible=!def[4];
+ hero.userData.shirt=shirt;hero.userData.hijab=def[3]}
 applyAvatar(selectedAvatar);
 document.getElementById('startGame').addEventListener('click',()=>{
  const nm=document.getElementById('playerName').value.trim()||avatarDefs[selectedAvatar][0];
- live.name=nm;applyAvatar(selectedAvatar);heroSign.userData.setText(nm);liveSave();renderLive();
+ if(nm!==live.name&&live.registered)live.code=makeCode();
+ live.name=nm;live.registered=true;applyAvatar(selectedAvatar);heroSign.userData.setText(nm);liveSave();renderLive();renderAccount();
  document.getElementById('startScreen').style.display='none';
- liveMsg(`أهلًا ${nm} 🌹 قابل صحابك عند السوبر ماركت، وروح مزرعة الفراخ والمسرح والخزنة`);
+ liveMsg(`أهلًا ${nm} 🌹 كودك الفريد ${live.code} — قابل صحابك عند السوبر ماركت، وحسابك في زرار 👤 حسابي`);
  heroBubble.userData.setText(`أنا ${nm} 🌹`);heroBubbleUntil=performance.now()/1000+4;beep(784,.18,'triangle');
 });
+
+// ===== 👤 حساب اللاعب: مهمات ولبس وأرض واستوديو =====
+const landPlot=new THREE.Group(),studioPlot=new THREE.Group();
+{ const pad=dBox(12,.25,10,0x84cc16,-52,.12,44);landPlot.add(pad);scene.remove(pad);
+  const fence=dBox(12,.8,.25,0xa8763e,-52,.6,39.2);landPlot.add(fence);scene.remove(fence);
+  const sg=dSign('🏡 أرض اللاعب',-52,4,44,'#bef264',8);landPlot.add(sg);scene.remove(sg);
+  landPlot.visible=live.land;scene.add(landPlot);
+  const base=dBox(11,5,9,'#c7d2fe',52,2.5,44);studioPlot.add(base);scene.remove(base);
+  const roof=dBox(12,.6,10,0x7c3aed,52,5.3,44);studioPlot.add(roof);scene.remove(roof);
+  const sg2=dSign('🎬 استوديو اللاعب',52,8,44,'#c4b5fd',9);studioPlot.add(sg2);scene.remove(sg2);
+  studioPlot.visible=live.studio;scene.add(studioPlot);
+  places.push({n:'🏡 أرض اللاعب',icon:'🏡',x:-52,z:44,c:'#bef264'},{n:'🎬 استوديو اللاعب',icon:'🎬',x:52,z:44,c:'#c4b5fd'});}
+const missionDefs=[
+ ['egg','🥚 اجمع بيض من المزرعة',()=>live.bag.egg+live.vault.egg>0,10],
+ ['honey','🍯 خلّص لوب عسل واحد',()=>econ.loops>0,25],
+ ['bot','🤖 العب لعبة في مكتب بوت',()=>Object.values(live.bots).some(b=>b.wins>0),20],
+ ['gift','🎁 خد هدية حفلة المسرح',()=>live.bag.gift+live.vault.gift>0,15],
+ ['land','🏡 اشتري حتة أرض',()=>live.land,30],
+ ['studio','🎬 اشتري استوديو',()=>live.studio,50]];
+function renderAccount(){
+ const body=document.getElementById('accountBody');if(!body)return;
+ const def=avatarDefs[live.avatar];
+ const chips=obj=>Object.entries(ITEMS).map(([k,[icon,label]])=>`<span class="chip">${icon} ${label} ${obj[k]}</span>`).join('');
+ const missions=missionDefs.map(([id,label,check,reward])=>{
+  const done=live.missions[id],ready=!done&&check();
+  return `<div class="row"><span class="chip">${done?'✅':ready?'🎉':'⬜'} ${label} · +${reward} 🪙</span>${ready?`<button data-acc="mission:${id}">استلم</button>`:''}</div>`}).join('');
+ const minis=avatarDefs.map((d,i)=>`<button class="miniAvatar${i===live.avatar?' sel':''}" data-acc="avatar:${i}" title="${d[0]}">${d[1]}</button>`).join('');
+ body.innerHTML=`<div style="font-size:20px;font-weight:1000">${def[1]} ${live.name}</div>
+ <div class="row"><span class="chip">🔑 كودك الفريد: ${live.code}</span><span class="chip">🪙 ${econ.coins} كوين حماس</span></div>
+ <div class="row"><span class="chip">🍯 لوبات عسل ${econ.loops}</span><span class="chip">🎒 شنطة ${total(live.bag)}/${live.bagLimit}</span><span class="chip">🔐 خزنة ${total(live.vault)}/${live.vaultLimit}</span></div>
+ <h3>🎯 مهماتي</h3>${missions}
+ <h3>👕 غيّر لبسك وأفاتارك</h3>
+ <div class="row"><button data-acc="clothes">👕 غيّر لون اللبس</button><button data-acc="rename">✏️ غيّر اسمي</button></div>
+ <div class="row">${minis}</div>
+ <h3>🏡 ملكي في المدينة</h3>
+ <div class="row"><span class="chip">${live.land?'✅ عندك حتة أرض 🏡':'🏡 أرض بـ100 🪙'}</span>${live.land?'':'<button data-acc="buyLand">اشتري الأرض</button>'}</div>
+ <div class="row"><span class="chip">${live.studio?'✅ عندك استوديو 🎬':'🎬 استوديو بـ200 🪙'}</span>${live.studio?'':'<button data-acc="buyStudio">اشتري الاستوديو</button>'}</div>
+ <h3>🎒 مخزوني</h3><div class="row">${chips(live.bag)}</div>
+ <p style="font-weight:800;line-height:1.6">الكوين للحماس والتشجيع بس — مش عملة ولا وعد ربح 🪙</p>`;
+}
+document.getElementById('accountPanel').addEventListener('click',e=>{
+ const a=e.target.dataset&&e.target.dataset.acc;if(!a)return;
+ if(a.startsWith('avatar:')){applyAvatar(+a.split(':')[1]);liveMsg(`👤 بقى أفاتارك ${avatarDefs[live.avatar][1]} ${avatarDefs[live.avatar][0]}`)}
+ if(a==='clothes'){live.clothes=(live.clothes+1)%clothesPalette.length;applyAvatar(live.avatar);liveMsg('👕 غيّرت لون لبسك')}
+ if(a==='rename'){document.getElementById('accountPanel').style.display='none';document.getElementById('startScreen').style.display='flex';return}
+ if(a.startsWith('mission:')){const m=missionDefs.find(x=>x[0]===a.split(':')[1]);
+  if(m&&!live.missions[m[0]]&&m[2]()){live.missions[m[0]]=true;econ.coins+=m[3];econSave();liveMsg(`🎉 مهمة خلصت! +${m[3]} كوين حماس`)}}
+ if(a==='buyLand'){if(econ.coins>=100){econ.coins-=100;live.land=true;landPlot.visible=true;econSave();liveMsg('🏡 مبروك! بقت عندك حتة أرض في المدينة')}else liveMsg('🪙 الأرض محتاجة 100 كوين حماس — العب لوب العسل ومكاتب البوتات')}
+ if(a==='buyStudio'){if(econ.coins>=200){econ.coins-=200;live.studio=true;studioPlot.visible=true;econSave();liveMsg('🎬 مبروك! بقى عندك استوديو في المدينة')}else liveMsg('🪙 الاستوديو محتاج 200 كوين حماس')}
+ liveSave();renderAccount();renderLive();beep(760,.14,'triangle');
+});
+document.getElementById('accountBtn').addEventListener('click',()=>{renderAccount();document.getElementById('accountPanel').style.display='block';beep(660,.14)});
+document.getElementById('accountClose').addEventListener('click',()=>document.getElementById('accountPanel').style.display='none');
+renderAccount();
+
+// ===== 🤖 مكاتب ذكريات بوتات تليجرام — ألعاب صغيرة جوه المدينة =====
+const botDefs=[
+ {id:'wcoin',name:'W-Coin',logo:'⚔️',game:'حرب سيوف',action:'⚔️ اضرب بالسيف!',goal:10,reward:20,color:0x2563eb,desc:'اضرب الخصم بالسيف لحد ما يقع.'},
+ {id:'alpha',name:'ألفا كوين',logo:'🥊',game:'ملاكمة',action:'🥊 لكمه!',goal:12,reward:20,color:0xdc2626,desc:'الكم بسرعة واكسب الجولة.'},
+ {id:'bird',name:'الطائر',logo:'🐦',game:'طائر يترقى',action:'🐦 درّب الطائر!',goal:8,reward:18,color:0x0ea5e9,desc:'درّب طائرك وكل تدريبة ترفع مستواه.'},
+ {id:'notcoin',name:'Notcoin',logo:'🪙',game:'نقر العملة',action:'👆 انقر!',goal:20,reward:15,color:0xf59e0b,desc:'انقر العملة الذهبية زي زمان.'},
+ {id:'hamster',name:'Hamster',logo:'🐹',game:'هامستر المدير',action:'🐹 شغّل الهامستر!',goal:15,reward:18,color:0x92400e,desc:'شغّل الهامستر واجمع كوين حماس.'},
+ {id:'catizen',name:'Catizen',logo:'🐱',game:'دمج القطط',action:'🐱 ادمج قطتين!',goal:8,reward:18,color:0xe07ab0,desc:'كل دمج يطلع قطة أكبر.'},
+ {id:'dogs',name:'DOGS',logo:'🐶',game:'اجمع العضم',action:'🦴 اجمع عضمة!',goal:10,reward:15,color:0x78716c,desc:'اجمع العضم للكلب الصاحب.'},
+ {id:'cats',name:'CATS',logo:'🐈',game:'اجمع السمك',action:'🐟 اجمع سمكة!',goal:10,reward:15,color:0x7c3aed,desc:'اجمع السمك للقطط.'}];
+const botOffices=[];
+botDefs.forEach((b,i)=>{
+ const x=-49+i*14,z=58;
+ dBox(9,5.5,6,'#1e293b',x,2.75,z);
+ dBox(10,.6,7,b.color,x,5.8,z);
+ const door=dBox(2.4,3.4,.3,0xf7d154,x,1.7,z-3.1);
+ const logoSign=dSign(`${b.logo} ${b.name}`,x,8,z,'#fde68a',9);
+ const gameSign=dSign(`🎮 ${b.game} ✋`,x,6.9,z-1,'#7dd3fc',8);
+ colliders.push({x,z,r:4.2});
+ places.push({n:`${b.logo} مكتب ${b.name}`,icon:b.logo,x,z:z-4,c:'#fde68a'});
+ botOffices.push({...b,x,z:z-4});
+ if(!live.bots[b.id])live.bots[b.id]={progress:0,wins:0};
+});
+let currentBot=null;
+function renderBot(){
+ const body=document.getElementById('botBody');if(!body||!currentBot)return;
+ const st=live.bots[currentBot.id];
+ body.innerHTML=`<h3>${currentBot.logo} مكتب ${currentBot.name} — ${currentBot.game}</h3>
+ <p style="font-weight:800;line-height:1.6">${currentBot.desc}<br>ذكريات بوتات تليجرام جوه مدينتنا — الكوين للحماس بس، مش عملة ولا وعد ربح 🪙</p>
+ <div class="row"><span class="chip">🎯 ${st.progress} / ${currentBot.goal}</span><span class="chip">🏆 مرات الفوز ${st.wins}</span><span class="chip">🪙 ${econ.coins}</span></div>
+ <div id="botBarWrap"><div id="botBar" style="width:${Math.min(100,st.progress/currentBot.goal*100)}%"></div></div>
+ <button id="botAction">${currentBot.action}</button>`;
+ document.getElementById('botAction').addEventListener('click',()=>{
+  st.progress++;beep(700+st.progress*25,.1,'triangle');
+  if(st.progress>=currentBot.goal){st.progress=0;st.wins++;
+   const gain=st.wins===1?currentBot.reward:Math.ceil(currentBot.reward/2);
+   econ.coins+=gain;econSave();
+   liveMsg(`🏆 كسبت في ${currentBot.name}! +${gain} كوين حماس`);
+   heroBubble.userData.setText(`كسبت ${currentBot.logo}🏆`);heroBubbleUntil=performance.now()/1000+3;beep(1046,.22,'triangle');}
+  liveSave();renderBot();renderAccount();renderLive();});
+}
+function botAct(){
+ for(const b of botOffices){if(liveNear(b,5)){currentBot=b;renderBot();
+  document.getElementById('botPanel').style.display='block';
+  liveMsg(`${b.logo} مكتب ${b.name} — ${b.game}. العب من اللوحة!`);beep(760,.15,'triangle');return true}}
+ return false;
+}
+document.getElementById('botClose').addEventListener('click',()=>document.getElementById('botPanel').style.display='none');
+
 // شات خفيف وبلونة فوق البطل
 function sendChat(){const input=document.getElementById('chatInput');const txt=input.value.trim();if(!txt)return;
  input.value='';heroBubble.userData.setText(txt);heroBubbleUntil=performance.now()/1000+5;beep(980,.12);
@@ -1173,6 +1307,7 @@ document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='
 function liveNear(p,r=4.5){return !insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&!driving&&Math.hypot(hero.position.x-p.x,hero.position.z-p.z)<r}
 function openLive(msg){renderLive();document.getElementById('livePanel').style.display='block';if(msg)liveMsg(msg);beep(760,.15,'triangle');return true}
 function liveAct(){
+ if(typeof botAct==='function'&&botAct())return true;
  if(liveNear({x:farmPoint.x,z:farmPoint.z+2},5)){
   if(eggsReady<=0){liveMsg('🐔 الفراخ لسه بتبيض… استنى شوية وارجع');beep(440,.15);return true}
   const got=addItem('egg',eggsReady);eggsReady-=got;eggMeshes.forEach((e,i)=>e.visible=i<eggsReady);
