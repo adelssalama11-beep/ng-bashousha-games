@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مدينة باشوشا 3D — الوردة الزرقاء</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,sans-serif;touch-action:none}
+#c{position:fixed;inset:0}
+#hud{position:fixed;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.pill{background:rgba(20,30,60,.55);color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;backdrop-filter:blur(4px)}
+#joy{position:fixed;bottom:26px;left:26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);z-index:5}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
+.btn{position:fixed;bottom:34px;width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(70,110,255,.45);color:#fff;font-size:30px;z-index:5}
+#jump{right:26px}#act{right:112px;bottom:96px;background:rgba(255,120,180,.45)}
+#msg{position:fixed;top:64px;right:0;left:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 8px #0008;z-index:5;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div class="pill">🌹 مدينة باشوشا 3D</div><div class="pill" id="score">💙 0 / 8</div></div>
+<div id="msg">اجمع 8 وردات زرقا حوالين النافورة</div>
+<div id="joy"><div id="knob"></div></div>
+<button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+// مدينة باشوشا 3D على محرك Three.js (MIT) — بديل خفيف عن Coastline التقيل (TypeScript+Vite+Rapier+سيرفر)
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,60,160);
+const camera=new THREE.PerspectiveCamera(60,1,.1,300);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x4a7c59,.95));
+const sun=new THREE.DirectionalLight(0xfff2d9,1.9);sun.position.set(30,45,20);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+
+// خامات مرسومة برمجيًا (من غير ملفات خارجية)
+function tex(draw,w=256,h=256){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+const grassTex=tex((g,w,h)=>{g.fillStyle='#5da85f';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`hsl(${110+Math.random()*30},45%,${28+Math.random()*22}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,5)}});
+grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(24,24);
+const roadTex=tex((g,w,h)=>{g.fillStyle='#3c4048';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.fillStyle='#f7d154';g.fillRect(w/2-4,0,8,42);g.fillRect(w/2-4,86,8,42);g.fillRect(w/2-4,172,8,42);g.fillStyle='#e8e8e8';g.fillRect(6,0,5,h);g.fillRect(w-11,0,5,h)});
+roadTex.wrapS=roadTex.wrapT=THREE.RepeatWrapping;
+function buildingTex(base){return tex((g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let y=18;y<h-30;y+=42)for(let x=16;x<w-30;x+=42){g.fillStyle=Math.random()<.35?'#ffe9a3':'#bfe3ff';g.fillRect(x,y,26,30);g.strokeStyle='rgba(0,0,0,.25)';g.strokeRect(x,y,26,30)}})}
+
+// الأرض والطرق والميدان
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({map:grassTex}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function road(w,l,x,z,rot){const t=roadTex.clone();t.needsUpdate=true;t.repeat.set(1,l/10);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),new THREE.MeshStandardMaterial({map:t}));m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.02,z);m.receiveShadow=true;scene.add(m)}
+road(10,150,0,0,0);road(10,150,0,0,Math.PI/2);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(13,40),new THREE.MeshStandardMaterial({color:0xd9c7a7}));
+plaza.rotation.x=-Math.PI/2;plaza.position.y=.04;plaza.receiveShadow=true;scene.add(plaza);
+
+// النافورة والوردة الزرقاء
+const fountain=new THREE.Group();
+const basin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.6,1,28),new THREE.MeshStandardMaterial({color:0xb8c4cc}));
+basin.position.y=.5;basin.castShadow=basin.receiveShadow=true;fountain.add(basin);
+const water=new THREE.Mesh(new THREE.CircleGeometry(3.8,28),new THREE.MeshStandardMaterial({color:0x3fa7ff,transparent:true,opacity:.85}));
+water.rotation.x=-Math.PI/2;water.position.y=1.02;fountain.add(water);
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,2.6,8),new THREE.MeshStandardMaterial({color:0x2e7d32}));
+stem.position.y=2.2;fountain.add(stem);
+const rose=new THREE.Group();
+for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),new THREE.MeshStandardMaterial({color:0x2f6bff,emissive:0x123a99,emissiveIntensity:.5}));const a=i/8*Math.PI*2;p.position.set(Math.cos(a)*.65,0,Math.sin(a)*.65);p.scale.y=.55;rose.add(p)}
+const heart=new THREE.Mesh(new THREE.SphereGeometry(.55,14,12),new THREE.MeshStandardMaterial({color:0x7fb2ff,emissive:0x2f6bff,emissiveIntensity:.7}));rose.add(heart);
+rose.position.y=3.9;fountain.add(rose);scene.add(fountain);
+
+// المباني
+const colliders=[{x:0,z:0,r:5}];
+const colors=['#e8b4a0','#a8c8e8','#f2d492','#c3e2b8','#e6c8e8','#f4f0e6','#d9a05b','#9fb8d8'];
+let bi=0;
+for(const sx of[-1,1])for(const sz of[-1,1])for(let i=0;i<5;i++){
+  const w=7+((bi*37)%5),d=7+((bi*53)%5),h=8+((bi*29)%16);
+  const x=sx*(15+(i%3)*13),z=sz*(15+Math.floor(i/3)*16+(i%2)*4);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:buildingTex(colors[bi%colors.length])}));
+  b.position.set(x,h/2,z);b.castShadow=b.receiveShadow=true;scene.add(b);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,2.4,4),new THREE.MeshStandardMaterial({color:0x8a4b3a}));
+  roof.position.set(x,h+1.2,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
+  colliders.push({x,z,r:Math.max(w,d)*.62});bi++;
+}
+// الشجر والكلوبات والسحاب
+function tree(x,z,s=1){const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.32*s,2.2*s,8),new THREE.MeshStandardMaterial({color:0x7a4a2b}));trunk.position.y=1.1*s;trunk.castShadow=true;g.add(trunk);
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.SphereGeometry((1.5-i*.32)*s,14,12),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.33,.5,.3+i*.06)}));c.position.y=(2.6+i*.85)*s;c.castShadow=true;g.add(c)}
+  g.position.set(x,0,z);scene.add(g);colliders.push({x,z,r:.7})}
+for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=17+(i%4)*9;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)>7&&Math.abs(z)>7)tree(x,z,.9+(i%3)*.25)}
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*11.5,z=Math.sin(a)*11.5;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.4,6),new THREE.MeshStandardMaterial({color:0x444a52}));pole.position.set(x,1.7,z);scene.add(pole);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshStandardMaterial({color:0xfff3b0,emissive:0xffd95e,emissiveIntensity:.8}));bulb.position.set(x,3.5,z);scene.add(bulb)}
+const clouds=[];
+for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*2,12,10),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.92}));s.position.set(j*2.4-3.6,Math.random(),Math.random()*2);s.scale.y=.55;g.add(s)}g.position.set(-70+Math.random()*140,26+Math.random()*10,-70+Math.random()*140);scene.add(g);clouds.push(g)}
+
+// الشخصيات
+function person(shirt,hijab){
+  const g=new THREE.Group();
+  const mat=c=>new THREE.MeshStandardMaterial({color:c});
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,6,14),mat(shirt));body.position.y=1.15;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,18,14),mat(0xf2c49b));head.position.y=2.05;head.castShadow=true;g.add(head);
+  if(hijab){const h=new THREE.Mesh(new THREE.SphereGeometry(.46,18,14),mat(0xc9a7eb));h.position.set(0,2.12,-.07);h.scale.set(1,1.12,1);h.castShadow=true;g.add(h);
+    const drape=new THREE.Mesh(new THREE.ConeGeometry(.58,.95,16),mat(0xb794e0));drape.position.y=1.62;g.add(drape)}
+  else{const hair=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12,0,Math.PI*2,0,Math.PI*.55),mat(0x3a2a1c));hair.position.y=2.1;g.add(hair)}
+  const limbs={};
+  for(const[side,sx]of[['L',-1],['R',1]]){
+    const arm=new THREE.Group();arm.position.set(sx*.5,1.55,0);
+    const am=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,10),mat(shirt));am.position.y=-.38;am.castShadow=true;arm.add(am);g.add(arm);limbs['arm'+side]=arm;
+    const leg=new THREE.Group();leg.position.set(sx*.2,.72,0);
+    const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,4,10),mat(0x3a4a6b));lm.position.y=-.36;lm.castShadow=true;leg.add(lm);g.add(leg);limbs['leg'+side]=leg;
+  }
+  g.userData.limbs=limbs;return g;
+}
+const hero=person(0x7a5fd0,true);hero.position.set(0,0,16);scene.add(hero);
+const npcs=[];
+[[0xe05a5a,9,9],[0x3f9e6e,-9,8],[0xf0a03c,8,-10],[0x4a90d9,-10,-9],[0xe07ab0,14,0],[0x50b8b0,-14,1]].forEach(([c,x,z],i)=>{
+  const n=person(c,i%2===0);n.position.set(x,0,z);scene.add(n);npcs.push({g:n,a:Math.atan2(z,x),r:Math.hypot(x,z),sp:.12+Math.random()*.1,ph:Math.random()*6});
+});
+
+// الوردات الزرقاء للجمع
+const roses=[];
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,r=9+(i%3)*5;
+  const g=new THREE.Group();
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.9,6),new THREE.MeshStandardMaterial({color:0x2e7d32}));st.position.y=.45;g.add(st);
+  const bl=new THREE.Mesh(new THREE.SphereGeometry(.42,14,12),new THREE.MeshStandardMaterial({color:0x2f6bff,emissive:0x2f6bff,emissiveIntensity:.65}));bl.position.y=1.1;bl.scale.y=.75;g.add(bl);
+  g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);roses.push(g);
+}
+
+// الصوت المضمّن
+let AC;function beep(f,d=.15,type='sine',v=.16){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(v,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+// التحكم: عصاية لمس + كيبورد + سحب كاميرا
+let joyX=0,joyY=0,camYaw=Math.PI,vy=0,grounded=true,score=0,wave=0;
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+const endJoy=e=>{if(e.pointerId===joyId){joyId=null;joyX=joyY=0;knob.style.left='35px';knob.style.top='35px'}};
+joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+function moveJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);const m=Math.hypot(dx,dy);if(m>42){dx*=42/m;dy*=42/m}joyX=dx/42;joyY=dy/42;knob.style.left=(35+dx)+'px';knob.style.top=(35+dy)+'px'}
+let dragId=null,lastX=0;
+canvas.addEventListener('pointerdown',e=>{dragId=e.pointerId;lastX=e.clientX});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===dragId){camYaw-=(e.clientX-lastX)*.008;lastX=e.clientX}});
+canvas.addEventListener('pointerup',()=>dragId=null);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')jump()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function jump(){if(grounded){vy=7.5;grounded=false;beep(520,.18,'triangle')}}
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+document.getElementById('act').addEventListener('pointerdown',e=>{e.preventDefault();wave=1;beep(880,.22,'sine');setTimeout(()=>beep(1174,.25),120)});
+
+const clock=new THREE.Clock();let walkPh=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  let ix=joyX,iz=joyY;
+  if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
+  if(keys['w']||keys['arrowup'])iz-=1;if(keys['s']||keys['arrowdown'])iz+=1;
+  const mag=Math.hypot(ix,iz);
+  if(mag>.12){
+    const ang=Math.atan2(ix,-iz)+camYaw+Math.PI;
+    const sp=7*Math.min(mag,1);
+    hero.position.x+=Math.sin(ang)*sp*dt;hero.position.z+=Math.cos(ang)*sp*dt;
+    hero.rotation.y=ang;walkPh+=dt*11;
+  }
+  hero.position.x=THREE.MathUtils.clamp(hero.position.x,-52,52);
+  hero.position.z=THREE.MathUtils.clamp(hero.position.z,-52,52);
+  for(const c of colliders){const dx=hero.position.x-c.x,dz=hero.position.z-c.z,d=Math.hypot(dx,dz);
+    if(d<c.r&&d>.001){hero.position.x=c.x+dx/d*c.r;hero.position.z=c.z+dz/d*c.r}}
+  vy-=22*dt;hero.position.y+=vy*dt;
+  if(hero.position.y<=0){hero.position.y=0;vy=0;grounded=true}
+  const L=hero.userData.limbs,sw=mag>.12?Math.sin(walkPh)*.75:0;
+  L.armL.rotation.x=sw;L.armR.rotation.x=wave>0?-2.6+Math.sin(t*14)*.5:-sw;
+  L.legL.rotation.x=-sw;L.legR.rotation.x=sw;if(wave>0)wave-=dt;
+  for(const n of npcs){n.a+=n.sp*dt;n.g.position.set(Math.cos(n.a)*n.r,Math.abs(Math.sin(t*6+n.ph))*.06,Math.sin(n.a)*n.r);
+    n.g.rotation.y=-n.a;const s=Math.sin(t*7+n.ph)*.6,ln=n.g.userData.limbs;
+    ln.armL.rotation.x=s;ln.armR.rotation.x=-s;ln.legL.rotation.x=-s;ln.legR.rotation.x=s}
+  rose.rotation.y+=dt*.8;rose.position.y=3.9+Math.sin(t*2)*.15;
+  water.material.opacity=.75+Math.sin(t*3)*.12;
+  for(const cl of clouds){cl.position.x+=dt*1.1;if(cl.position.x>85)cl.position.x=-85}
+  for(const r of roses){if(!r.visible)continue;r.rotation.y+=dt*1.6;r.position.y=Math.sin(t*3+r.position.x)*.12;
+    if(Math.hypot(hero.position.x-r.position.x,hero.position.z-r.position.z)<1.5){
+      r.visible=false;score++;beep(784,.16);setTimeout(()=>beep(1046,.22),110);
+      document.getElementById('score').textContent=`💙 ${score} / 8`;
+      document.getElementById('msg').textContent=score>=8?'🎉 خلصت! جمعت كل الوردات الزرقاء يا بطل':'أحسنت! كمّل جمع الوردات الزرقاء';
+    }}
+  const camDist=13,camH=7.5;
+  const target=new THREE.Vector3(hero.position.x-Math.sin(camYaw)*camDist,camH,hero.position.z-Math.cos(camYaw)*camDist);
+  camera.position.lerp(target,1-Math.pow(.001,dt));
+  camera.lookAt(hero.position.x,2.2,hero.position.z);
+  renderer.render(scene,camera);
+}
+animate();
+</script></body></html>
