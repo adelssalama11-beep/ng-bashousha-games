@@ -26,13 +26,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <canvas id="minimap" width="296" height="296"></canvas><button id="mapBtn">🗺️ خريطة المدينة</button>
 <div id="bigMap"><button id="closeMap">×</button><h2>🗺️ ماستر بلان مدينة باشوشا</h2><canvas id="bigMapCanvas" width="640" height="640"></canvas>
 <div class="places">
-<div>01 🚪 بوابة الشمال</div><div>02 🏠 الحي السكني — بيت انجي وشهد ومريم</div><div>03 📚 حي المدرسة — مدرسة الحكاية</div>
-<div>04 🛒 الحي التجاري — سوبر ماركت ومول باشوشا</div><div>05 🎨 الحي الإبداعي — BSH-LOC-ANI01 استوديو الأنيميشن</div>
-<div>06 🌳 الحديقة النباتية والمائية</div><div>07 🏢 مكتب العمدة — مكتب رمشة</div><div>08 🏬 السوق — مول باشوشا</div>
-<div>09 🧒 BSH-LOC-CHD01 حديقة الأطفال</div><div>10 📖 BSH-LOC-LIB01 مكتبة الحكاية</div>
-<div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف وبرج الكريستال</div>
-<div>🏛️ BSH-LOC-MER01 شرفة التراث</div><div>👑 BSH-LOC-FND01 حي المؤسس</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس</div>
-<div>🌹 BSH-LOC-SQ01 ميدان باشوشا — النص</div><div>⭐ النقطة الصفرا مكانك</div></div></div>
+<div>01 🚪 بوابة الشمال — برجين وقوس</div><div>02 🏠 الحي السكني — بيت انجي وشهد ومريم بقباب</div><div>03 📚 حي المدرسة — مدرسة الحكاية وبرج ساعة</div>
+<div>04 🛒 الحي التجاري — سوبر ماركت ومحلات</div><div>05 🎨 الحي الإبداعي — بيت الألوان</div>
+<div>06 🌳 الحديقة النباتية — قناة مية وجسر وصوبة</div><div>07 🏢 مكتب العمدة — رمشة وأعمدة وقبة</div><div>08 🏬 السوق — مول باشوشا وأكشاك</div>
+<div>09 🧒 BSH-LOC-CHD01 حديقة الأطفال — زحليقة ومراجيح</div><div>10 📖 BSH-LOC-LIB01 مكتبة الحكاية</div>
+<div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف الكريستال</div>
+<div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
@@ -75,8 +74,9 @@ for(const [rr,cc] of [[13.4,0x22d3ee],[15.2,0xf7d154],[22,0x22d3ee]]){
 }
 // بقع ألوان الأحياء على الأرض
 const districtPads=[
- [-27,24,30,26,0xb45309],[27,24,30,26,0x0e7490],[32,-20,34,28,0xbe185d],[-32,-20,34,28,0x6d28d9],
- [-32,-38,30,16,0x15803d],[32,38,30,16,0x1d4ed8],[-32,40,30,16,0xdb2777]];
+ [0,-50,24,14,0xf7d154],[-28,-32,30,22,0xb45309],[30,-32,28,22,0x0e7490],[40,-14,24,22,0xbe185d],
+ [-42,-8,22,24,0xdb2777],[-25,17,30,24,0x15803d],[-12,-30,20,20,0x6d28d9],[30,16,30,24,0xff9ad5],
+ [-36,37,28,22,0xfb7185],[0,43,28,18,0x7c3aed],[37,37,28,22,0x2563eb],[47,7,16,24,0x0891b2]];
 for(const [x,z,w,d,c] of districtPads){
   const pad=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
     new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.20,roughness:1}));
@@ -122,25 +122,13 @@ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
 const archLight=new THREE.PointLight(0x38bdf8,260,55);archLight.position.y=10;archTower.add(archLight);
 scene.add(archTower);
 
-// المباني
+// التصادمات
 const colliders=[{x:0,z:0,r:5}];
-const colors=['#e8b4a0','#a8c8e8','#f2d492','#c3e2b8','#e6c8e8','#f4f0e6','#d9a05b','#9fb8d8'];
-let bi=0;
-for(const sx of[-1,1])for(const sz of[-1,1])for(let i=0;i<5;i++){
-  const w=7+((bi*37)%5),d=7+((bi*53)%5),h=8+((bi*29)%16);
-  const x=sx*(15+(i%3)*13),z=sz*(15+Math.floor(i/3)*16+(i%2)*4);
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:buildingTex(colors[bi%colors.length])}));
-  b.position.set(x,h/2,z);b.castShadow=b.receiveShadow=true;scene.add(b);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,2.4,4),new THREE.MeshStandardMaterial({color:0x8a4b3a}));
-  roof.position.set(x,h+1.2,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
-  colliders.push({x,z,r:Math.max(w,d)*.62});bi++;
-}
 // الشجر والكلوبات والسحاب
 function tree(x,z,s=1){const g=new THREE.Group();
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.32*s,2.2*s,8),new THREE.MeshStandardMaterial({color:0x7a4a2b}));trunk.position.y=1.1*s;trunk.castShadow=true;g.add(trunk);
   for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.SphereGeometry((1.5-i*.32)*s,14,12),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.33,.5,.3+i*.06)}));c.position.y=(2.6+i*.85)*s;c.castShadow=true;g.add(c)}
   g.position.set(x,0,z);scene.add(g);colliders.push({x,z,r:.7})}
-for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=17+(i%4)*9;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)>7&&Math.abs(z)>7)tree(x,z,.9+(i%3)*.25)}
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2,x=Math.cos(a)*11.5,z=Math.sin(a)*11.5;
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.4,6),new THREE.MeshStandardMaterial({color:0x444a52}));pole.position.set(x,1.7,z);scene.add(pole);
   const neon=i%2?0x22d3ee:0xf7d154;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshStandardMaterial({color:neon,emissive:neon,emissiveIntensity:1.2}));bulb.position.set(x,3.5,z);scene.add(bulb)}
@@ -204,21 +192,21 @@ let driving=false,carAngle=0,carSpeed=0;
 
 
 // بيت انجي: دخول وخروج بزر الفعل، أوضة بأثاث من جوه
-const houseDoor={x:-11,z:13.2};
+const houseDoor={x:-34,z:-25.6};
 let inside=false,inside2=false,insideMall=false,insideMarket=false;
 {
   const wallMat=new THREE.MeshStandardMaterial({color:0xe6d7f5});
   const house=new THREE.Mesh(new THREE.BoxGeometry(8,5,7),wallMat);
-  house.position.set(-11,2.5,17);house.castShadow=house.receiveShadow=true;scene.add(house);
+  house.position.set(-34,2.5,-30);house.castShadow=house.receiveShadow=true;scene.add(house);
   const roof=new THREE.Mesh(new THREE.ConeGeometry(6.2,2.6,4),new THREE.MeshStandardMaterial({color:0x7a5aa0}));
-  roof.position.set(-11,6.3,17);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
+  roof.position.set(-34,6.3,-30);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
   const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,.18),new THREE.MeshStandardMaterial({color:0x6b4226}));
-  door.position.set(-11,1.4,13.42);scene.add(door);
+  door.position.set(-34,1.4,-26.42);scene.add(door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshStandardMaterial({color:0xf7d154,metalness:.6,roughness:.3}));
-  knob.position.set(-10.5,1.4,13.28);scene.add(knob);
-  for(const wx of[-13.4,-8.6]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.4,.14),new THREE.MeshStandardMaterial({color:0xbfe3ff,emissive:0x88bbff,emissiveIntensity:.35}));
-    win.position.set(wx,3,13.43);scene.add(win)}
-  colliders.push({x:-11,z:17,r:4.6});
+  knob.position.set(-33.5,1.4,-26.28);scene.add(knob);
+  for(const wx of[-36.4,-31.6]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.4,.14),new THREE.MeshStandardMaterial({color:0xbfe3ff,emissive:0x88bbff,emissiveIntensity:.35}));
+    win.position.set(wx,3,-26.43);scene.add(win)}
+  colliders.push({x:-34,z:-30,r:4.6});
   // الأوضة من جوه بعيد عن المدينة
   const R={x:0,z:120};
   const floor=new THREE.Mesh(new THREE.BoxGeometry(14,.2,12),new THREE.MeshStandardMaterial({color:0xc9a06b}));
@@ -262,16 +250,125 @@ function namedBuilding(x,z,w,d,h,name,base,roofColor){
   colliders.push({x,z,r:Math.max(w,d)*.62});
   return b;
 }
-// مكتب رمشة + سوبر ماركت + مدرسة الحكاية
-namedBuilding(-26,-16,11,9,9,'07 🏢 مكتب العمدة — رمشة','#a8c8e8',0x3a5a8a);
-namedBuilding(26,-16,12,9,7,'04 🛒 سوبر ماركت باشوشا','#f2d492',0xd97706);
-namedBuilding(26,30,10,8,8,'03 📚 مدرسة الحكاية','#c3e2b8',0x2e7d32);
-namedBuilding(-28,32,9,8,7,'02 🏠 بيت مريم','#f4c8d8',0xc95f96);
-// بيت تاني قابل للدخول: بيت شهد (نفس نظام بيت انجي، أوضة تانية بعيدة)
-const house2Door={x:-28,z:27.6};
+
+// ===== مجسمات أحياء الخريطة 01–12 من الأول، على مواضع الماستر بلان =====
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
+function dBox(w,h,d,c,x,y,z,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?new THREE.MeshStandardMaterial({map:buildingTex(c)}):M(c));
+  m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function dCyl(rt,rb,h,c,x,y,z,seg=18){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));
+  m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function dDome(r,c,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,22,13,0,Math.PI*2,0,Math.PI/2),
+  new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.22,metalness:.4,roughness:.32}));
+  m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function dSign(text,x,y,z,color='#22d3ee',w=8){const sg=signSprite(text,color);sg.scale.set(w,w*112/512,1);sg.position.set(x,y,z);scene.add(sg);return sg}
+function dCollide(x,z,r){colliders.push({x,z,r})}
+function flag(x,y,z,c){dCyl(.05,.05,3.4,0xdddddd,x,y+1.7,z,6);
+  const f=dBox(1.5,.85,.06,c,x+.78,y+2.9,z);return f}
+
+// 01 بوابة الشمال: برجين وقوس وسبيرز
+for(const gx of[-6,6]){dCyl(1.7,2.1,13,0x1e3a5f,gx,6.5,-50,8);dDome(1.9,0xf7d154,gx,13,-50);
+  const sp=dCyl(.02,.35,3.4,0x22d3ee,gx,16.4,-50,8);dCollide(gx,-50,2.2)}
+dBox(13.5,1.8,1.6,0x274b73,0,11.6,-50);dBox(9,1,1.2,0xf7d154,0,13,-50);
+dSign('01 🚪 بوابة الشمال',0,15.2,-50,'#f7d154',9);
+
+// 02 الحي السكني: بيوت بقباب (بيت انجي اتبنى فوق، هنا شهد ومريم وبيت تالت)
+dBox(9,6,8,'#f4c8d8',-22,3,-34);dDome(3.6,0xe07ab0,-22,6,-34);
+{const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,.18),M(0x6b4226));door.position.set(-22,1.4,-29.9);scene.add(door)}
+dCollide(-22,-34,4.8);
+dBox(8,5.5,7,'#c3e2b8',-40,2.75,-40);dDome(3.2,0x3f9e6e,-40,5.5,-40);dCollide(-40,-40,4.4);
+dBox(7,5,7,'#f2d492',-19,2.5,-43);dDome(3,0xf0a03c,-19,5,-43);dCollide(-19,-43,4);
+dDome(3.4,0x7a5fd0,-34,5,-30);
+dSign('02 🏠 الحي السكني',-28,10.5,-32,'#f59e0b',9);
+dSign('بيت انجي 🌹',-34,8.6,-27,'#c9a7eb',5);dSign('بيت شهد ⭐',-22,9.2,-31,'#f4a7c3',5);dSign('بيت مريم',-40,8.4,-37,'#4ade80',5);
+
+// 07 مكتب العمدة: مبنى بأعمدة وسلالم وقبة وعلم
+dBox(12,7,9,'#a8c8e8',-12,3.5,-30);dDome(3.8,0x3a5a8a,-12,7,-30);flag(-12,9.6,-30,0x2f6bff);
+for(let i=0;i<5;i++)dCyl(.32,.32,5.6,0xf5efe0,-16.6+i*2.3,2.8,-25.2,10);
+dBox(11,.5,2.4,0xd9c7a7,-12,.25,-24.2);dBox(9,.5,1.8,0xcbb894,-12,.7,-24.6);
+dCollide(-12,-30,6.2);dSign('07 🏢 مكتب العمدة — رمشة',-12,12.4,-30,'#a78bfa',10);
+
+// 03 مدرسة الحكاية: مبنى وبرج ساعة وساحة وعلم
+dBox(13,7,9,'#c3e2b8',29,3.5,-34);dBox(14,.7,10,0x2e7d32,29,7.3,-34);
+dBox(3,12,3,'#f2d492',36.5,6,-34);dDome(1.9,0xd97706,36.5,12,-34);flag(36.5,13.4,-34,0xe05a5a);
+{const clock=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),M(0xffffff));clock.position.set(36.5,9.6,-32.45);scene.add(clock);
+ const hand=dBox(.12,.85,.06,0x222222,36.5,9.85,-32.38);hand.rotation.z=-.7}
+dBox(12,.14,6,0xe8d9b0,29,.08,-25.5);
+for(const bx of[24,29,34])dBox(2.4,.5,.7,0x8a5a33,bx,.45,-25.5);
+dCollide(29,-34,7);dCollide(36.5,-34,2.2);dSign('03 📚 مدرسة الحكاية',30,10.6,-34,'#38bdf8',9);
+
+// 05 الحي الإبداعي: بيت ألوان ومكعبات مايلة ولوحة
+dBox(10,7,9,'#fbcfe8',-42,3.5,-8);dDome(3.4,0xdb2777,-42,7,-8);dCollide(-42,-8,5.6);
+[[0xe05a5a,-47,2.2,-2,.5],[0xf0a03c,-37,3,-14,-.4],[0x3f9e6e,-47,5,-14,.3],[0x4a90d9,-37,1.6,-2,-.6]].forEach(([c,x,y,z,r])=>{
+  const m=dBox(2.6,2.6,2.6,c,x,y,z,r);m.rotation.z=r*.5});
+dBox(4.6,3.2,.25,0xffffff,-42,2.4,-3.35);dBox(3.8,2.5,.1,0x7dd3fc,-42,2.4,-3.18);
+dSign('05 🎨 الحي الإبداعي',-42,11.4,-8,'#fb7185',9);
+
+// 04 الحي التجاري: سوبر ماركت (يدخل) ومحلات بمظلات
+dBox(13,7,9,'#f2d492',40,3.5,-14);dBox(14,.7,10,0xd97706,40,7.3,-14);dCollide(40,-14,7);
+[[0xe05a5a,31.5],[0x3f9e6e,36],[0x4a90d9,44.5]].forEach(([c,x])=>{
+  dBox(3.6,2.8,3,'#f4f0e6',x,1.4,-6.5);const aw=dBox(4.2,.18,2,c,x,3.1,-5.2);aw.rotation.x=.35;dCollide(x,-6.5,2.1)});
+dSign('04 🛒 الحي التجاري',40,10.4,-14,'#f472b6',9);
+dSign('سوبر ماركت باشوشا',40,8.6,-9.2,'#f7d154',7);
+
+// 06 الحديقة النباتية والمائية: قناة وجسر وصوبة وشجر وورد
+{const canal=dBox(24,.16,4.4,0x2f9eeb,-25,.1,17);canal.material=new THREE.MeshStandardMaterial({color:0x2f9eeb,transparent:true,opacity:.88,emissive:0x0e5a9e,emissiveIntensity:.35});
+ dBox(4.5,.5,6.4,0xa8763e,-25,.55,17);
+ for(const rx of[-27,-23])dBox(.25,1,6.4,0x7a4a2b,rx,1.1,17);
+ const gh=new THREE.Mesh(new THREE.SphereGeometry(4.6,22,13,0,Math.PI*2,0,Math.PI/2),
+   new THREE.MeshStandardMaterial({color:0xbfefff,transparent:true,opacity:.45,roughness:.15}));
+ gh.position.set(-36,0,24);scene.add(gh);dCollide(-36,24,4.8);
+ dCyl(.18,.5,3.6,0x2e7d32,-36,1.8,24,8);dDome(1.5,0x4ade80,-36,3.4,24);
+ for(let i=0;i<12;i++){const x=-37+(i%6)*4.6,z=i<6?10.5:23.5;if(Math.abs(x+36)>5||z<20)tree(x,z,1.05)}
+ const cols=[0xe05a5a,0xf0a03c,0xe07ab0,0x2f6bff,0xffd166];
+ for(let i=0;i<24;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),M(cols[i%5]));
+   f.position.set(-36+(i%8)*3.1,.45,i<12?13.2:20.8);scene.add(f)}
+ for(const bx of[-31,-19]){dBox(2.6,.18,.8,0x8a5a33,bx,.55,21.5);dCollide(bx,21.5,1)}
+ dSign('06 🌳 الحديقة النباتية والمائية',-25,7.5,17,'#4ade80',10);}
+
+// 09 حديقة الأطفال CHD01: زحليقة ومراجيح ودوّارة وشجرة حكاية
+{const slide=dBox(1.1,.22,5.4,0xe05a5a,-40,1.5,34);slide.rotation.x=.55;
+ dBox(1.4,2.8,1.4,0xf0a03c,-40,1.4,31.4);dCollide(-40,33,2.2);
+ for(const sx of[-33.5,-30.5]){dCyl(.07,.07,3.2,0x888888,sx,1.6,34,6);
+   dBox(1.1,.14,.55,0x4a90d9,sx,1,34)}
+ dBox(4.6,.22,.22,0x888888,-32,3.25,34);dCollide(-32,34,2.4);
+ dCyl(2.1,2.1,.35,0xe07ab0,-36,.45,41,22);dCyl(.16,.16,2.4,0x888888,-36,1.4,41,8);
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2;dBox(.8,.7,.8,[0xe05a5a,0xf0a03c,0x3f9e6e,0x4a90d9][i],-36+Math.cos(a)*1.7,1,41+Math.sin(a)*1.7)}
+ dCollide(-36,41,2.5);tree(-43,41,1.5);tree(-29,40,1.2);
+ dSign('09 🧒 BSH-LOC-CHD01 حديقة الأطفال',-36,7.6,37,'#fb7185',11);}
+
+// 10 مكتبة الحكاية LIB01: مبنى دائري بأعمدة وكتب عملاقة
+dCyl(6,6.5,7,0xddd6fe,0,3.5,43,24);dDome(5.2,0x6d28d9,0,7,43);dCollide(0,43,6.6);
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2;if(Math.abs(Math.sin(a))<.9||Math.cos(a)<0)
+  dCyl(.34,.34,5.6,0xf5efe0,Math.cos(a)*6.6,2.8,43+Math.sin(a)*6.6,10)}
+[[0xe05a5a,-8.5],[0x3f9e6e,8.5]].forEach(([c,x])=>{const bk=dBox(1.4,4.6,3,c,x,2.3,41);bk.rotation.z=x<0?.14:-.14;dCollide(x,41,1.8)});
+dSign('10 📖 BSH-LOC-LIB01 مكتبة الحكاية',0,13.6,43,'#c4b5fd',11);
+
+// 11 استوديو الأنيميشن ANI01: هنجر وكاميرا وإضاءة وشريط فيلم
+dBox(15,8,11,'#a5b4fc',37,4,37);{const rf=dCyl(5.6,5.6,15,0x4338ca,37,8,37,20);rf.rotation.z=Math.PI/2;rf.scale.y=1}
+dBox(8,5,.3,0x1c2440,37,2.6,31.35);dCollide(37,37,8.4);
+dBox(2.2,1.5,3,0x22222c,27,1.6,31);dCyl(.08,.08,1.6,0x555555,27,.8,31,6);
+{const lens=dCyl(.42,.55,.9,0x38bdf8,27,1.6,29.2,14);lens.rotation.x=Math.PI/2}
+for(const lx of[32,42]){dCyl(.07,.07,3.4,0x555555,lx,1.7,30,6);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.5,12,10),new THREE.MeshStandardMaterial({color:0xfff3b0,emissive:0xffd95e,emissiveIntensity:1.1}));
+  lamp.position.set(lx,3.7,30);scene.add(lamp)}
+dSign('11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن',37,14.6,37,'#60a5fa',12);
+
+// 12 أرشيف ARCH-001: مبنى كريستال وباب خزنة وشظايا
+dBox(9,11,10,'#93c5fd',47,5.5,7);dCollide(47,7,6);
+{const ob=new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),
+  new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:1.1,flatShading:true}));
+ ob.scale.y=3;ob.position.set(47,15.5,7);scene.add(ob);
+ const vault=dCyl(2,2,.4,0xf7d154,42.4,2.6,7,24);vault.rotation.z=Math.PI/2;
+ const hub=dCyl(.45,.45,.7,0x92400e,42.1,2.6,7,14);hub.rotation.z=Math.PI/2;
+ for(let i=0;i<4;i++){const sh=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),
+   new THREE.MeshStandardMaterial({color:0xa5f3fc,emissive:0x0891b2,emissiveIntensity:.9,flatShading:true}));
+   sh.scale.y=2.6;sh.position.set(42.5,1.6+i*.1,1.5+i*3.6);scene.add(sh)}}
+dSign('12 💎 ARCH-001 الأرشيف',47,20.6,7,'#22d3ee',9);
+// لافتة الميدان
+dSign('BSH-LOC-SQ01 🌹 ميدان باشوشا',0,6,-11,'#2f6bff',8);
+
+const house2Door={x:-22,z:-29.2};
 {
-  const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,.18),new THREE.MeshStandardMaterial({color:0x6b4226}));
-  door.position.set(-28,1.4,27.9);scene.add(door);
   const R={x:40,z:120};
   const floor=new THREE.Mesh(new THREE.BoxGeometry(12,.2,10),new THREE.MeshStandardMaterial({color:0xd9b48a}));
   floor.position.set(R.x,-.1,R.z);floor.receiveShadow=true;scene.add(floor);
@@ -285,20 +382,11 @@ const house2Door={x:-28,z:27.6};
   const rl=new THREE.PointLight(0xffe6b8,50,28);rl.position.set(R.x,4,R.z);scene.add(rl);
   const sign=signSprite('02 ⭐ بيت شهد');sign.position.set(R.x,4.6,R.z-4);scene.add(sign);
 }
-// حديقة الوردة: سور ورد وشجر وبنشات
-for(let i=0;i<14;i++){const x=-44+(i%7)*4,z=-38+Math.floor(i/7)*6;tree(x,z,1.15)}
-{const sign=signSprite('06 🌳 الحديقة النباتية','#4ade80');sign.position.set(-32,5,-34);scene.add(sign);
- const bench=(x,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,.18,.8),new THREE.MeshStandardMaterial({color:0x8a5a33}));
-   b.position.set(x,.55,z);b.castShadow=true;scene.add(b);colliders.push({x,z,r:1})};
- bench(-36,-32);bench(-28,-32);bench(-32,-40);}
-// لافتات الأحياء
-[['BSH-LOC-SQ01 🌹 ميدان باشوشا',0,10],['02 🏠 الحي السكني',-18,22],['04 🛒 الحي التجاري',24,-6],['07 🏢 مكتب العمدة',-24,-6],['ARCH-001 💎',0,-10]].forEach(([n,x,z])=>{
-  const sign=signSprite(n);sign.position.set(x,5.5,z);scene.add(sign)});
 // أفاتارات البنات بأسماء فوقهم وحجاب مميز
 const girls=[
- ['انجي 🌹',0x7a5fd0,0xc9a7eb,3,13],['مريم',0xe07ab0,0xf4a7c3,-6,10],
- ['رمشة',0x3a5a8a,0x8fb8e8,-20,-8],['لوليتا',0xe05a5a,0xffb3a7,12,6],
- ['شهد ⭐',0xf0a03c,0xffe0a3,-24,24]];
+ ['انجي 🌹',0x7a5fd0,0xc9a7eb,3,13],['مريم',0xe07ab0,0xf4a7c3,-36,-24],
+ ['رمشة',0x3a5a8a,0x8fb8e8,-12,-21],['لوليتا',0xe05a5a,0xffb3a7,12,6],
+ ['شهد ⭐',0xf0a03c,0xffe0a3,-22,-26]];
 for(const[name,shirt,hc,x,z]of girls){
   const g=person(shirt,true,hc);g.position.set(x,0,z);scene.add(g);
   const sign=signSprite(name);sign.scale.set(3.2,.7,1);sign.position.set(x,3.1,z);scene.add(sign);
@@ -306,22 +394,27 @@ for(const[name,shirt,hc,x,z]of girls){
 }
 
 // ===== مول باشوشا + دخول السوبر ماركت + خريطة الأماكن والأسهم =====
-const mallDoor={x:38,z:7.2}, marketDoor={x:26,z:-11.2};
+const mallDoor={x:30,z:8.8}, marketDoor={x:40,z:-8.8};
 {
   // مبنى المول الكبير
   const mall=new THREE.Mesh(new THREE.BoxGeometry(17,11,13),new THREE.MeshStandardMaterial({map:buildingTex('#b8e0f2')}));
-  mall.position.set(38,5.5,14);mall.castShadow=mall.receiveShadow=true;scene.add(mall);
+  mall.position.set(30,5.5,16);mall.castShadow=mall.receiveShadow=true;scene.add(mall);
   const mallRoof=new THREE.Mesh(new THREE.BoxGeometry(18,.7,14),new THREE.MeshStandardMaterial({color:0x7a5fd0}));
-  mallRoof.position.set(38,11.3,14);mallRoof.castShadow=true;scene.add(mallRoof);
+  mallRoof.position.set(30,11.3,16);mallRoof.castShadow=true;scene.add(mallRoof);
   const glass=new THREE.Mesh(new THREE.BoxGeometry(10,6,.25),new THREE.MeshStandardMaterial({color:0x9fdcff,emissive:0x4aa3ff,emissiveIntensity:.45,transparent:true,opacity:.9}));
-  glass.position.set(38,3.4,7.42);scene.add(glass);
+  glass.position.set(30,3.4,9.42);scene.add(glass);
   const mdoor=new THREE.Mesh(new THREE.BoxGeometry(3,4.2,.3),new THREE.MeshStandardMaterial({color:0x274060}));
-  mdoor.position.set(38,2.1,7.35);scene.add(mdoor);
-  const msign=signSprite('08 🏬 مول باشوشا','#ff9ad5');msign.scale.set(10,2.2,1);msign.position.set(38,13,14);scene.add(msign);
-  colliders.push({x:38,z:14,r:9.2});
+  mdoor.position.set(30,2.1,9.35);scene.add(mdoor);
+  const msign=signSprite('08 🏬 السوق — مول باشوشا','#ff9ad5');msign.scale.set(10,2.2,1);msign.position.set(30,13,16);scene.add(msign);
+  colliders.push({x:30,z:16,r:9.2});
+  [[0xe05a5a,19,10],[0xf0a03c,19,16],[0x3f9e6e,41,10],[0xe07ab0,41,22]].forEach(([c,x,z])=>{
+    const st=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,2.4),new THREE.MeshStandardMaterial({color:0xa8763e}));
+    st.position.set(x,.8,z);st.castShadow=true;scene.add(st);
+    const um=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.2,10),new THREE.MeshStandardMaterial({color:c}));
+    um.position.set(x,3,z);um.castShadow=true;scene.add(um);colliders.push({x,z,r:1.9})});
   // باب السوبر ماركت
   const sdoor=new THREE.Mesh(new THREE.BoxGeometry(3,3.6,.3),new THREE.MeshStandardMaterial({color:0x8a4b12}));
-  sdoor.position.set(26,1.8,-11.35);scene.add(sdoor);
+  sdoor.position.set(40,1.8,-9.35);scene.add(sdoor);
   // دواخل: مول (80,120) وسوبر ماركت (-40,120)
   function interior(R,w,d,floorC,wallC){
     const floor=new THREE.Mesh(new THREE.BoxGeometry(w,.2,d),new THREE.MeshStandardMaterial({color:floorC}));
@@ -353,44 +446,22 @@ const mallDoor={x:38,z:7.2}, marketDoor={x:26,z:-11.2};
   const cs=signSprite('🧾 الكاشير');cs.scale.set(3.6,.8,1);cs.position.set(-40,2.2,126);scene.add(cs);
   const ss=signSprite('🛒 سوبر ماركت باشوشا');ss.scale.set(6,1.3,1);ss.position.set(-40,4.8,113.5);scene.add(ss);
 }
-// لوكيشنات مرجع التصميمات بأكواد BSH-LOC
-namedBuilding(-41,-16,10,9,10,'BSH-LOC-FND01 👑 حي المؤسس','#d6c2a3',0x92400e);
-namedBuilding(41,-31,11,9,9,'BSH-LOC-ANI01 🎬 استوديو الأنيميشن','#a5b4fc',0x4338ca);
-namedBuilding(-14,-36,11,9,8,'BSH-LOC-MAJ01 🏮 قاعة الفوانيس','#fcd9a8',0xb45309);
-namedBuilding(14,-36,11,9,7,'BSH-LOC-MER01 🏛️ شرفة التراث','#bae6fd',0x0369a1);
-namedBuilding(-44,14,9,9,6,'BSH-LOC-CHD01 🧒 حديقة الأطفال','#fbcfe8',0xdb2777);
-namedBuilding(0,44,12,8,8,'BSH-LOC-LIB01 📖 مكتبة الحكاية','#ddd6fe',0x6d28d9);
-namedBuilding(46,-4,8,10,12,'ARCH-001 💎 الأرشيف','#93c5fd',0x1e40af);
-// قباب دهبي ونيون فوق قاعة الفوانيس وشرفة التراث
-for(const [x,z,h,c] of [[-14,-36,10.6,0xf7d154],[14,-36,9.6,0x22d3ee],[-41,-16,12.6,0xf7d154]]){
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(3.4,20,12,0,Math.PI*2,0,Math.PI/2),
-    new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.28,metalness:.45,roughness:.3}));
-  dome.position.set(x,h,z);dome.castShadow=true;scene.add(dome);
-}
-// بوابة شمال مرقمة
-{const gateSign=signSprite('01 🚪 بوابة الشمال','#f7d154');gateSign.position.set(0,8,-50);scene.add(gateSign);
- for(const gx of[-5,5]){const post=new THREE.Mesh(new THREE.BoxGeometry(1.2,7,1.2),
-   new THREE.MeshStandardMaterial({color:0x1e3a5f,emissive:0x0e7490,emissiveIntensity:.45}));
-   post.position.set(gx,3.5,-50);post.castShadow=true;scene.add(post);colliders.push({x:gx,z:-50,r:1})}}
 // أماكن الخريطة والأسهم
 const places=[
  {n:'01 بوابة الشمال',icon:'🚪',x:0,z:-50,c:'#f7d154'},
- {n:'02 الحي السكني',icon:'🏠',x:-18,z:24,c:'#f59e0b'},
- {n:'03 المدرسة',icon:'📚',x:26,z:30,c:'#38bdf8'},
- {n:'04 التجاري',icon:'🛒',x:26,z:-16,c:'#f472b6'},
- {n:'05 الإبداعي ANI01',icon:'🎬',x:41,z:-31,c:'#818cf8'},
- {n:'06 الحديقة النباتية',icon:'🌳',x:-32,z:-35,c:'#4ade80'},
- {n:'07 مكتب العمدة',icon:'🏢',x:-26,z:-16,c:'#a78bfa'},
- {n:'08 السوق والمول',icon:'🏬',x:38,z:14,c:'#ff9ad5'},
- {n:'09 CHD01 الأطفال',icon:'🧒',x:-44,z:14,c:'#fb7185'},
- {n:'10 LIB01 مكتبة الحكاية',icon:'📖',x:0,z:44,c:'#c4b5fd'},
- {n:'11 ANI01 الأنيميشن',icon:'🎥',x:41,z:-31,c:'#60a5fa'},
- {n:'12 ARCH-001 الأرشيف',icon:'💎',x:46,z:-4,c:'#22d3ee'},
- {n:'MER01 شرفة التراث',icon:'🏛️',x:14,z:-36,c:'#7dd3fc'},
- {n:'FND01 حي المؤسس',icon:'👑',x:-41,z:-16,c:'#fbbf24'},
- {n:'MAJ01 قاعة الفوانيس',icon:'🏮',x:-14,z:-36,c:'#fdba74'},
+ {n:'02 الحي السكني',icon:'🏠',x:-28,z:-32,c:'#f59e0b'},
+ {n:'03 مدرسة الحكاية',icon:'📚',x:30,z:-34,c:'#38bdf8'},
+ {n:'04 الحي التجاري',icon:'🛒',x:40,z:-14,c:'#f472b6'},
+ {n:'05 الحي الإبداعي',icon:'🎨',x:-42,z:-8,c:'#fb7185'},
+ {n:'06 الحديقة النباتية',icon:'🌳',x:-25,z:17,c:'#4ade80'},
+ {n:'07 مكتب العمدة',icon:'🏢',x:-12,z:-30,c:'#a78bfa'},
+ {n:'08 السوق والمول',icon:'🏬',x:30,z:16,c:'#ff9ad5'},
+ {n:'09 CHD01 الأطفال',icon:'🧒',x:-36,z:37,c:'#fb7185'},
+ {n:'10 LIB01 مكتبة الحكاية',icon:'📖',x:0,z:43,c:'#c4b5fd'},
+ {n:'11 ANI01 الأنيميشن',icon:'🎬',x:37,z:37,c:'#60a5fa'},
+ {n:'12 ARCH-001 الأرشيف',icon:'💎',x:47,z:7,c:'#22d3ee'},
  {n:'SQ01 ميدان باشوشا',icon:'🌹',x:0,z:0,c:'#2f6bff'}];
-[['⬅ مكتب رمشة',-8,-8],['سوبر ماركت ➡',9,-8],['🏬 المول ➡',10,7],['⬅ حي البيوت',-9,9],['🌳 الحديقة',-14,-22]].forEach(([n,x,z])=>{
+[['⬆ 01 بوابة الشمال',-8,-14],['02 السكني ⬅',-14,-18],['03 المدرسة ➡',14,-18],['⬅ 06 الحديقة',-13,10],['08 السوق ➡',14,10],['⬇ 10 المكتبة',8,24]].forEach(([n,x,z])=>{
   const sign=signSprite(n,'#7ec8ff');sign.scale.set(5.4,1.18,1);sign.position.set(x,4.2,z);scene.add(sign);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.6,6),new THREE.MeshStandardMaterial({color:0x444a52}));
   pole.position.set(x,1.8,z);scene.add(pole);
@@ -398,7 +469,7 @@ const places=[
 function drawMap(cv,big=false){
   const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
   g.fillStyle='#0a1c33';g.fillRect(0,0,W,H);
-  const pads=[[-27,24,30,26,'#92400e'],[27,24,30,26,'#155e75'],[32,-20,34,28,'#831843'],[-32,-20,34,28,'#4c1d95'],[-32,-38,30,16,'#14532d'],[32,38,30,16,'#1e3a8a'],[-32,40,30,16,'#9d174d']];
+  const pads=[[0,-50,24,14,'#713f12'],[-28,-32,30,22,'#92400e'],[30,-32,28,22,'#155e75'],[40,-14,24,22,'#831843'],[-42,-8,22,24,'#9d174d'],[-25,17,30,24,'#14532d'],[-12,-30,20,20,'#4c1d95'],[30,16,30,24,'#831843'],[-36,37,28,22,'#881337'],[0,43,28,18,'#4c1d95'],[37,37,28,22,'#1e3a8a'],[47,7,16,24,'#164e63']];
   for(const [px,pz,pw,pd,pc] of pads){g.fillStyle=pc;g.globalAlpha=.75;
     g.fillRect((px-pw/2+58)/116*W,(pz-pd/2+58)/116*H,pw/116*W,pd/116*H);g.globalAlpha=1}
   const mx=x=>(x+58)/116*W, mz=z=>(z+58)/116*H;
@@ -457,11 +528,11 @@ function act(){
     document.getElementById('msg').textContent='🏬 جوه مول باشوشا: محلات ملابس وألعاب وآيس كريم وكتب وورد — ✋ عند الباب تطلع';beep(587,.18,'triangle');return}
   if(!inside&&!inside2&&!insideMall&&!insideMarket&&!driving&&Math.hypot(hero.position.x-marketDoor.x,hero.position.z-marketDoor.z)<3.6){insideMarket=true;hero.position.set(-40,0,126.6);vy=0;
     document.getElementById('msg').textContent='🛒 جوه السوبر ماركت: أرفف ومنتجات وكاشير — ✋ عند الباب تطلع';beep(587,.18,'triangle');return}
-  if(inside2&&Math.hypot(hero.position.x-40,hero.position.z-124.2)<3){inside2=false;hero.position.set(house2Door.x,0,house2Door.z-1.2);vy=0;
+  if(inside2&&Math.hypot(hero.position.x-40,hero.position.z-124.2)<3){inside2=false;hero.position.set(house2Door.x,0,house2Door.z+1.2);vy=0;
     document.getElementById('msg').textContent='طلعت من بيت شهد 🏠';beep(660,.18);return}
   if(!inside&&!inside2&&!insideMall&&!insideMarket&&!driving&&Math.hypot(hero.position.x-house2Door.x,hero.position.z-house2Door.z)<3.2){inside2=true;hero.position.set(40,0,123.6);vy=0;
     document.getElementById('msg').textContent='🏠 جوه بيت شهد: قرب من الباب واضغط ✋ تطلع';beep(587,.18,'triangle');return}
-  if(inside&&Math.hypot(hero.position.x-0,hero.position.z-125.2)<3){inside=false;hero.position.set(houseDoor.x,0,houseDoor.z-1.2);vy=0;
+  if(inside&&Math.hypot(hero.position.x-0,hero.position.z-125.2)<3){inside=false;hero.position.set(houseDoor.x,0,houseDoor.z+1.2);vy=0;
     document.getElementById('msg').textContent='طلعت من بيت انجي 🏠 كمّل جمع الوردات';beep(660,.18);return}
   if(!inside&&!insideMall&&!insideMarket&&!driving&&Math.hypot(hero.position.x-houseDoor.x,hero.position.z-houseDoor.z)<3.2){inside=true;hero.position.set(0,0,123.8);vy=0;
     document.getElementById('msg').textContent='🏠 جوه بيت انجي: اتمشى في الأوضة، وقرب من الباب واضغط ✋ تطلع';beep(523,.18,'triangle');setTimeout(()=>beep(784,.22,'triangle'),130);return}
@@ -488,7 +559,7 @@ function animate(){
     carSpeed+=throttle*14*dt;carSpeed*=Math.pow(.35,dt);carSpeed=THREE.MathUtils.clamp(carSpeed,-7,16);
     if(Math.abs(carSpeed)>.25)carAngle+=ix*1.7*dt*Math.sign(carSpeed);
     car.position.x+=Math.sin(carAngle)*carSpeed*dt;car.position.z+=Math.cos(carAngle)*carSpeed*dt;
-    car.position.x=THREE.MathUtils.clamp(car.position.x,-52,52);car.position.z=THREE.MathUtils.clamp(car.position.z,-52,52);
+    car.position.x=THREE.MathUtils.clamp(car.position.x,-54,54);car.position.z=THREE.MathUtils.clamp(car.position.z,-54,54);
     car.rotation.y=carAngle;
     for(const wh of wheels)wh.rotation.x+=carSpeed*dt*2.2;
     for(const c of colliders){const dx=car.position.x-c.x,dz=car.position.z-c.z,d=Math.hypot(dx,dz),rr=c.r+1.6;
@@ -506,8 +577,8 @@ function animate(){
     else if(inside2){hero.position.x=THREE.MathUtils.clamp(hero.position.x,34.8,45.2);hero.position.z=THREE.MathUtils.clamp(hero.position.z,115.8,124.2)}
     else if(inside){hero.position.x=THREE.MathUtils.clamp(hero.position.x,-6.2,6.2);
       hero.position.z=THREE.MathUtils.clamp(hero.position.z,114.8,125.2)}
-    else{hero.position.x=THREE.MathUtils.clamp(hero.position.x,-52,52);
-    hero.position.z=THREE.MathUtils.clamp(hero.position.z,-52,52);
+    else{hero.position.x=THREE.MathUtils.clamp(hero.position.x,-54,54);
+    hero.position.z=THREE.MathUtils.clamp(hero.position.z,-54,54);
     for(const c of colliders){const dx=hero.position.x-c.x,dz=hero.position.z-c.z,d=Math.hypot(dx,dz);
       if(d<c.r&&d>.001){hero.position.x=c.x+dx/d*c.r;hero.position.z=c.z+dz/d*c.r}}
     // تصادم البطلة مع العربية وهي واقفة
