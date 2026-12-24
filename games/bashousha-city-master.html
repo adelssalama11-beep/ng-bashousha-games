@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:sy
 <div>06 🌳 الحديقة النباتية — قناة مية وجسر وصوبة</div><div>07 🏢 مكتب العمدة — رمشة وأعمدة وقبة</div><div>08 🏬 السوق — مول باشوشا وأكشاك</div>
 <div>09 🧒 BSH-LOC-CHD01 حديقة الأطفال — زحليقة ومراجيح</div><div>10 📖 BSH-LOC-LIB01 مكتبة الحكاية</div>
 <div>11 🎬 BSH-LOC-ANI01 استوديو الأنيميشن</div><div>12 💎 ARCH-001 الأرشيف الكريستال</div>
-<div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
+<div>🌹 BSH-LOC-SQ01 ميدان باشوشا وبرج الكريستال — النص</div><div>🏮 BSH-LOC-MAJ01 قاعة الفوانيس — ادخلها بـ✋</div><div>🌿 BSH-LOC-MER01 شرفة التراث — ادخلها بـ✋</div><div>🚪 كل الأماكن بتتفتح بـ✋: مدرسة ومكتبة واستوديو وعمدة وأطفال وأرشيف</div><div>⭐ النقطة الصفرا مكانك</div></div></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="btn" id="jump">⬆</button><button class="btn" id="act">✋</button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
@@ -236,7 +236,7 @@ let inside=false,inside2=false,insideMall=false,insideMarket=false;
 // ===== الماستر بلان: أحياء المدينة الكاملة (على أساس sandbox القديمة) =====
 function signSprite(text,color='#22d3ee'){
   const t=tex((g,w,h)=>{g.fillStyle='rgba(13,25,52,.9)';g.beginPath();g.roundRect(6,14,w-12,h-28,34);g.fill();
-    g.strokeStyle=color;g.lineWidth=5;g.stroke();g.fillStyle='#fff7e8';g.font='900 46px Tahoma,Arial';
+    g.strokeStyle=color;g.lineWidth=5;g.stroke();g.fillStyle='#fff7e8';let fs=46;g.font=`900 ${fs}px Tahoma,Arial`;while(g.measureText(text).width>w-40&&fs>20){fs-=2;g.font=`900 ${fs}px Tahoma,Arial`}
     g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+2)},512,112);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
   sp.scale.set(7,1.53,1);return sp;
@@ -486,6 +486,7 @@ function drawMap(cv,big=false){
   for(const p of places){g.fillStyle=p.c;g.beginPath();g.arc(mx(p.x),mz(p.z),big?17:10,0,7);g.fill();
     g.strokeStyle='#fff';g.lineWidth=3;g.stroke();g.fillStyle='#fff';
     g.fillText(big?p.icon+' '+p.n:p.icon+' '+p.n.split(' ')[0],mx(p.x),mz(p.z)-(big?24:15))}
+  if(insidePlace){g.fillStyle='#fff';g.font=`900 ${big?30:19}px Tahoma`;g.fillText(insidePlace.name,W/2,H-14);return}
   if(inside||inside2||insideMall||insideMarket){g.fillStyle='#fff';g.font=`900 ${big?30:19}px Tahoma`;
     g.fillText(insideMall?'🏬 انت جوه المول':insideMarket?'🛒 انت جوه السوبر ماركت':'🏠 انت جوه البيت',W/2,H-14);return}
   const hx=driving?car.position.x:hero.position.x,hz=driving?car.position.z:hero.position.z;
@@ -496,8 +497,149 @@ const miniCv=document.getElementById('minimap'),bigCv=document.getElementById('b
 document.getElementById('mapBtn').addEventListener('click',()=>{document.getElementById('bigMap').style.display='block';drawMap(bigCv,true);beep(660,.15)});
 document.getElementById('closeMap').addEventListener('click',()=>document.getElementById('bigMap').style.display='none');
 
+
+// ===== الداخلي من الأول على تصميمات إسلام: كل مكان بلافتة وكود وأثاث وحدود، ✋ دخول وخروج =====
+// مجسمان خارجيان ناقصان من التصميمات: قاعة الفوانيس وشرفة التراث
+dBox(11,7,9,'#c7b8e8',-18,3.5,43);dDome(4,0xd97706,-18,7,43);dCollide(-18,43,5.8);
+for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),
+  new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xff9d00,emissiveIntensity:1}));
+  l.position.set(-22+i*2,5.6,38.3);scene.add(l)}
+dSign('BSH-LOC-MAJ01 🏮 قاعة الفوانيس',-18,12.2,43,'#f7d154',10);
+dBox(11,6,8,'#f4e3c8',14,3,-43);dBox(12,.6,9,0x8a5a33,14,6.3,-43);dCollide(14,-43,5.6);
+for(let i=0;i<4;i++)dCyl(.3,.3,4.6,0xf5efe0,9.8+i*2.8,2.3,-38.6,10);
+dBox(11,.35,.3,0xd97706,14,4.7,-38.6);
+dSign('BSH-LOC-MER01 🌿 شرفة التراث',14,9.6,-43,'#4ade80',10);
+
+let insidePlace=null;
+const placeDefs=[
+ {id:'school',name:'03 📚 مدرسة الحكاية',code:'BSH-LOC-NOOR01',door:{x:29,z:-28.4},out:{x:0,z:1.6},floor:0xf5ecd7,wall:0xeaf6ff,accent:'#38bdf8'},
+ {id:'library',name:'10 📖 مكتبة الحكاية',code:'BSH-LOC-LIB01',door:{x:0,z:35.6},out:{x:0,z:-1.6},floor:0xe9ddc8,wall:0xf3eaff,accent:'#c4b5fd'},
+ {id:'studio',name:'11 🎬 استوديو الأنيميشن',code:'BSH-LOC-ANI01',door:{x:37,z:30.2},out:{x:0,z:-1.8},floor:0xdde3f5,wall:0xe8ecff,accent:'#60a5fa'},
+ {id:'mayor',name:'07 🏢 مكتب العمدة — رمشة',code:'BSH-LOC-MAY01',door:{x:-12,z:-23.6},out:{x:0,z:1.6},floor:0xe8dcc4,wall:0xf5efe0,accent:'#a78bfa'},
+ {id:'lantern',name:'🏮 قاعة الفوانيس',code:'BSH-LOC-MAJ01',door:{x:-18,z:38.2},out:{x:0,z:-1.6},floor:0x4a3a5e,wall:0x6b5a8a,accent:'#f7d154'},
+ {id:'children',name:'09 🧒 حديقة الأطفال',code:'BSH-LOC-CHD01',door:{x:-36,z:30.2},out:{x:0,z:-1.6},floor:0xbfe8b0,wall:0xeaffea,accent:'#fb7185'},
+ {id:'archive',name:'12 💎 الأرشيف ARCH-001',code:'BSH-LOC-ARC01',door:{x:41.2,z:7},out:{x:-1.8,z:0},floor:0xcfe8f5,wall:0xe0f2fe,accent:'#22d3ee'},
+ {id:'heritage',name:'🌿 شرفة التراث',code:'BSH-LOC-MER01',door:{x:14,z:-38.2},out:{x:0,z:1.6},floor:0xf0e0c0,wall:0xfff4e0,accent:'#4ade80'},
+];
+function pBox(w,h,d,c,x,y,z,ry=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.rotation.y=ry;
+  m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function pCyl(rt,rb,h,c,x,y,z,seg=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),
+  new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function pBall(r,c,x,y,z,em=0){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),
+  new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:em}));m.position.set(x,y,z);scene.add(m);return m}
+const bookCols=[0xe05a5a,0xf0a03c,0x3f9e6e,0x4a90d9,0xe07ab0,0xffd166,0x7a5fd0];
+function shelf(x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(5,3.4,.7),M(0xa8763e));fr.position.y=1.7;fr.castShadow=true;g.add(fr);
+  for(let r=0;r<3;r++)for(let k=0;k<9;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.38,.8,.5),
+    M(bookCols[(r*9+k)%7]));b.position.set(-2+k*.5,.75+r*1.05,.18);g.add(b)}}
+function tableSet(x,z,c=0x8a5a33){pBox(3,.2,1.6,c,x,.85,z);
+  for(const[dx,dz]of[[-1.3,-.6],[1.3,-.6],[-1.3,.6],[1.3,.6]])pBox(.16,.85,.16,0x6b4226,x+dx,.42,z+dz);
+  for(const dx of[-1,0,1]){pBox(.7,.5,.7,0x4a90d9,x+dx,.45,z-1.3);pBox(.7,.5,.7,0xe07ab0,x+dx,.45,z+1.3)}}
+function buildInterior(def,i){
+  const cx=-140+i*40,cz=185,w=24,d=18;def.cx=cx;def.cz=cz;def.w=w;def.d=d;
+  pBox(w,.2,d,def.floor,cx,-.1,cz);
+  const wm=new THREE.MeshStandardMaterial({color:def.wall});
+  const wall=(ww,hh,dd,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),wm);
+    m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)};
+  wall(w,6,.3,cx,3,cz-d/2);wall(.3,6,d,cx-w/2,3,cz);wall(.3,6,d,cx+w/2,3,cz);
+  wall(w/2-1.6,6,.3,cx-(w/4+.8),3,cz+d/2);wall(w/2-1.6,6,.3,cx+(w/4+.8),3,cz+d/2);
+  wall(3.2,2.4,.3,cx,4.8,cz+d/2);
+  pBox(2.6,3.6,.18,0x6b4226,cx,1.8,cz+d/2-.12);
+  const sg=signSprite(def.name+' — '+def.code,def.accent);sg.scale.set(11,2.4,1);
+  sg.position.set(cx,5,cz-d/2+1);scene.add(sg);
+  const ex=signSprite('🚪 خروج ✋','#f7d154');ex.scale.set(3.6,.8,1);ex.position.set(cx,4.1,cz+d/2-.8);scene.add(ex);
+  const light=new THREE.PointLight(0xfff2d8,110,46);light.position.set(cx,5.3,cz);scene.add(light);
+  const X=dx=>cx+dx,Z=dz=>cz+dz;
+  if(def.id==='school'){
+    pBox(9,3,.25,0x1f4d2e,X(0),2.6,Z(-8.6));pBox(8.4,2.4,.1,0x2e7d4f,X(0),2.6,Z(-8.42));
+    const bs=signSprite('✏️ أ ب ت — حكاية اليوم','#ffffff');bs.scale.set(6,1.3,1);bs.position.set(X(0),2.7,Z(-8));scene.add(bs);
+    pBox(3.4,.25,1.4,0x8a5a33,X(0),.9,Z(-6));pBox(1,1,1,0xe05a5a,X(0),.5,Z(-4.8));
+    for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=X(-7.5+c*5),z=Z(-2.5+r*4);
+      pBox(2.2,.18,1.2,0xd9a05b,x,.8,z);pBox(.8,.55,.8,0x4a90d9,x,.4,z+1.05);
+      pBox(.9,.12,.65,bookCols[(r*4+c)%7],x,.96,z)}
+    shelf(X(-10.6),Z(-4),Math.PI/2);flag(X(9.5),0,Z(-7),0xe05a5a);
+  }else if(def.id==='library'){
+    shelf(X(-7),Z(-8.3));shelf(X(0),Z(-8.3));shelf(X(7),Z(-8.3));
+    shelf(X(-11.2),Z(-2),Math.PI/2);shelf(X(11.2),Z(-2),-Math.PI/2);
+    tableSet(X(-5),Z(1));tableSet(X(5),Z(1));tableSet(X(0),Z(5.5));
+    const bk=pBox(1.6,4.8,3.4,0x6d28d9,X(9.5),2.4,Z(5.5));bk.rotation.z=-.15;
+    for(const dx of[-5,5]){pCyl(.06,.06,1.6,0x444a52,X(dx),1.6,Z(1),6);pBall(.4,0xffe6a3,X(dx),2.6,Z(1),.8)}
+  }else if(def.id==='studio'){
+    for(let r=0;r<2;r++)for(let c=0;c<3;c++){const x=X(-7+c*7),z=Z(-4+r*6);
+      pBox(4,.2,1.8,0x3a4258,x,.9,z);
+      for(const dx of[-1.1,1.1]){pBox(1.7,1.1,.12,0x22222c,x+dx,1.85,z-.5);
+        pBox(1.5,.9,.06,bookCols[(r*3+c+(dx>0?3:0))%7],x+dx,1.85,z-.42)}
+      pBox(.9,.6,.9,0xe07ab0,x,.45,z+1.4)}
+    for(let k=0;k<6;k++)pBox(1.9,1.4,.12,0xffffff,X(-8.5+k*3.4),3.6,Z(-8.55));
+    const sb=signSprite('🎞️ STORYBOARD','#60a5fa');sb.scale.set(5,1.1,1);sb.position.set(X(0),4.8,Z(-8.2));scene.add(sb);
+    pBox(2.2,1.5,3,0x22222c,X(9),1.7,Z(5));pCyl(.08,.08,1.7,0x555555,X(9),.85,Z(5),6);
+    const lens=pCyl(.45,.6,1,0x38bdf8,X(9),1.7,Z(3.2),14);lens.rotation.x=Math.PI/2;
+    pBox(6,3.6,.25,0xf5f5f5,X(-7),2,Z(7.8));
+    for(const dx of[-3,3]){pCyl(.07,.07,3.4,0x555555,X(dx),1.7,Z(6.5),6);pBall(.5,0xfff3b0,X(dx),3.8,Z(6.5),1.1)}
+  }else if(def.id==='mayor'){
+    pBox(6,.3,2.4,0x5a3a22,X(0),1.05,Z(-5.5));pBox(1.6,1.8,1.6,0x3a5a8a,X(0),.9,Z(-7.3));
+    pBox(3,2,.15,0x123a5e,X(-7),2.8,Z(-8.6));pBox(2.6,1.6,.08,0x38bdf8,X(-7),2.8,Z(-8.5));
+    const mp=signSprite('🗺️ خريطة المدينة','#a78bfa');mp.scale.set(4.4,1,1);mp.position.set(X(-7),4.3,Z(-8.3));scene.add(mp);
+    pCyl(3,3,.3,0x8a5a33,X(0),.95,Z(1.5),24);
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2;pBox(.85,.7,.85,bookCols[k%7],X(Math.cos(a)*4),.45,Z(1.5+Math.sin(a)*4))}
+    shelf(X(10.8),Z(-4),-Math.PI/2);flag(X(-9.5),0,Z(-7),0x2f6bff);
+    pBox(4,1.1,1.5,0x7a5fd0,X(-7.5),.6,Z(5.5));pBox(4,1.1,1.5,0xe07ab0,X(7.5),.6,Z(5.5));
+  }else if(def.id==='lantern'){
+    pCyl(3.4,3.4,.35,0x8a5a33,X(0),1,Z(0),28);pCyl(.5,.7,1,0x6b4226,X(0),.5,Z(0),12);
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
+      pBox(1,.8,1,0x3a4a8a,X(Math.cos(a)*5.2),.5,Z(Math.sin(a)*5.2));
+      pBall(.45,0xffd166,X(Math.cos(a)*7),4.6,Z(Math.sin(a)*7),1);
+      pCyl(.03,.03,1.4,0xdddddd,X(Math.cos(a)*7),5.5,Z(Math.sin(a)*7),5)}
+    pBox(10,.6,3,0x5a3a7a,X(0),.3,Z(-7));
+    pBox(4,2.4,.15,0x123a5e,X(-8),2.8,Z(-8.6));pBox(4,2.4,.15,0x123a5e,X(8),2.8,Z(-8.6));
+    const pr=signSprite('🏮 مجلس الحكاية','#f7d154');pr.scale.set(5.5,1.2,1);pr.position.set(X(0),4.6,Z(-8.2));scene.add(pr);
+  }else if(def.id==='children'){
+    const slide=pBox(1.3,.25,6,0xe05a5a,X(-7),1.7,Z(-3));slide.rotation.x=.55;
+    pBox(1.8,3.2,1.8,0xf0a03c,X(-7),1.6,Z(-6.2));
+    for(const dx of[-1.6,1.6]){pCyl(.07,.07,3.4,0x888888,X(dx),1.7,Z(-5),6);pBox(1.2,.15,.6,0x4a90d9,X(dx),1,Z(-5))}
+    pBox(5,.25,.25,0x888888,X(0),3.45,Z(-5));
+    pCyl(2.4,2.4,.4,0xe07ab0,X(6.5),.5,Z(-3),22);pCyl(.18,.18,2.6,0x888888,X(6.5),1.5,Z(-3),8);
+    for(let k=0;k<4;k++){const a=k/4*Math.PI*2;pBox(.9,.8,.9,bookCols[k],X(6.5+Math.cos(a)*1.9),1.1,Z(-3+Math.sin(a)*1.9))}
+    pCyl(.25,.5,3.4,0x7a4a2b,X(0),1.7,Z(2),8);
+    pBall(1.7,0x7dd3fc,X(0),4.3,Z(2),.55);pBall(1.1,0xf0a6ff,X(1.2),3.6,Z(2.6),.5);
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2;pBox(1.1,.55,1.1,bookCols[k%7],X(Math.cos(a)*3.6),.35,Z(2+Math.sin(a)*3.6))}
+    const sc=signSprite('⭕ دايرة الحكاية','#fb7185');sc.scale.set(4.6,1,1);sc.position.set(X(0),5.6,Z(2));scene.add(sc);
+    for(let k=0;k<8;k++)pBox(.9,.9,.9,bookCols[k%7],X(-8+(k%4)*1.15),.5+(k>3?.95:0),Z(6));
+    pBox(3.4,1.2,1.6,0x38bdf8,X(7.5),.6,Z(5.5));
+  }else if(def.id==='archive'){
+    const cr=new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),
+      new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:1.15,flatShading:true}));
+    cr.scale.y=2.8;cr.position.set(X(0),3.4,Z(-4));scene.add(cr);
+    pCyl(2.4,2.8,.8,0x1e3a5f,X(0),.4,Z(-4),8);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,.09,10,48),new THREE.MeshBasicMaterial({color:0x22d3ee}));
+    ring.rotation.x=Math.PI/2;ring.position.set(X(0),3.4,Z(-4));scene.add(ring);
+    const vault=pCyl(2.2,2.2,.4,0xf7d154,X(-9),2.6,Z(-8.4),26);vault.rotation.x=Math.PI/2;
+    shelf(X(8),Z(-8.3));shelf(X(-11.2),Z(1),Math.PI/2);shelf(X(11.2),Z(1),-Math.PI/2);
+    for(let k=0;k<6;k++)pBox(1.5,1.1,1.5,bookCols[k],X(-7.5+k*3),.6,Z(6));
+    tableSet(X(5.5),Z(2),0x3a5a8a);
+    pBox(2.4,1.5,.12,0x0e2a4a,X(5.5),2,Z(1.2));pBox(2.1,1.2,.06,0x38bdf8,X(5.5),2,Z(1.28));
+  }else if(def.id==='heritage'){
+    for(let k=0;k<5;k++){const a=-.9+k*.45;
+      pCyl(.3,.3,4.8,0xf5efe0,X(Math.sin(a)*9),2.4,Z(-6.5-Math.cos(a)*1.2),10)}
+    pBox(15,.4,.4,0xd97706,X(0),4.9,Z(-7.4));
+    pBox(16,.9,.3,0xa8763e,X(0),.55,Z(7.6));
+    for(let k=0;k<9;k++)pCyl(.07,.07,1.1,0xd97706,X(-7.2+k*1.8),1.15,Z(7.6),6);
+    pBox(6,.3,3.6,0x8a5a33,X(0),.95,Z(-1));
+    for(let k=0;k<7;k++){pBox(1,1+k%3*.7,1,bookCols[k],X(-2.4+k*.8),1.6,Z(-1+(k%2)*1.4))}
+    const mini=signSprite('🏙️ مجسم المدينة','#4ade80');mini.scale.set(4.6,1,1);mini.position.set(X(0),3.4,Z(-1));scene.add(mini);
+    for(const dx of[-7,7]){pBox(2.6,2.2,1.2,0xbfefff,X(dx),1.4,Z(-4));
+      pBox(2.8,.25,1.4,0xd97706,X(dx),2.65,Z(-4));pBall(.55,0xf7d154,X(dx),1.6,Z(-4),.5)}
+    for(const dx of[-8.5,8.5]){pCyl(.7,.9,1.1,0xb45309,X(dx),.55,Z(4.5),12);pBall(1,0x3f9e6e,X(dx),2,Z(4.5))}
+    tableSet(X(-5),Z(4.5));tableSet(X(5),Z(4.5));
+    pBox(5,2.6,.15,0x123a5e,X(0),3,Z(-8.6));pBox(4.6,2.2,.08,0x7dd3fc,X(0),3,Z(-8.5));
+  }
+}
+placeDefs.forEach(buildInterior);
+
+
 // مهمات بسيطة
-const missions=['🌹 اجمع 8 وردات زرقا','🏠 ادخل بيت انجي وبيت شهد','🚗 اركب العربية ولف الميدان','🏬 زور مول باشوشا والسوبر ماركت'];
+const missions=['🌹 اجمع 8 وردات زرقا','🏠 ادخل بيت انجي وبيت شهد','🚗 اركب العربية ولف الميدان','🏬 زور مول باشوشا والسوبر ماركت','🚪 ادخل المدرسة والمكتبة والاستوديو وقاعة الفوانيس وشرفة التراث'];
 let missionIdx=0;
 
 // الصوت المضمّن
@@ -520,6 +662,14 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function jump(){if(grounded){vy=10.8;grounded=false;beep(520,.18,'triangle')}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 function act(){
+  if(insidePlace&&Math.hypot(hero.position.x-insidePlace.cx,hero.position.z-(insidePlace.cz+insidePlace.d/2-1))<3.6){
+    const dp=insidePlace;insidePlace=null;hero.position.set(dp.door.x+dp.out.x,0,dp.door.z+dp.out.z);vy=0;
+    document.getElementById('msg').textContent='طلعت من '+dp.name;beep(660,.18);return}
+  if(!insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&!driving){
+    for(const dp of placeDefs){if(Math.hypot(hero.position.x-dp.door.x,hero.position.z-dp.door.z)<3.6){
+      insidePlace=dp;hero.position.set(dp.cx,0,dp.cz+dp.d/2-2.2);vy=0;
+      document.getElementById('msg').textContent='🚪 جوه '+dp.name+' ('+dp.code+') — اتمشى، و✋ عند الباب تطلع';
+      beep(587,.18,'triangle');setTimeout(()=>beep(880,.2,'triangle'),120);return}}}
   if(insideMall&&Math.hypot(hero.position.x-80,hero.position.z-128.4)<3.4){insideMall=false;hero.position.set(mallDoor.x,0,mallDoor.z-1.6);vy=0;
     document.getElementById('msg').textContent='طلعت من مول باشوشا 🏬';beep(660,.18);return}
   if(insideMarket&&Math.hypot(hero.position.x+40,hero.position.z-127.4)<3.4){insideMarket=false;hero.position.set(marketDoor.x,0,marketDoor.z+1.6);vy=0;
@@ -572,7 +722,8 @@ function animate(){
     hero.rotation.y=ang;walkPh+=dt*11;
   }
   if(!driving){
-    if(insideMall){hero.position.x=THREE.MathUtils.clamp(hero.position.x,69.2,90.8);hero.position.z=THREE.MathUtils.clamp(hero.position.z,112.2,128.4)}
+    if(insidePlace){hero.position.x=THREE.MathUtils.clamp(hero.position.x,insidePlace.cx-insidePlace.w/2+.9,insidePlace.cx+insidePlace.w/2-.9);hero.position.z=THREE.MathUtils.clamp(hero.position.z,insidePlace.cz-insidePlace.d/2+.9,insidePlace.cz+insidePlace.d/2-.9)}
+    else if(insideMall){hero.position.x=THREE.MathUtils.clamp(hero.position.x,69.2,90.8);hero.position.z=THREE.MathUtils.clamp(hero.position.z,112.2,128.4)}
     else if(insideMarket){hero.position.x=THREE.MathUtils.clamp(hero.position.x,-49.2,-30.8);hero.position.z=THREE.MathUtils.clamp(hero.position.z,113.2,127.4)}
     else if(inside2){hero.position.x=THREE.MathUtils.clamp(hero.position.x,34.8,45.2);hero.position.z=THREE.MathUtils.clamp(hero.position.z,115.8,124.2)}
     else if(inside){hero.position.x=THREE.MathUtils.clamp(hero.position.x,-6.2,6.2);
@@ -585,7 +736,7 @@ function animate(){
     {const dx=hero.position.x-car.position.x,dz=hero.position.z-car.position.z,d=Math.hypot(dx,dz);
      if(d<2.1&&d>.001){hero.position.x=car.position.x+dx/d*2.1;hero.position.z=car.position.z+dz/d*2.1}}}
     // أرضية: سطح المبنى القصير أو الأرض
-    const onPlat=!inside&&!inside2&&!insideMall&&!insideMarket&&Math.abs(hero.position.x-platform.x)<platform.w/2&&Math.abs(hero.position.z-platform.z)<platform.d/2;
+    const onPlat=!insidePlace&&!inside&&!inside2&&!insideMall&&!insideMarket&&Math.abs(hero.position.x-platform.x)<platform.w/2&&Math.abs(hero.position.z-platform.z)<platform.d/2;
     const floorY=onPlat?platform.top+.25:0;
     vy-=22*dt;hero.position.y+=vy*dt;
     if(hero.position.y<=floorY&&vy<=0){hero.position.y=floorY;vy=0;grounded=true}else if(hero.position.y>floorY+.05)grounded=false;
@@ -623,7 +774,7 @@ function animate(){
       document.getElementById('score').textContent=`💙 ${score} / 8`;
       document.getElementById('msg').textContent=score>=8?'🎉 خلصت! جمعت كل الوردات الزرقاء يا بطل':'أحسنت! كمّل جمع الوردات الزرقاء';
     }}
-  const camDist=(inside||inside2||insideMall||insideMarket)?9.5:13,camH=(inside||inside2||insideMall||insideMarket)?5.8:7.5;
+  const camDist=(insidePlace||inside||inside2||insideMall||insideMarket)?9.5:13,camH=(insidePlace||inside||inside2||insideMall||insideMarket)?5.8:7.5;
   const target=new THREE.Vector3(hero.position.x-Math.sin(camYaw)*camDist,camH,hero.position.z-Math.cos(camYaw)*camDist);
   camera.position.lerp(target,1-Math.pow(.001,dt));
   camera.lookAt(hero.position.x,2.2,hero.position.z);
