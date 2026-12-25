@@ -57,6 +57,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
   <div class="grp"><span class="pill" id="title">🎖️ قيادة باشوشا 3D</span><span class="pill">💰 <span id="money">0</span></span><span class="pill">⚡ <span id="energy">0</span></span><span class="pill">📈 <span id="income">6</span>/ث</span></div>
   <div class="grp"><span class="pill">🏙️ مدن <span id="cities">0</span>/3</span><span class="pill">🌊 موجة <span id="wave">0</span></span><span class="pill">👥 مختار <span id="selCount">0</span></span><span class="pill" id="cmdToggle" style="pointer-events:auto;cursor:pointer">⌨️ أمر</span><span class="pill" id="sndBtn" style="pointer-events:auto;cursor:pointer">🔊</span><span class="pill" id="fsBtn" style="pointer-events:auto;cursor:pointer">⛶</span></div>
 </div>
+<div id="capture" class="glass" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 86px);right:50%;transform:translateX(50%);z-index:11;border-radius:999px;padding:5px 16px;font-weight:900;font-size:14px;display:none;pointer-events:none;color:#fef3c7;text-shadow:0 1px 2px #000"></div>
 <div id="goal" class="glass">🎯 الهدف: دمّر مقر البوت الأحمر واحتل المدن</div>
 <div id="prod" class="side glass">
   <button data-make="soldier">🪖 جندي<small>50 💰 · 5 ⚡</small></button>
@@ -296,6 +297,9 @@ addLabel('قاعدتك الزرقاء',-38,16.4,26,'#93c5fd');addLabel('مقر �
   mesh.traverse(o=>o.userData.ent=c);cities.push(c)});
 const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.14,10,36),new THREE.MeshBasicMaterial({color:0xfbbf24}));
 ring.rotation.x=Math.PI/2;ring.position.y=.18;ring.visible=false;scene.add(ring);
+const captureRing=new THREE.Mesh(new THREE.TorusGeometry(9.2,.22,10,64),new THREE.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:.9,depthTest:false}));
+captureRing.rotation.x=Math.PI/2;captureRing.position.y=.35;captureRing.visible=false;captureRing.renderOrder=99;scene.add(captureRing);
+let captureTarget=null;
 
 function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTank,plane:makePlane};
   const mesh=makers[type](side);const st=STAT[type];
@@ -306,9 +310,9 @@ function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTan
 let spawnSlot=0;
 function slotOff(){const s=spawnSlot++;return[((s%5)-2)*2.3,Math.floor((s%15)/5)*2.3]}
 function playerSpawn(type){const base=type==='soldier'?[-38,15]:type==='tank'?[-45,26]:[-30,38];const o=slotOff();
-  const u=spawnUnit(type,'p',-28+o[0],14+o[1]);u.tx=-26+o[0];u.tz=12+o[1];return u}
+  const u=spawnUnit(type,'p',type==='plane'?-24:-28+o[0],type==='plane'?26:14+o[1]);u.tx=-26+o[0];u.tz=12+o[1];return u}
 function botSpawn(type){const base=type==='soldier'?[38,-15]:type==='tank'?[45,-26]:[30,-38];const o=slotOff();
-  const u=spawnUnit(type,'e',28+o[0],-14-o[1]);u.tx=26+o[0];u.tz=-12-o[1];return u}
+  const u=spawnUnit(type,'e',type==='plane'?24:28+o[0],type==='plane'?-26:-14-o[1]);u.tx=26+o[0];u.tz=-12-o[1];return u}
 for(let i=0;i<3;i++)playerSpawn('soldier');playerSpawn('tank');
 for(let i=0;i<3;i++)botSpawn('soldier');botSpawn('tank');
 
@@ -333,7 +337,7 @@ function command(cmd){if(!started||over)return;const list=chosen();
   if(cmd==='attack'){setStep(3);orderUnits(list,eHQ.x,eHQ.z,eHQ);SFX.move();msg('🔥 اضرب! الجيش رايح على مقر البوت');return}
   if(cmd==='city'){const c=cities.filter(c=>c.owner!=='p').sort((a,b)=>((a.x+38)**2+(a.z-26)**2)-((b.x+38)**2+(b.z-26)**2))[0];
     if(!c){msg('🏙️ المدن التلاتة بتوعك خلاص');return}
-    setStep(2);orderUnits(list,c.x,c.z,c);SFX.move();msg('🏙️ رايحين نحتل '+c.name);return}
+    setStep(2);orderUnits(list,c.x,c.z,c);captureTarget=c;captureRing.position.set(c.x,.35,c.z);captureRing.material.color.set(0xfbbf24);captureRing.visible=true;SFX.move();msg('🏙️ رايحين نحتل '+c.name);return}
   if(cmd==='defend'){orderUnits(list,-34,22,null);SFX.move();msg('🛡️ الجيش راجع يدافع عن القاعدة');return}}
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>command(b.dataset.cmd));
 function textCommand(){const t=$('cmdInput').value.trim();if(!t)return;$('cmdInput').value='';
@@ -438,8 +442,8 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
     if(u.type==='tank'&&u.mesh.userData.turret&&target)
       u.mesh.userData.turret.rotation.y=Math.atan2(target.x-u.x,target.z-u.z)-u.mesh.rotation.y;
   }else if(u.type==='soldier'){u.mesh.userData.legL.rotation.x*=.8;u.mesh.userData.legR.rotation.x*=.8;u.mesh.position.y=0}
-  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<2.6){const d=Math.sqrt(d2);u.x+=dx/d*(1.6-d)*.35;u.z+=dz/d*(1.6-d)*.35}}
-  if(u.type!=='plane')for(const c of cities){const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<8){u.x=c.x+dx/d*8;u.z=c.z+dz/d*8}}
+  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<5.3){const d=Math.sqrt(d2);u.x+=dx/d*(2.3-d)*.4;u.z+=dz/d*(2.3-d)*.4}}
+  if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<8){u.x=c.x+dx/d*8;u.z=c.z+dz/d*8}}
   if(u.type!=='plane'&&Math.abs(u.x)<5.5&&Math.abs(u.z)>3.2)u.x=(u.x<0?-5.5:5.5);
   if(u.type!=='plane'&&moving){u.stuckT=(u.stuckT||0)+dt;if(u.stuckT>2.5){const moved=Math.hypot(u.x-(u.lastX??u.x),u.z-(u.lastZ??u.z));if(moved<.6){u.x+=(u.x<0?-2.5:2.5);u.z+=((Math.floor(u.phase*10)%3)-1)*2}u.lastX=u.x;u.lastZ=u.z;u.stuckT=0}}
   u.x=clamp(u.x,-WORLD,WORLD);u.z=clamp(u.z,-WORLD,WORLD);
@@ -499,6 +503,7 @@ function loop(){requestAnimationFrame(loop);
       money+=6+cities.filter(c=>c.owner==='p').length*4-Math.floor(myUnits().length/6);
       botMoney+=6+cities.filter(c=>c.owner==='e').length*4-Math.floor(units.filter(u=>u.side==='e'&&!u.dead).length/6);
       energy=clamp(energy+1,0,100);hud()}
+    {const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner==='p'){captureRing.material.color.set(0x22c55e);setTimeout(()=>{captureRing.visible=false;captureTarget=null},2500)}}}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
     buildings.forEach(b=>updateTower(b,dt));
