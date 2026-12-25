@@ -111,7 +111,8 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8ec7e8);
-scene.fog=new THREE.Fog(0x8ec7e8,95,200);
+scene.fog=new THREE.Fog(0x9fcbe8,95,210);
+{const skyCv=document.createElement('canvas');skyCv.width=4;skyCv.height=256;const sx=skyCv.getContext('2d');const gr=sx.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3d7fc4');gr.addColorStop(.55,'#8ec7e8');gr.addColorStop(1,'#e8f2e4');sx.fillStyle=gr;sx.fillRect(0,0,4,256);const skyTex=new THREE.CanvasTexture(skyCv);skyTex.colorSpace=THREE.SRGBColorSpace;scene.background=skyTex}
 const camera=new THREE.PerspectiveCamera(46,1,.1,420);
 const camTarget=new THREE.Vector3(0,0,10);let camDist=84;
 function placeCam(){camera.position.set(camTarget.x,camDist*.8,camTarget.z+camDist*.62);camera.lookAt(camTarget.x,0,camTarget.z)}
@@ -133,13 +134,14 @@ function sph(r,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,
 function cone(r,h,c,x=0,y=0,z=0,seg=12){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),M(c));o.position.set(x,y,z);o.castShadow=true;return o}
 /* ---------- الأرض والخريطة ---------- */
 const WORLD=58;
-const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#5d8f46';gx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){gx.fillStyle=['#679a4e','#548240','#6fa055','#4e7a3c','#7a8a4a'][i%5];gx.fillRect(Math.random()*256,Math.random()*256,4,6)}for(let i=0;i<260;i++){gx.fillStyle='rgba(120,96,58,.35)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
-const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(4,4);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
+const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#567f3e';gx.fillRect(0,0,256,256);for(let i=0;i<90;i++){const x=Math.random()*256,y=Math.random()*256,r=18+Math.random()*46;const gr=gx.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,['rgba(122,138,74,.35)','rgba(84,120,52,.4)','rgba(140,116,72,.28)'][i%3]);gr.addColorStop(1,'rgba(0,0,0,0)');gx.fillStyle=gr;gx.beginPath();gx.arc(x,y,r,0,7);gx.fill()}for(let i=0;i<14000;i++){gx.strokeStyle=['#679a4e','#4e7a3c','#7fae5c','#3f6b34','#8a9a58'][i%5];const x=Math.random()*256,y=Math.random()*256;gx.beginPath();gx.moveTo(x,y);gx.lineTo(x+(Math.random()*2-1),y-2-Math.random()*4);gx.stroke()}for(let i=0;i<700;i++){gx.fillStyle='rgba(120,96,58,.4)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
+const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(7,7);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),new THREE.MeshStandardMaterial({map:grassTex,bumpMap:grassTex,bumpScale:.6,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(2.5,6),18),new THREE.MeshStandardMaterial({color:i%2?0x679a4e:0x548240,roughness:1,transparent:true,opacity:.16}));p.rotation.x=-Math.PI/2;p.position.set(rnd(-WORLD,WORLD),.02,rnd(-WORLD,WORLD));p.receiveShadow=true;scene.add(p)}
 /* النهر والكوبري */
-const river=new THREE.Mesh(new THREE.PlaneGeometry(9,WORLD*2+24),new THREE.MeshStandardMaterial({color:0x2e7fc2,roughness:.25,metalness:.1,transparent:true,opacity:.92}));
+const riverMat=new THREE.ShaderMaterial({transparent:true,uniforms:{uTime:{value:0}},vertexShader:'varying vec2 vUv;varying vec3 vPos;void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);vPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}',fragmentShader:'uniform float uTime;varying vec2 vUv;varying vec3 vPos;void main(){float w1=sin(vPos.z*1.4-uTime*2.2+sin(vPos.x*2.0)*1.5)*.5+.5;float w2=sin(vPos.z*3.7-uTime*3.4+vPos.x*4.0)*.5+.5;vec3 deep=vec3(.05,.28,.52);vec3 lite=vec3(.35,.65,.88);vec3 col=mix(deep,lite,w1*.45+w2*.25);float spark=pow(w2,8.0)*.55;col+=spark;float edge=smoothstep(0.0,.10,vUv.x)*smoothstep(1.0,.90,vUv.x);col=mix(vec3(.55,.72,.72),col,edge);gl_FragColor=vec4(col,.94);}'});
+const river=new THREE.Mesh(new THREE.PlaneGeometry(9,WORLD*2+24),riverMat);
 river.rotation.x=-Math.PI/2;river.position.set(0,.06,0);river.receiveShadow=true;scene.add(river);
 {const deep=new THREE.Mesh(new THREE.PlaneGeometry(5.6,WORLD*2+24),new THREE.MeshStandardMaterial({color:0x1d5f9e,roughness:.2,transparent:true,opacity:.92}));deep.rotation.x=-Math.PI/2;deep.position.set(0,.075,0);scene.add(deep)}
 for(const s of[-1,1]){const bank=new THREE.Mesh(new THREE.PlaneGeometry(1.6,WORLD*2+24),M(0xc2b280,1));bank.rotation.x=-Math.PI/2;bank.position.set(s*5.2,.05,0);bank.receiveShadow=true;scene.add(bank)}
@@ -150,7 +152,9 @@ for(const s of[-1,1]){bridge.add(box(13,.9,.35,0x6e5436,0,1.5,s*2.5));for(let i=
 for(const s of[-1,1])bridge.add(cyl(.55,.7,1.6,0x7c7c84,s*4.6,.4,0));
 scene.add(bridge);
 /* الطرق */
-function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(0x9b8a6d,1));r.rotation.x=-Math.PI/2;r.position.set(x,.04,z);r.receiveShadow=true;scene.add(r)}
+const asphCv=document.createElement('canvas');asphCv.width=asphCv.height=128;{const ax=asphCv.getContext('2d');ax.fillStyle='#5a5a5e';ax.fillRect(0,0,128,128);for(let i=0;i<2600;i++){ax.fillStyle=['#66666a','#4e4e52','#717176','#45454a'][i%4];ax.fillRect(Math.random()*128,Math.random()*128,2,2)}ax.fillStyle='rgba(240,230,200,.85)';ax.fillRect(0,0,128,4);ax.fillRect(0,124,128,4);for(let x=6;x<128;x+=24)ax.fillRect(x,61,13,5)}
+const asphTex=new THREE.CanvasTexture(asphCv);asphTex.wrapS=asphTex.wrapT=THREE.RepeatWrapping;asphTex.colorSpace=THREE.SRGBColorSpace;
+function road(x,z,w,d){const tex=asphTex.clone();tex.needsUpdate=true;tex.repeat.set(Math.max(w,d)/7,1);if(d>w)tex.rotation=Math.PI/2;const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.3,roughness:.95}));r.rotation.x=-Math.PI/2;r.position.set(x,.04,z);r.receiveShadow=true;scene.add(r)}
 road(0,0,WORLD*2,4.4);road(-38,0,4.4,WORLD*2);road(38,0,4.4,WORLD*2);road(0,-34,WORLD*2,4);road(0,34,WORLD*2,4);
 /* شجر وصخور وجبال */
 function tree(x,z,s=1){const g=new THREE.Group();g.add(cyl(.22*s,.32*s,1.8*s,0x6e4a2c,0,.9*s,0,8));const f1=sph(1.55*s,0x2f6b33,0,3.1*s,0);f1.scale.y=1.15;g.add(f1);g.add(sph(1.05*s,0x3a7d3e,.8*s,2.4*s,.4*s));g.add(sph(.9*s,0x35703a,-.8*s,2.6*s,-.3*s));g.position.set(x,0,z);scene.add(g)}
@@ -483,7 +487,7 @@ const clock=new THREE.Clock();let elapsed=0;
 function loop(){requestAnimationFrame(loop);
   const dt=Math.min(clock.getDelta(),.1);elapsed+=dt;
   clouds.forEach((c,i)=>{c.position.x+=dt*(.35+i*.05);if(c.position.x>95)c.position.x=-95});
-  river.material.opacity=.86+Math.sin(elapsed*1.6)*.07;
+  riverMat.uniforms.uTime.value=elapsed;
   buildings.forEach(b=>{if(b.mesh.userData.flag)b.mesh.userData.flag.rotation.y=Math.sin(elapsed*3+b.x)*.28});
   cities.forEach(c=>{if(c.mesh.userData.flag)c.mesh.userData.flag.rotation.y=Math.sin(elapsed*3+c.x)*.28});
   if(selected&&!selected.dead){ring.position.set(selected.x,.18,selected.z);const s=1+Math.sin(elapsed*5)*.1;ring.scale.set(s,s,1)}
