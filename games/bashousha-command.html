@@ -259,8 +259,8 @@ function makeAirport(side){const c=sideCol(side),g=new THREE.Group();
 function labelSprite(text,color='#fff'){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const x=cv.getContext('2d');
   x.font='900 58px system-ui,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=10;x.fillStyle=color;x.fillText(text,256,58);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
-  sp.scale.set(11,2.4,1);return sp}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:true}));
+  sp.scale.set(8,1.75,1);return sp}
 function hpBar(w=2.2){const g=new THREE.Group();
   const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x111827,transparent:true,opacity:.75,depthTest:false}));bg.scale.set(w,.3,1);
   const fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x22c55e,transparent:true,opacity:.95,depthTest:false}));fg.scale.set(w-.12,.19,1);fg.position.z=.01;
@@ -269,7 +269,7 @@ function setHp(bar,frac){const{fg,w}=bar.userData;frac=clamp(frac,0,1);fg.scale.
 /* ---------- حالة اللعبة ---------- */
 const COST={soldier:50,tank:150,plane:250,tower:200};
 const ECOST={soldier:5,tank:15,plane:30,tower:20};
-const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:11.5,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:15}};
+const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:11.5,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:22}};
 let money=420,energy=100,botMoney=420,wave=0,started=false,over=false,step=1,selAll=false;
 const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
@@ -302,7 +302,7 @@ let captureTarget=null,captureDoneAt=0;
 function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTank,plane:makePlane};
   const mesh=makers[type](side);const st=STAT[type];
   mesh.position.set(x,st.y,z);scene.add(mesh);
-  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28),orbitR:12+(units.filter(v=>v.type==='plane'&&!v.dead).length%4)*2.5,yOff:2.5+(units.filter(v=>v.type==='plane'&&!v.dead).length%3)*2,orbitDir:Math.random()<.5?-1:1,orbitSpeed:.75+Math.random()*.3};
+  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28),orbitR:16+(units.filter(v=>v.type==='plane'&&!v.dead).length%4)*2.5,yOff:2.5+(units.filter(v=>v.type==='plane'&&!v.dead).length%3)*2,orbitDir:Math.random()<.5?-1:1,orbitSpeed:.75+Math.random()*.3};
   const bar=hpBar(type==='soldier'?1.7:2.6);bar.position.y=type==='soldier'?3.1:type==='tank'?3.6:2.2;mesh.add(bar);u.bar=bar;
   mesh.traverse(o=>o.userData.ent=u);units.push(u);return u}
 let spawnSlot=0;
@@ -359,7 +359,7 @@ function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.k
   const m=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({color}));
   m.position.set(from.x,y1,from.z);scene.add(m);
   shots.push({m,from,to,t:0,x1:from.x,y1,z1:from.z,x2:to.x,y2,z2:to.z});SFX.shoot()}
-function damage(ent,dmg,by){if(ent.dead||over)return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
+function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&src.type==='plane'&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<12))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
   if(ent.hp>0)return;ent.dead=true;
   burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
   burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
@@ -413,7 +413,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   if(!target)target=nearestEnemy(u,u.range+3);
   let gx=u.tx,gz=u.tz,moving=false;
   if(target){const d=Math.hypot(target.x-u.x,target.z-u.z);
-    if(d<=u.range){if(u.cd<=0){u.cd=STAT[u.type].cd;shoot(u,target,u.side==='p'?0x93c5fd:0xfca5a5);damage(target,u.dmg,u.side)}
+    if(d<=u.range){if(u.cd<=0){u.cd=STAT[u.type].cd;shoot(u,target,u.side==='p'?0x93c5fd:0xfca5a5);damage(target,u.dmg,u.side,u)}
       gx=u.x;gz=u.z}
     else{gx=target.x;gz=target.z;moving=true}}
   else if(Math.hypot(gx-u.x,gz-u.z)>.7)moving=true;
