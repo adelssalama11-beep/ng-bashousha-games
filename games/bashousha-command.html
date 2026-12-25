@@ -153,11 +153,11 @@ scene.add(bridge);
 function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(0x9b8a6d,1));r.rotation.x=-Math.PI/2;r.position.set(x,.04,z);r.receiveShadow=true;scene.add(r)}
 road(0,0,WORLD*2,4.4);road(-38,0,4.4,WORLD*2);road(38,0,4.4,WORLD*2);road(0,-34,WORLD*2,4);road(0,34,WORLD*2,4);
 /* شجر وصخور وجبال */
-function tree(x,z,s=1){const g=new THREE.Group();g.add(cyl(.22*s,.32*s,1.6*s,0x6e4a2c,0,.8*s,0,8));g.add(cone(1.5*s,3.2*s,0x2f6b33,0,3*s,0,10));g.add(cone(1.1*s,2.4*s,0x3a7d3e,0,4.3*s,0,10));g.position.set(x,0,z);scene.add(g)}
+function tree(x,z,s=1){const g=new THREE.Group();g.add(cyl(.22*s,.32*s,1.8*s,0x6e4a2c,0,.9*s,0,8));const f1=sph(1.55*s,0x2f6b33,0,3.1*s,0);f1.scale.y=1.15;g.add(f1);g.add(sph(1.05*s,0x3a7d3e,.8*s,2.4*s,.4*s));g.add(sph(.9*s,0x35703a,-.8*s,2.6*s,-.3*s));g.position.set(x,0,z);scene.add(g)}
 function rock(x,z,s=1){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1*s,0),M(0x8b8f96,.95));r.position.set(x,.6*s,z);r.rotation.set(rnd(0,3),rnd(0,3),0);r.castShadow=r.receiveShadow=true;scene.add(r)}
 for(let i=0;i<70;i++){const x=rnd(-WORLD,WORLD),z=rnd(-WORLD,WORLD);if(Math.abs(x)<7||Math.abs(z)<4||Math.abs(Math.abs(x)-38)<4)continue;tree(x,z,rnd(.8,1.5))}
 for(let i=0;i<22;i++){const x=rnd(-WORLD,WORLD),z=rnd(-WORLD,WORLD);if(Math.abs(x)<7)continue;rock(x,z,rnd(.6,1.6))}
-for(const [x,z,s] of[[-52,-48,15],[52,-50,18],[-54,46,13],[54,48,16],[0,-56,14]]){const m=cone(s,s*1.15,0x7d8894,x,s*.55,z,7);scene.add(m);scene.add(cone(s*.42,s*.48,0xffffff,x,s*1.02,z,7))}
+for(const [x,z,s] of[[-72,-64,15],[72,-66,18],[-74,62,13],[74,64,16],[0,-74,14]]){const m=cone(s,s*1.15,0x7d8894,x,s*.55,z,7);scene.add(m);scene.add(cone(s*.42,s*.48,0xffffff,x,s*1.02,z,7))}
 /* سحاب */
 const clouds=[];
 for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=sph(rnd(1.4,2.4),0xffffff,j*1.8-2.7,rnd(-.3,.3),rnd(-.7,.7));s.castShadow=false;s.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.3});g.add(s)}g.position.set(rnd(-90,90),rnd(40,52),rnd(-98,-82));scene.add(g);clouds.push(g)}
@@ -283,7 +283,7 @@ function addLabel(text,x,y,z,color){const l=labelSprite(text,color);l.position.s
 const pHQ=addBuilding('hq','p',-38,26);addBuilding('barracks','p',-38,15);addBuilding('factory','p',-47,26,Math.PI/2);addBuilding('airport','p',-30,38);addBuilding('tower','p',-28,18);
 const eHQ=addBuilding('hq','e',38,-26,Math.PI);addBuilding('barracks','e',38,-15,Math.PI);addBuilding('factory','e',47,-26,-Math.PI/2);addBuilding('airport','e',30,-38);addBuilding('tower','e',28,-18);
 addLabel('قاعدتك الزرقاء',-38,16.4,26,'#93c5fd');addLabel('مقر البوت الأحمر',38,16.4,-26,'#fca5a5');
-[['مدينة الوردة',0,34],['مدينة النهر',-16,-6],['مدينة النجوم',16,8]].forEach(([name,x,z])=>{
+[['مدينة الوردة',-13,37],['مدينة النهر',-16,-6],['مدينة النجوم',16,8]].forEach(([name,x,z])=>{
   const mesh=makeCity(name);mesh.position.set(x,0,z);scene.add(mesh);
   const c={kind:'city',name,mesh,x,z,owner:'n',hp:900,max:900,dead:false,rewarded:false,cd:0,range:16,dmg:18};
   const bar=hpBar(5.4);bar.position.y=11.4;mesh.add(bar);c.bar=bar;
@@ -295,7 +295,7 @@ ring.rotation.x=Math.PI/2;ring.position.y=.18;ring.visible=false;scene.add(ring)
 function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTank,plane:makePlane};
   const mesh=makers[type](side);const st=STAT[type];
   mesh.position.set(x,st.y,z);scene.add(mesh);
-  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28)};
+  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28),orbitR:rnd(7,13),yOff:rnd(0,3.5)};
   const bar=hpBar(type==='soldier'?1.7:2.6);bar.position.y=type==='soldier'?3.1:type==='tank'?3.6:2.2;mesh.add(bar);u.bar=bar;
   mesh.traverse(o=>o.userData.ent=u);units.push(u);return u}
 function playerSpawn(type){const base=type==='soldier'?[-38,15]:type==='tank'?[-45,26]:[-30,38];
@@ -317,7 +317,7 @@ document.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>make(b.dataset
 
 function select(u){selected=u;selAll=false;if(u){ring.visible=true;SFX.select()}else ring.visible=false}
 function myUnits(){return units.filter(u=>u.side==='p'&&!u.dead)}
-function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=i*2.4,r=i?1.8+Math.floor(i/6)*1.7:0;
+function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=i*2.4,r=atk&&atk.kind==='city'?8.6+Math.floor(i/8)*2:(i?1.8+Math.floor(i/6)*1.7:0);
   u.tx=clamp(tx+Math.cos(a)*r,-WORLD,WORLD);u.tz=clamp(tz+Math.sin(a)*r,-WORLD,WORLD);u.atk=atk})}
 function chosen(){if(selAll)return myUnits();if(selected&&!selected.dead)return[selected];const idle=myUnits().filter(u=>!u.atk);return idle.length?idle:myUnits()}
 function command(cmd){if(!started||over)return;const list=chosen();
@@ -355,7 +355,7 @@ function damage(ent,dmg,by){if(ent.dead||over)return;ent.hp-=dmg;setHp(ent.bar,e
   burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
   burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
   if(ent.kind==='city'){ent.owner=by;ent.hp=ent.max*.75;ent.dead=false;setHp(ent.bar,ent.hp/ent.max);
-    units.forEach(u=>{if(u.atk===ent){u.atk=null;u.tx=u.x;u.tz=u.z}});
+    units.forEach((u,i)=>{if(u.atk===ent){u.atk=null;const a=i*2.4;u.tx=ent.x+Math.cos(a)*9.5;u.tz=ent.z+Math.sin(a)*9.5}});
     ent.mesh.userData.flag.material=M(sideCol(by));
     msg(by==='p'?'🎉 احتلينا '+ent.name+'! '+(ent.rewarded?'':' +٨٠ فلوس، ')+'الدخل الصافي بقى '+(6+cities.filter(c=>c.owner==='p').length*4-Math.floor(myUnits().length/6))+' في الثانية':'⚠️ البوت احتل '+ent.name);
     if(by==='p'){setStep(3);if(!ent.rewarded){money+=80;ent.rewarded=true}}hud();return}
@@ -411,10 +411,10 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   if(u.type==='plane'){ /* الطيارة تلف حوالين هدفها */
     u.orbit+=dt*.9;
     const cx=target?target.x:gx,cz=target?target.z:gz;
-    const ox=cx+Math.cos(u.orbit)*8.5,oz=cz+Math.sin(u.orbit)*8.5;
+    const ox=cx+Math.cos(u.orbit)*u.orbitR,oz=cz+Math.sin(u.orbit)*u.orbitR;
     const dx=ox-u.x,dz=oz-u.z,d=Math.hypot(dx,dz)||1;
     u.x+=dx/d*Math.min(d,u.speed*dt);u.z+=dz/d*Math.min(d,u.speed*dt);
-    u.mesh.position.set(u.x,u.y+Math.sin(t*2+u.phase)*.45,u.z);
+    u.mesh.position.set(u.x,u.y+u.yOff+Math.sin(t*2+u.phase)*.45,u.z);
     u.mesh.rotation.y=Math.atan2(dx,dz);u.mesh.rotation.z=clamp(-dx*.012,-.5,.5);
     if(u.mesh.userData.flame)u.mesh.userData.flame.scale.set(1,1,rnd(.8,1.35));
     return}
@@ -429,6 +429,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
     if(u.type==='tank'&&u.mesh.userData.turret&&target)
       u.mesh.userData.turret.rotation.y=Math.atan2(target.x-u.x,target.z-u.z)-u.mesh.rotation.y;
   }else if(u.type==='soldier'){u.mesh.userData.legL.rotation.x*=.8;u.mesh.userData.legR.rotation.x*=.8;u.mesh.position.y=0}
+  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<2.6){const d=Math.sqrt(d2);u.x+=dx/d*(1.6-d)*.35;u.z+=dz/d*(1.6-d)*.35}}
   u.x=clamp(u.x,-WORLD,WORLD);u.z=clamp(u.z,-WORLD,WORLD);
   u.mesh.position.x=u.x;u.mesh.position.z=u.z}
 function updateTower(b,dt){if(b.dead||b.type!=='tower')return;b.cd-=dt;
