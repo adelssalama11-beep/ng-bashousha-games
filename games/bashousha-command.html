@@ -25,13 +25,13 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 #cmds button{background:rgba(29,78,216,.42)}
 #cmds button[data-cmd="all"]{min-height:64px;font-size:15px;background:rgba(180,83,9,.55);border-color:#fbbf24}
 #cmds button:active{background:rgba(220,38,38,.6)}
-#bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:50%;transform:translateX(50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(440px,54vw)}
+#bottom{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:50%;transform:translateX(50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(380px,48vw)}
 #steps{display:flex;gap:4px;width:100%}
 .step{flex:1;border-radius:10px;padding:4px;font-size:11.5px;font-weight:900;text-align:center;opacity:.55;background:rgba(10,16,34,.42);border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 2px #000;white-space:nowrap}
 .step.on{opacity:1;background:rgba(180,83,9,.6);border-color:#fbbf24}
 .step.done{opacity:.95;background:rgba(20,83,45,.6);border-color:#22c55e}
 #msg{font-weight:900;color:#fef3c7;font-size:13px;text-shadow:0 1px 3px #000;min-height:18px;text-align:center}
-#cmdRow{display:flex;gap:5px;width:100%}
+#cmdRow{display:none;gap:5px;width:100%}#cmdRow.open{display:flex}
 #cmdInput{flex:1;min-width:0;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(10,16,34,.45);backdrop-filter:blur(6px);color:#fff;font-family:inherit;font-weight:800;font-size:14px;outline:none}
 #cmdInput::placeholder{color:rgba(255,255,255,.75)}
 #cmdGo{border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(180,83,9,.55);color:#fff;font-family:inherit;font-weight:900;padding:8px 16px;cursor:pointer}
@@ -53,8 +53,8 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;backgrou
 <body>
 <canvas id="c"></canvas>
 <div id="top" class="glass">
-  <div class="grp"><span class="pill" id="title">🎖️ قيادة باشوشا 3D</span><span class="pill">💰 <span id="money">0</span></span><span class="pill">⚡ <span id="energy">0</span></span></div>
-  <div class="grp"><span class="pill">🏙️ مدن <span id="cities">0</span>/3</span><span class="pill">🌊 موجة <span id="wave">0</span></span><span class="pill">👥 مختار <span id="selCount">0</span></span><span class="pill" id="sndBtn" style="pointer-events:auto;cursor:pointer">🔊</span><span class="pill" id="fsBtn" style="pointer-events:auto;cursor:pointer">⛶</span></div>
+  <div class="grp"><span class="pill" id="title">🎖️ قيادة باشوشا 3D</span><span class="pill">💰 <span id="money">0</span></span><span class="pill">⚡ <span id="energy">0</span></span><span class="pill">📈 <span id="income">6</span>/ث</span></div>
+  <div class="grp"><span class="pill">🏙️ مدن <span id="cities">0</span>/3</span><span class="pill">🌊 موجة <span id="wave">0</span></span><span class="pill">👥 مختار <span id="selCount">0</span></span><span class="pill" id="cmdToggle" style="pointer-events:auto;cursor:pointer">⌨️ أمر</span><span class="pill" id="sndBtn" style="pointer-events:auto;cursor:pointer">🔊</span><span class="pill" id="fsBtn" style="pointer-events:auto;cursor:pointer">⛶</span></div>
 </div>
 <div id="goal" class="glass">🎯 الهدف: دمّر مقر البوت الأحمر واحتل المدن</div>
 <div id="prod" class="side glass">
@@ -101,6 +101,7 @@ async function goLandscape(){
 }
 $('fsBtn').onclick=goLandscape;
 $('rotateOk').onclick=()=>{$('rotate').style.display='none'};
+$('cmdToggle').onclick=()=>{$('cmdRow').classList.toggle('open')};
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
@@ -111,7 +112,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8ec7e8);
 scene.fog=new THREE.Fog(0x8ec7e8,95,200);
 const camera=new THREE.PerspectiveCamera(46,1,.1,420);
-const camTarget=new THREE.Vector3(0,0,6);let camDist=72;
+const camTarget=new THREE.Vector3(0,0,6);let camDist=80;
 function placeCam(){camera.position.set(camTarget.x,camDist*.8,camTarget.z+camDist*.62);camera.lookAt(camTarget.x,0,camTarget.z)}
 const sun=new THREE.DirectionalLight(0xfff2d8,2.6);
 sun.position.set(45,72,28);sun.castShadow=true;
@@ -123,8 +124,8 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,80));
 const M=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function box(w,h,d,c,x=0,y=0,z=0,r=.85,mt=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,r,mt));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
-const wallCv=document.createElement('canvas');wallCv.width=wallCv.height=128;{const wx=wallCv.getContext('2d');wx.fillStyle='#e8e2d4';wx.fillRect(0,0,128,128);wx.strokeStyle='rgba(120,100,70,.45)';wx.lineWidth=2;for(let y=0;y<=128;y+=16){wx.beginPath();wx.moveTo(0,y);wx.lineTo(128,y);wx.stroke()}for(let r=0;r<8;r++)for(let cx=(r%2)*16;cx<=128;cx+=32){wx.beginPath();wx.moveTo(cx,r*16);wx.lineTo(cx,r*16+16);wx.stroke()}for(let i=0;i<500;i++){wx.fillStyle='rgba(100,85,60,.18)';wx.fillRect(Math.random()*128,Math.random()*128,2,2)}}
-const wallTex=new THREE.CanvasTexture(wallCv);wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;wallTex.repeat.set(2,2);wallTex.colorSpace=THREE.SRGBColorSpace;
+const wallCv=document.createElement('canvas');wallCv.width=wallCv.height=128;{const wx=wallCv.getContext('2d');wx.fillStyle='#e8e2d4';wx.fillRect(0,0,128,128);wx.strokeStyle='rgba(105,82,52,.75)';wx.lineWidth=2;for(let y=0;y<=128;y+=16){wx.beginPath();wx.moveTo(0,y);wx.lineTo(128,y);wx.stroke()}for(let r=0;r<8;r++)for(let cx=(r%2)*16;cx<=128;cx+=32){wx.beginPath();wx.moveTo(cx,r*16);wx.lineTo(cx,r*16+16);wx.stroke()}for(let i=0;i<500;i++){wx.fillStyle='rgba(100,85,60,.18)';wx.fillRect(Math.random()*128,Math.random()*128,2,2)}}
+const wallTex=new THREE.CanvasTexture(wallCv);wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;wallTex.repeat.set(3,3);wallTex.colorSpace=THREE.SRGBColorSpace;
 function tbox(w,h,d,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:wallTex,color:c,roughness:.9}));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
 function cyl(rt,rb,h,c,x=0,y=0,z=0,seg=14){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
 function sph(r,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),M(c,.65));o.position.set(x,y,z);o.castShadow=true;return o}
@@ -132,13 +133,14 @@ function cone(r,h,c,x=0,y=0,z=0,seg=12){const o=new THREE.Mesh(new THREE.ConeGeo
 /* ---------- الأرض والخريطة ---------- */
 const WORLD=58;
 const grassCv=document.createElement('canvas');grassCv.width=grassCv.height=256;{const gx=grassCv.getContext('2d');gx.fillStyle='#5d8f46';gx.fillRect(0,0,256,256);for(let i=0;i<5200;i++){gx.fillStyle=['#679a4e','#548240','#6fa055','#4e7a3c','#7a8a4a'][i%5];gx.fillRect(Math.random()*256,Math.random()*256,4,6)}for(let i=0;i<260;i++){gx.fillStyle='rgba(120,96,58,.35)';gx.fillRect(Math.random()*256,Math.random()*256,3,2)}}
-const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(9,9);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
+const grassTex=new THREE.CanvasTexture(grassCv);grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(6,6);grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.anisotropy=4;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+30,WORLD*2+30),new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(2.5,6),18),new THREE.MeshStandardMaterial({color:i%2?0x679a4e:0x548240,roughness:1,transparent:true,opacity:.32}));p.rotation.x=-Math.PI/2;p.position.set(rnd(-WORLD,WORLD),.02,rnd(-WORLD,WORLD));p.receiveShadow=true;scene.add(p)}
+for(let i=0;i<46;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(2.5,6),18),new THREE.MeshStandardMaterial({color:i%2?0x679a4e:0x548240,roughness:1,transparent:true,opacity:.16}));p.rotation.x=-Math.PI/2;p.position.set(rnd(-WORLD,WORLD),.02,rnd(-WORLD,WORLD));p.receiveShadow=true;scene.add(p)}
 /* النهر والكوبري */
 const river=new THREE.Mesh(new THREE.PlaneGeometry(9,WORLD*2+24),new THREE.MeshStandardMaterial({color:0x2e7fc2,roughness:.25,metalness:.1,transparent:true,opacity:.92}));
 river.rotation.x=-Math.PI/2;river.position.set(0,.06,0);river.receiveShadow=true;scene.add(river);
+{const deep=new THREE.Mesh(new THREE.PlaneGeometry(4.6,WORLD*2+24),new THREE.MeshStandardMaterial({color:0x1d5f9e,roughness:.2,transparent:true,opacity:.75}));deep.rotation.x=-Math.PI/2;deep.position.set(0,.075,0);scene.add(deep)}
 for(const s of[-1,1]){const bank=new THREE.Mesh(new THREE.PlaneGeometry(1.6,WORLD*2+24),M(0xc2b280,1));bank.rotation.x=-Math.PI/2;bank.position.set(s*5.2,.05,0);bank.receiveShadow=true;scene.add(bank)}
 for(let i=0;i<26;i++){const fl=new THREE.Mesh(new THREE.PlaneGeometry(rnd(1.2,2.6),.35),new THREE.MeshStandardMaterial({color:0xbfe3ff,roughness:.3,transparent:true,opacity:.55}));fl.rotation.x=-Math.PI/2;fl.position.set(rnd(-3.4,3.4),.09,rnd(-WORLD,WORLD));scene.add(fl)}
 const bridge=new THREE.Group();
@@ -157,7 +159,7 @@ for(let i=0;i<22;i++){const x=rnd(-WORLD,WORLD),z=rnd(-WORLD,WORLD);if(Math.abs(
 for(const [x,z,s] of[[-52,-48,15],[52,-50,18],[-54,46,13],[54,48,16],[0,-56,14]]){const m=cone(s,s*1.15,0x7d8894,x,s*.55,z,7);scene.add(m);scene.add(cone(s*.42,s*.48,0xffffff,x,s*1.02,z,7))}
 /* سحاب */
 const clouds=[];
-for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=sph(rnd(1.4,2.4),0xffffff,j*1.8-2.7,rnd(-.3,.3),rnd(-.7,.7));s.castShadow=false;s.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.38});g.add(s)}g.position.set(rnd(-80,80),rnd(46,58),rnd(-70,40));scene.add(g);clouds.push(g)}
+for(let i=0;i<9;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const s=sph(rnd(1.4,2.4),0xffffff,j*1.8-2.7,rnd(-.3,.3),rnd(-.7,.7));s.castShadow=false;s.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.3});g.add(s)}g.position.set(rnd(-90,90),rnd(40,52),rnd(-98,-82));scene.add(g);clouds.push(g)}
 
 /* ---------- المجسمات ---------- */
 const BLUE=0x2563eb,RED=0xdc2626,NEUT=0xf59e0b;
@@ -226,7 +228,7 @@ function makeCity(name){const g=new THREE.Group();
   const cols=[0xf3e5c8,0xe8d3ae,0xf7ecd7,0xe2cfae];
   const spots=[[-3,-2.5,3,4.6],[2.8,-2.8,2.6,6],[-2.8,2.6,2.6,3.6],[3,2.4,3.2,5.2],[0,0,3.4,7.4],[-4.6,.4,2.2,3],[4.8,-.2,2.2,4]];
   spots.forEach((s,i)=>{const[x,z,w,h]=s;g.add(tbox(w,h,w,cols[i%4],x,h/2,z));
-    const r=cone(w*.78,1.5,0xb45309,x,h+.72,z,4);r.rotation.y=Math.PI/4;g.add(r);
+    const r=cone(w*.78,1.5,[0xb45309,0x9a3412,0x7c4a2d,0xa16207][i%4],x,h+.72,z,4);r.rotation.y=Math.PI/4;g.add(r);
     for(let wy=1.4;wy<h-.6;wy+=1.5)g.add(box(.62,.8,.12,0xffe9a3,x,wy,z+w/2+.03))});
   const fl=flag(NEUT,5);fl.position.set(0,7.4,0);g.add(fl);
   g.userData={flag:fl.userData.flag};return g}
@@ -268,7 +270,7 @@ const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
 function msg(t){$('msg').textContent=t}
 function setStep(n){step=Math.max(step,n);[1,2,3].forEach(i=>{const e=$('st'+i);e.className='step'+(i<step?' done':i===step?' on':'')})}
-function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;$('selCount').textContent=chosen().length;$('allCount').textContent=myUnits().length+' وحدة';
+function hud(){$('money').textContent=Math.floor(money);$('energy').textContent=Math.floor(energy);$('income').textContent=6+cities.filter(c=>c.owner==='p').length*4;$('cities').textContent=cities.filter(c=>c.owner==='p').length;$('wave').textContent=wave;$('selCount').textContent=chosen().length;$('allCount').textContent=myUnits().length+' وحدة';
   document.querySelectorAll('[data-make]').forEach(b=>b.disabled=!started||over||money<COST[b.dataset.make]||energy<ECOST[b.dataset.make])}
 function addBuilding(type,side,x,z,ry=0){const makers={hq:makeHQ,tower:makeTower,barracks:makeBarracks,factory:makeFactory,airport:makeAirport};
   const mesh=makers[type](side);mesh.position.set(x,0,z);mesh.rotation.y=ry;scene.add(mesh);
@@ -471,7 +473,7 @@ $('startBtn').onclick=async()=>{audio();await goLandscape();
 resize();hud();
 const clock=new THREE.Clock();let elapsed=0;
 function loop(){requestAnimationFrame(loop);
-  const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+  const dt=Math.min(clock.getDelta(),.1);elapsed+=dt;
   clouds.forEach((c,i)=>{c.position.x+=dt*(.35+i*.05);if(c.position.x>95)c.position.x=-95});
   river.material.opacity=.86+Math.sin(elapsed*1.6)*.07;
   buildings.forEach(b=>{if(b.mesh.userData.flag)b.mesh.userData.flag.rotation.y=Math.sin(elapsed*3+b.x)*.28});
@@ -479,10 +481,10 @@ function loop(){requestAnimationFrame(loop);
   if(selected&&!selected.dead){ring.position.set(selected.x,.18,selected.z);const s=1+Math.sin(elapsed*5)*.1;ring.scale.set(s,s,1)}
   if(started&&!over){
     incomeTimer+=dt;
-    if(incomeTimer>=1){incomeTimer=0;
+    while(incomeTimer>=1){incomeTimer-=1;
       money+=6+cities.filter(c=>c.owner==='p').length*4;
       botMoney+=6+cities.filter(c=>c.owner==='e').length*4;
-      energy=clamp(energy+3,0,100);hud()}
+      energy=clamp(energy+2,0,100);hud()}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
     buildings.forEach(b=>updateTower(b,dt));
