@@ -270,7 +270,7 @@ function setHp(bar,frac){const{fg,w}=bar.userData;frac=clamp(frac,0,1);fg.scale.
 /* ---------- حالة اللعبة ---------- */
 const COST={soldier:50,tank:150,plane:250,tower:200};
 const ECOST={soldier:5,tank:15,plane:30,tower:20};
-const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:10,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:11}};
+const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:11.5,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:15}};
 let money=420,energy=100,botMoney=420,wave=0,started=false,over=false,step=1,selAll=false;
 const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
@@ -298,7 +298,7 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.14,10,36),new THREE.MeshB
 ring.rotation.x=Math.PI/2;ring.position.y=.18;ring.visible=false;scene.add(ring);
 const captureRing=new THREE.Mesh(new THREE.TorusGeometry(9.2,.22,10,64),new THREE.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:.9,depthTest:false}));
 captureRing.rotation.x=Math.PI/2;captureRing.position.y=.35;captureRing.visible=false;captureRing.renderOrder=99;scene.add(captureRing);
-let captureTarget=null;
+let captureTarget=null,captureDoneAt=0;
 
 function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTank,plane:makePlane};
   const mesh=makers[type](side);const st=STAT[type];
@@ -336,7 +336,7 @@ function command(cmd){if(!started||over)return;const list=chosen();
   if(cmd==='attack'){setStep(3);orderUnits(list,eHQ.x,eHQ.z,eHQ);SFX.move();msg('🔥 اضرب! الجيش رايح على مقر البوت');return}
   if(cmd==='city'){const c=cities.filter(c=>c.owner!=='p').sort((a,b)=>((a.x+38)**2+(a.z-26)**2)-((b.x+38)**2+(b.z-26)**2))[0];
     if(!c){msg('🏙️ المدن التلاتة بتوعك خلاص');return}
-    setStep(2);orderUnits(list,c.x,c.z,c);captureTarget=c;captureRing.position.set(c.x,.35,c.z);captureRing.material.color.set(0xfbbf24);captureRing.visible=true;SFX.move();msg('🏙️ رايحين نحتل '+c.name);return}
+    setStep(2);orderUnits(list,c.x,c.z,c);captureTarget=c;captureDoneAt=0;captureRing.position.set(c.x,.35,c.z);captureRing.material.color.set(0xfbbf24);captureRing.visible=true;SFX.move();msg('🏙️ رايحين نحتل '+c.name);return}
   if(cmd==='defend'){orderUnits(list,-34,22,null);SFX.move();msg('🛡️ الجيش راجع يدافع عن القاعدة');return}}
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>command(b.dataset.cmd));
 function textCommand(){const t=$('cmdInput').value.trim();if(!t)return;$('cmdInput').value='';
@@ -441,12 +441,12 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
     if(u.type==='tank'&&u.mesh.userData.turret&&target)
       u.mesh.userData.turret.rotation.y=Math.atan2(target.x-u.x,target.z-u.z)-u.mesh.rotation.y;
   }else if(u.type==='soldier'){u.mesh.userData.legL.rotation.x*=.8;u.mesh.userData.legR.rotation.x*=.8;u.mesh.position.y=0}
-  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<5.3){const d=Math.sqrt(d2);u.x+=dx/d*(2.3-d)*.4;u.z+=dz/d*(2.3-d)*.4}}
-  if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<8){u.x=c.x+dx/d*8;u.z=c.z+dz/d*8}}
+  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<9){const d=Math.sqrt(d2);u.x+=dx/d*(3-d)*.45;u.z+=dz/d*(3-d)*.45}}
+  if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<10.5){u.x=c.x+dx/d*10.5;u.z=c.z+dz/d*10.5}}
   if(u.type!=='plane'&&Math.abs(u.x)<5.5&&Math.abs(u.z)>3.2)u.x=(u.x<0?-5.5:5.5);
   if(u.type!=='plane'&&moving){u.stuckT=(u.stuckT||0)+dt;if(u.stuckT>2.5){const moved=Math.hypot(u.x-(u.lastX??u.x),u.z-(u.lastZ??u.z));if(moved<.6){u.x+=(u.x<0?-2.5:2.5);u.z+=((Math.floor(u.phase*10)%3)-1)*2}u.lastX=u.x;u.lastZ=u.z;u.stuckT=0}}
   u.x=clamp(u.x,-WORLD,WORLD);u.z=clamp(u.z,-WORLD,WORLD);
-  u.mesh.position.x=u.x;u.mesh.position.z=u.z}
+  if(u.type!=='plane'){u.mesh.rotation.x=0;u.mesh.rotation.z=0}u.mesh.position.x=u.x;u.mesh.position.z=u.z}
 function updateTower(b,dt){if(b.dead||b.type!=='tower')return;b.cd-=dt;
   const foes=units.filter(u=>u.side!==b.side&&!u.dead);
   let best=null,bd=b.range*b.range;
@@ -502,7 +502,7 @@ function loop(){requestAnimationFrame(loop);
       money+=6+cities.filter(c=>c.owner==='p').length*4-Math.floor(myUnits().length/6);
       botMoney+=6+cities.filter(c=>c.owner==='e').length*4-Math.floor(units.filter(u=>u.side==='e'&&!u.dead).length/6);
       energy=clamp(energy+1,0,100);hud()}
-    {const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner==='p'){captureRing.material.color.set(0x22c55e);setTimeout(()=>{captureRing.visible=false;captureTarget=null},2500)}}}
+    {const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner==='p'){captureRing.material.color.set(0x22c55e);captureRing.visible=true;if(!captureDoneAt)captureDoneAt=elapsed;if(elapsed-captureDoneAt>3){captureRing.visible=false;captureTarget=null;captureDoneAt=0}}}}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
     buildings.forEach(b=>updateTower(b,dt));
