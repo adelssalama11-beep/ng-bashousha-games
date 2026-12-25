@@ -271,7 +271,7 @@ function setHp(bar,frac){const{fg,w}=bar.userData;frac=clamp(frac,0,1);fg.scale.
 /* ---------- حالة اللعبة ---------- */
 const COST={soldier:50,tank:150,plane:250,tower:200};
 const ECOST={soldier:5,tank:15,plane:30,tower:20};
-const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:11.5,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:22}};
+const STAT={soldier:{hp:60,speed:6.2,dmg:7,range:11.5,cd:.75,y:0},tank:{hp:260,speed:4.6,dmg:26,range:13,cd:1.5,y:0},plane:{hp:150,speed:15,dmg:30,range:12,cd:1.25,y:28}};
 let money=420,energy=100,botMoney=420,wave=0,started=false,over=false,step=1,selAll=false;
 const units=[],buildings=[],cities=[],shots=[],parts=[];
 let selected=null;
@@ -304,7 +304,7 @@ let captureTarget=null,captureDoneAt=0;
 function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTank,plane:makePlane};
   const mesh=makers[type](side);const st=STAT[type];
   mesh.position.set(x,st.y,z);scene.add(mesh);
-  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28),orbitR:16+(units.filter(v=>v.type==='plane'&&!v.dead).length%4)*2.5,yOff:2.5+(units.filter(v=>v.type==='plane'&&!v.dead).length%3)*2,orbitDir:Math.random()<.5?-1:1,orbitSpeed:.75+Math.random()*.3};
+  const u={kind:'unit',type,side,mesh,x,z,y:st.y,hp:st.hp,max:st.hp,speed:st.speed,dmg:st.dmg,range:st.range,cd:rnd(0,.4),tx:x,tz:z,atk:null,dead:false,phase:rnd(0,6.28),orbit:rnd(0,6.28),orbitR:13+(units.filter(v=>v.type==='plane'&&!v.dead).length%4)*2.5,yOff:2.5+(units.filter(v=>v.type==='plane'&&!v.dead).length%3)*2,orbitDir:Math.random()<.5?-1:1,orbitSpeed:.75+Math.random()*.3};
   const bar=hpBar(type==='soldier'?1.7:2.6);bar.position.y=type==='soldier'?3.1:type==='tank'?3.6:2.2;mesh.add(bar);u.bar=bar;
   mesh.traverse(o=>o.userData.ent=u);units.push(u);return u}
 let spawnSlot=0;
@@ -361,7 +361,7 @@ function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.k
   const m=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({color}));
   m.position.set(from.x,y1,from.z);scene.add(m);
   shots.push({m,from,to,t:0,x1:from.x,y1,z1:from.z,x2:to.x,y2,z2:to.z});SFX.shoot()}
-function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&src.type==='plane'&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<12))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
+function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<9.5))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
   if(ent.hp>0)return;ent.dead=true;
   burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
   burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
@@ -442,8 +442,8 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
     if(u.type==='tank'&&u.mesh.userData.turret&&target)
       u.mesh.userData.turret.rotation.y=Math.atan2(target.x-u.x,target.z-u.z)-u.mesh.rotation.y;
   }else if(u.type==='soldier'){u.mesh.userData.legL.rotation.x*=.8;u.mesh.userData.legR.rotation.x*=.8;u.mesh.position.y=0}
-  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<9){const d=Math.sqrt(d2);u.x+=dx/d*(3-d)*.45;u.z+=dz/d*(3-d)*.45}}
-  if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<10.5){u.x=c.x+dx/d*10.5;u.z=c.z+dz/d*10.5}}
+  for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<13){const d=Math.sqrt(d2);u.x+=dx/d*(3.6-d)*.45;u.z+=dz/d*(3.6-d)*.45}}
+  if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const rr=c.kind==='city'?9:10.5;const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<rr){u.x=c.x+dx/d*rr;u.z=c.z+dz/d*rr}}
   if(u.type!=='plane'&&Math.abs(u.x)<5.5&&Math.abs(u.z)>3.2)u.x=(u.x<0?-5.5:5.5);
   if(u.type!=='plane'&&moving){u.stuckT=(u.stuckT||0)+dt;if(u.stuckT>2.5){const moved=Math.hypot(u.x-(u.lastX??u.x),u.z-(u.lastZ??u.z));if(moved<.6){u.x+=(u.x<0?-2.5:2.5);u.z+=((Math.floor(u.phase*10)%3)-1)*2}u.lastX=u.x;u.lastZ=u.z;u.stuckT=0}}
   u.x=clamp(u.x,-WORLD,WORLD);u.z=clamp(u.z,-WORLD,WORLD);
