@@ -361,7 +361,7 @@ function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.k
   const m=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({color}));
   m.position.set(from.x,y1,from.z);scene.add(m);
   shots.push({m,from,to,t:0,x1:from.x,y1,z1:from.z,x2:to.x,y2,z2:to.z});SFX.shoot()}
-function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<8.8))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
+function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<7.5))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
   if(ent.hp>0)return;ent.dead=true;
   burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
   burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
