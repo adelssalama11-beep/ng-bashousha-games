@@ -503,7 +503,7 @@ function loop(){requestAnimationFrame(loop);
       money+=6+cities.filter(c=>c.owner==='p').length*4-Math.floor(myUnits().length/6);
       botMoney+=6+cities.filter(c=>c.owner==='e').length*4-Math.floor(units.filter(u=>u.side==='e'&&!u.dead).length/6);
       energy=clamp(energy+1,0,100);hud()}
-    {cities.forEach(c=>{if(c.ownRing)c.ownRing.visible=c.owner!=='n';c.ownRing.material.color.set(c.owner==='p'?0x2563eb:0xdc2626)});const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner!=='n'){captureRing.material.color.set(0x22c55e);captureRing.visible=true;if(!captureDoneAt)captureDoneAt=elapsed;captureRing.visible=true}}}
+    {cities.forEach(c=>{if(c.ownRing)c.ownRing.visible=c.owner!=='n';c.ownRing.material.color.set(c.owner==='p'?0x2563eb:0xdc2626)});const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner!=='n'){captureRing.visible=false;if(!captureDoneAt)captureDoneAt=elapsed;captureRing.visible=true}}}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
     buildings.forEach(b=>updateTower(b,dt));
