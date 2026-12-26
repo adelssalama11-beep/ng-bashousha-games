@@ -156,7 +156,7 @@ const asphCv=document.createElement('canvas');asphCv.width=asphCv.height=128;{co
 const asphTex=new THREE.CanvasTexture(asphCv);asphTex.wrapS=asphTex.wrapT=THREE.RepeatWrapping;asphTex.colorSpace=THREE.SRGBColorSpace;
 function road(x,z,w,d){const tex=asphTex.clone();tex.needsUpdate=true;tex.repeat.set(Math.max(w,d)/7,1);if(d>w)tex.rotation=Math.PI/2;const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.3,roughness:.95}));r.rotation.x=-Math.PI/2;r.position.set(x,.04,z);r.receiveShadow=true;scene.add(r)}
 road(0,0,WORLD*2+60,4.4);road(-38,0,4.4,WORLD*2+60);road(38,0,4.4,WORLD*2+60);
-{const bt=asphTex.clone();bt.needsUpdate=true;bt.repeat.set(2,1);bridge.add(box(2,2.4,7.5,0x6b7280,-3.5,0,0));bridge.add(box(2,2.4,7.5,0x6b7280,3.5,0,0));bridge.add(box(3,.6,8.5,0x4b5563,-3.5,-.8,0));bridge.add(box(3,.6,8.5,0x4b5563,3.5,-.8,0));const top=new THREE.Mesh(new THREE.PlaneGeometry(13,4.4),new THREE.MeshStandardMaterial({map:bt,roughness:.95}));top.rotation.x=-Math.PI/2;top.position.y=1.2;top.receiveShadow=true;bridge.add(top)}
+{const bt=asphTex.clone();bt.needsUpdate=true;bt.repeat.set(2,1);bridge.add(box(2,3.4,7.5,0x6b7280,-3.5,-.6,0));bridge.add(box(2,3.4,7.5,0x6b7280,3.5,-.6,0));bridge.add(box(3.2,.8,8.5,0x4b5563,-3.5,-1.4,0));bridge.add(box(3.2,.8,8.5,0x4b5563,3.5,-1.4,0));const top=new THREE.Mesh(new THREE.PlaneGeometry(13,4.4),new THREE.MeshStandardMaterial({map:bt,roughness:.95}));top.rotation.x=-Math.PI/2;top.position.y=1.2;top.receiveShadow=true;bridge.add(top)}
 
 /* شجر وصخور وجبال */
 function tree(x,z,s=1){const g=new THREE.Group();g.add(cyl(.22*s,.32*s,1.8*s,0x6e4a2c,0,.9*s,0,8));const f1=sph(1.55*s,0x3d6b42,0,3.1*s,0);f1.scale.y=1.15;g.add(f1);g.add(sph(1.05*s,0x4a7a4c,.8*s,2.4*s,.4*s));g.add(sph(.9*s,0x42704a,-.8*s,2.6*s,-.3*s));g.position.set(x,0,z);scene.add(g)}
@@ -209,7 +209,7 @@ function makePlane(side){const c=sideCol(side),g=new THREE.Group();
   g.add(box(2.4,.12,.95,c,0,.15,-2.2));
   g.add(box(.14,1.15,1,c,0,.6,-2.2));
   const flame=cone(.4,1.7,0xff8c1a,0,0,-3.1,12);flame.rotation.x=-Math.PI/2;flame.material=new THREE.MeshBasicMaterial({color:0xffa02e,transparent:true,opacity:.85});g.add(flame);
-  g.userData={flame,wing};return g}
+  g.userData={flame,wing};g.scale.setScalar(.55);return g}
 function makeHQ(side){const c=sideCol(side),g=new THREE.Group();
   g.add(box(9,1,9,0x8b8f96,0,.5,0));
   g.add(tbox(7,4.6,7,0xffffff,0,3.3,0));
