@@ -328,7 +328,7 @@ document.querySelectorAll('[data-make]').forEach(b=>b.onclick=()=>make(b.dataset
 
 function select(u){selected=u;selAll=false;if(u){ring.visible=true;SFX.select()}else ring.visible=false}
 function myUnits(){return units.filter(u=>u.side==='p'&&!u.dead)}
-function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=atk&&atk.kind==='city'?(i/Math.max(1,list.length))*Math.PI*2:i*2.4,r=atk&&atk.kind==='city'?9.2+Math.floor(i/8)*2:(i?1.8+Math.floor(i/6)*1.7:0);
+function orderUnits(list,tx,tz,atk=null){list.forEach((u,i)=>{const a=atk&&atk.kind==='city'?(i/Math.max(1,list.length))*Math.PI*2:i*2.4,r=atk&&atk.kind==='city'?8.6+Math.floor(i/8)*2:(i?1.8+Math.floor(i/6)*1.7:0);
   u.tx=clamp(tx+Math.cos(a)*r,-WORLD,WORLD);u.tz=clamp(tz+Math.sin(a)*r,-WORLD,WORLD);u.atk=atk})}
 function chosen(){if(selAll)return myUnits();if(selected&&!selected.dead)return[selected];const idle=myUnits().filter(u=>!u.atk);return idle.length?idle:myUnits()}
 function command(cmd){if(!started||over)return;const list=chosen();
