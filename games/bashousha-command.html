@@ -423,7 +423,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   if(u.type==='plane'){ /* الطيارة تلف حوالين هدفها */
     u.y=Math.min(28,u.y+dt*(u.y<10?.8:2));u.orbit+=dt*u.orbitSpeed*u.orbitDir;
     const cx=u.y<24?(u.side==='p'?-27:27):(target?target.x:gx),cz=u.y<24?(u.side==='p'?35:-35):(target?target.z:gz);
-    const orR=u.y<24?6:u.orbitR;let ox=cx+Math.cos(u.orbit)*orR,oz=cz+Math.sin(u.orbit)*orR;if(u.y<10){ox=u.x+(u.side==='p'?6:-6);oz=u.side==='p'?35:-35}
+    const orR=u.y<24?6:u.orbitR;let ox=cx+Math.cos(u.orbit)*orR,oz=cz+Math.sin(u.orbit)*orR;if(u.y<10){ox=u.x+(u.side==='p'?-6:6);oz=u.side==='p'?35:-35}
     const dx=ox-u.x,dz=oz-u.z,d=Math.hypot(dx,dz)||1;
     const spd=u.y<24?3:u.speed;u.x+=dx/d*Math.min(d,spd*dt);u.z+=dz/d*Math.min(d,spd*dt);
     for(const v of units){if(v===u||v.dead||v.type!=='plane')continue;const sx=u.x-v.x,sz=u.z-v.z,sd2=sx*sx+sz*sz;if(sd2>0.01&&sd2<16){const sd=Math.sqrt(sd2);u.x+=sx/sd*(4-sd)*.3;u.z+=sz/sd*(4-sd)*.3}}
