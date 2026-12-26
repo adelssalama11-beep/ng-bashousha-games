@@ -294,7 +294,7 @@ addLabel('قاعدتك الزرقاء',-38,16.4,26,'#93c5fd');addLabel('مقر �
   const c={kind:'city',name,mesh,x,z,owner:'n',hp:900,max:900,dead:false,rewarded:false,cd:0,range:16,dmg:18};
   const bar=hpBar(5.4);bar.position.y=11.4;mesh.add(bar);c.bar=bar;
   addLabel(name,x,13.6,z,'#fde68a');
-  mesh.traverse(o=>o.userData.ent=c);cities.push(c)});
+  mesh.traverse(o=>o.userData.ent=c);const own=new THREE.Mesh(new THREE.TorusGeometry(9.2,.18,10,64),new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:.85,depthTest:false}));own.rotation.x=Math.PI/2;own.position.set(x,.3,z);own.visible=false;own.renderOrder=98;scene.add(own);c.ownRing=own;cities.push(c)});
 const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.14,10,36),new THREE.MeshBasicMaterial({color:0xfbbf24}));
 ring.rotation.x=Math.PI/2;ring.position.y=.18;ring.visible=false;scene.add(ring);
 const captureRing=new THREE.Mesh(new THREE.TorusGeometry(9.2,.22,10,64),new THREE.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:.9,depthTest:false}));
@@ -444,7 +444,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   }else if(u.type==='soldier'){u.mesh.userData.legL.rotation.x*=.8;u.mesh.userData.legR.rotation.x*=.8;u.mesh.position.y=0}
   for(const v of units){if(v===u||v.dead||v.type==='plane')continue;const dx=u.x-v.x,dz=u.z-v.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<13){const d=Math.sqrt(d2);u.x+=dx/d*(3.6-d)*.45;u.z+=dz/d*(3.6-d)*.45}}
   if(u.type!=='plane')for(const c of [...cities,pHQ,eHQ]){const rr=c.kind==='city'?8.6:10.5;const dx=u.x-c.x,dz=u.z-c.z,d=Math.hypot(dx,dz);if(d>0.01&&d<rr){u.x=c.x+dx/d*rr;u.z=c.z+dz/d*rr}}
-  if(u.type!=='plane'&&Math.abs(u.x)<5.5&&Math.abs(u.z)>3.2)u.x=(u.x<0?-5.5:5.5);
+  if(u.type!=='plane'&&Math.abs(u.x)<6&&Math.abs(u.z)>3.2)u.x=(u.x<0?-6:6);
   if(u.type!=='plane'&&moving){u.stuckT=(u.stuckT||0)+dt;if(u.stuckT>2.5){const moved=Math.hypot(u.x-(u.lastX??u.x),u.z-(u.lastZ??u.z));if(moved<.6){u.x+=(u.x<0?-2.5:2.5);u.z+=((Math.floor(u.phase*10)%3)-1)*2}u.lastX=u.x;u.lastZ=u.z;u.stuckT=0}}
   u.x=clamp(u.x,-WORLD,WORLD);u.z=clamp(u.z,-WORLD,WORLD);
   if(u.type!=='plane'){u.mesh.rotation.set(0,u.mesh.rotation.y,0);u.mesh.position.y=0}u.mesh.position.x=u.x;u.mesh.position.z=u.z}
@@ -503,7 +503,7 @@ function loop(){requestAnimationFrame(loop);
       money+=6+cities.filter(c=>c.owner==='p').length*4-Math.floor(myUnits().length/6);
       botMoney+=6+cities.filter(c=>c.owner==='e').length*4-Math.floor(units.filter(u=>u.side==='e'&&!u.dead).length/6);
       energy=clamp(energy+1,0,100);hud()}
-    {const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner!=='n'){captureRing.material.color.set(0x22c55e);captureRing.visible=true;if(!captureDoneAt)captureDoneAt=elapsed;captureRing.visible=true}}}
+    {cities.forEach(c=>{if(c.ownRing)c.ownRing.visible=c.owner!=='n'});const cap=$('capture');if(captureTarget&&captureTarget.owner!=='p'){cap.style.display='block';cap.textContent='🏙️ بنحتل '+captureTarget.name+'… تقدم '+Math.max(0,Math.round((1-captureTarget.hp/captureTarget.max)*100))+'%'}else{cap.style.display='none';if(captureTarget&&captureTarget.owner!=='n'){captureRing.material.color.set(0x22c55e);captureRing.visible=true;if(!captureDoneAt)captureDoneAt=elapsed;captureRing.visible=true}}}
     botThink(dt);
     units.forEach(u=>updateUnit(u,dt,elapsed));
     buildings.forEach(b=>updateTower(b,dt));
