@@ -310,9 +310,9 @@ function spawnUnit(type,side,x,z){const makers={soldier:makeSoldier,tank:makeTan
 let spawnSlot=0;
 function slotOff(){const s=spawnSlot++;return[((s%5)-2)*2.3,Math.floor((s%15)/5)*2.3]}
 function playerSpawn(type){const base=type==='soldier'?[-38,15]:type==='tank'?[-45,26]:[-30,38];const o=slotOff();
-  const u=spawnUnit(type,'p',type==='plane'?-27:-28+o[0],type==='plane'?35:14+o[1]);u.tx=-26+o[0];u.tz=12+o[1];return u}
+  const u=spawnUnit(type,'p',type==='plane'?-20:-28+o[0],type==='plane'?35:14+o[1]);u.tx=-26+o[0];u.tz=12+o[1];return u}
 function botSpawn(type){const base=type==='soldier'?[38,-15]:type==='tank'?[45,-26]:[30,-38];const o=slotOff();
-  const u=spawnUnit(type,'e',type==='plane'?27:28+o[0],type==='plane'?-35:-14-o[1]);u.tx=26+o[0];u.tz=-12-o[1];return u}
+  const u=spawnUnit(type,'e',type==='plane'?20:28+o[0],type==='plane'?-35:-14-o[1]);u.tx=26+o[0];u.tz=-12-o[1];return u}
 for(let i=0;i<3;i++)playerSpawn('soldier');playerSpawn('tank');
 for(let i=0;i<3;i++)botSpawn('soldier');botSpawn('tank');
 
