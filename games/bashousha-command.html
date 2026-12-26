@@ -421,7 +421,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   else if(Math.hypot(gx-u.x,gz-u.z)>.7)moving=true;
   if(u.type!=='plane'&&moving&&((u.x<-4.8&&gx>4.8)||(u.x>4.8&&gx<-4.8))&&Math.abs(u.z)>3.2){gx=(u.x<0?-7:7);gz=((Math.floor(u.phase*10)%3)-1)*1.4}
   if(u.type==='plane'){ /* الطيارة تلف حوالين هدفها */
-    u.y=Math.min(28,u.y+dt*(u.y<10?.8:2));u.orbit+=dt*u.orbitSpeed*u.orbitDir;
+    u.y=Math.min(28,u.y+dt*(u.y<5?.8:6));u.orbit+=dt*u.orbitSpeed*u.orbitDir;
     const cx=u.y<24?(u.side==='p'?-27:27):(target?target.x:gx),cz=u.y<24?(u.side==='p'?35:-35):(target?target.z:gz);
     const orR=u.y<24?6:u.orbitR;let ox=cx+Math.cos(u.orbit)*orR,oz=cz+Math.sin(u.orbit)*orR;if(u.y<10){u.z=u.side==='p'?38.7:-38.7;ox=u.x+(u.side==='p'?-6:6);oz=u.z}
     const dx=ox-u.x,dz=oz-u.z,d=Math.hypot(dx,dz)||1;
