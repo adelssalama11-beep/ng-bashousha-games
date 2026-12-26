@@ -361,7 +361,7 @@ function shoot(from,to,color){const y1=from.kind==='unit'?from.y+1.6:7.4,y2=to.k
   const m=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({color}));
   m.position.set(from.x,y1,from.z);scene.add(m);
   shots.push({m,from,to,t:0,x1:from.x,y1,z1:from.z,x2:to.x,y2,z2:to.z});SFX.shoot()}
-function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<9.2))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
+function damage(ent,dmg,by,src){if(ent.dead||over)return;if(ent.kind==='city'&&src&&!units.some(u=>u.side===by&&u.type!=='plane'&&!u.dead&&Math.hypot(u.x-ent.x,u.z-ent.z)<8.8))return;ent.hp-=dmg;setHp(ent.bar,ent.hp/ent.max);if(ent.kind==='city'&&by==='p'&&ent.hp>0)msg('🏙️ بنحتل '+ent.name+'… تقدم '+Math.round((1-ent.hp/ent.max)*100)+'%');
   if(ent.hp>0)return;ent.dead=true;
   burst(ent.x,ent.kind==='unit'?ent.y+1.4:3.5,ent.z,0xff7a1a,ent.kind==='unit'?12:24,ent.kind==='unit'?4:7);
   burst(ent.x,2.5,ent.z,0x555f6b,8,3);SFX.boom();
@@ -421,7 +421,7 @@ function updateUnit(u,dt,t){if(u.dead)return;u.cd-=dt;
   else if(Math.hypot(gx-u.x,gz-u.z)>.7)moving=true;
   if(u.type!=='plane'&&moving&&((u.x<-4.8&&gx>4.8)||(u.x>4.8&&gx<-4.8))&&Math.abs(u.z)>3.2){gx=(u.x<0?-7:7);gz=((Math.floor(u.phase*10)%3)-1)*1.4}
   if(u.type==='plane'){ /* الطيارة تلف حوالين هدفها */
-    u.y=Math.min(28,u.y+dt*3);u.orbit+=dt*u.orbitSpeed*u.orbitDir;
+    u.y=Math.min(28,u.y+dt*8);u.orbit+=dt*u.orbitSpeed*u.orbitDir;
     const cx=u.y<20?(u.side==='p'?-27:27):(target?target.x:gx),cz=u.y<20?(u.side==='p'?35:-35):(target?target.z:gz);
     const ox=cx+Math.cos(u.orbit)*u.orbitR,oz=cz+Math.sin(u.orbit)*u.orbitR;
     const dx=ox-u.x,dz=oz-u.z,d=Math.hypot(dx,dz)||1;
